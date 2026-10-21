@@ -1,6 +1,6 @@
 [package]
 name = "hd-cli"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Human Design CLI — расчёт карты Дизайна Человека по дате/времени рождения"
 
