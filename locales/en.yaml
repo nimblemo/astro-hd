@@ -35,6 +35,28 @@ error:
   save_file: "Result saved to file: %{filename}"
   save_error: "Error saving file: %{error}"
 
+scenario:
+  core: "Core"
+  business: "Business"
+  channels: "Channels"
+  planets: "Planets"
+  gates: "Gates & Lines"
+  centers: "Centers"
+  fear: "Fears"
+  sexuality: "Sexuality"
+  love: "Love"
+  variables: "Variables"
+  circuits: "Circuits"
+
+preset:
+  full: "Full report: all blocks with descriptions (default output)"
+  short: "Concise report without long descriptions"
+  summary: "Core data only: type, profile, authority, strategy, cross"
+  business: "Business keys, circuits and chart without long descriptions"
+  relationships: "Relationships: centers, fears, sexuality, love"
+  variables: "Variables: motivation, vision, environment, diet"
+  custom: "User-defined preset from the configuration"
+
 cli:
   header: "HUMAN DESIGN — BIRTH CHART"
   section:

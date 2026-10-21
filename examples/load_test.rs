@@ -1,4 +1,5 @@
 use hd_cli::calc::build_chart;
+use hd_cli::scenario::{builtin_preset, ContentNeeds};
 use rayon::prelude::*;
 use std::time::Instant;
 
@@ -8,16 +9,13 @@ fn main() {
     let count = 10_000;
     let start = Instant::now();
 
+    let (detail, set) = builtin_preset("short").expect("short preset is built-in");
+    let needs = ContentNeeds::for_output(&set, detail); // short preset (faster)
+
     // Parallel processing with Rayon
     let results: Vec<_> = (0..count)
         .into_par_iter()
-        .map(|_| {
-            build_chart(
-                1990, 5, 15, 14, 30, 3.0,
-                false, // short mode (faster)
-                "ru",
-            )
-        })
+        .map(|_| build_chart(1990, 5, 15, 14, 30, 3.0, needs, "ru"))
         .collect();
 
     let duration = start.elapsed();

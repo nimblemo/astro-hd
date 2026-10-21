@@ -8,6 +8,7 @@ A high-performance Rust-based command-line interface for calculating and display
 - **Full Chart Analysis**: Calculates Type, Profile, Authority, Strategy, and Incarnation Cross.
 - **Detailed Data**: Displays detailed information about Gates (including Sexuality, Fear, Love), Lines, Channels, and Centers.
 - **Multiple Output Formats**: Supports interactive Table, JSON, and YAML output.
+- **Scenario-Based Output**: Split the report into named blocks (`core`, `planets`, `centers`, ...) and choose which ones to render, via presets, CLI flags, or config defaults.
 - **Vibrant Terminal UI**: Features a unified color scheme and responsive layout.
 - **Font Awesome Support**: Uses Nerd Fonts for rich zodiac and planet symbols.
 - **Multi-language Support**: Descriptions available in English (en), Russian (ru), and Spanish (es). Default is Russian.
@@ -49,10 +50,80 @@ hd-cli --date 1986-05-19 --time 12:00 --utc +6
 | `--date` | `-d` | Birth date in `YYYY-MM-DD` format. |
 | `--time` | `-t` | Birth time in `HH:MM` format. |
 | `--utc` | `-u` | Timezone offset (e.g., `+3`, `-5`, `+5.5`). |
-| `--short` | | Concise output: hides detailed descriptions. |
+| `--scenarios` | | Comma-separated display scenarios (see below). |
+| `--preset` | | Named scenario set: `full`, `short`, `summary`, `business`, `relationships`, `variables`, or a user-defined preset. |
+| `--detail` | | Detail level: `detailed` (default) or `compact`. |
+| `--short` | | Alias for `--preset short`. |
 | `--format` | `-f` | Output format: `table` (default), `json`, `yaml`. |
 | `--lang` | `-l` | Language: `ru` (default), `en`, `es`. |
 | `--save` | | Save output to file (default filename or custom). |
+
+### Display Scenarios
+
+The report is assembled from independent blocks (scenarios), always rendered in this canonical order:
+
+| Scenario | Content |
+| :--- | :--- |
+| `core` | Date, Type, Profile, Authority, Strategy, Incarnation Cross |
+| `business` | Business keys for active gates |
+| `channels` | Active channels |
+| `planets` | Combined Design/Personality planet table |
+| `gates` | Gate and line descriptions for every planet (text only) |
+| `centers` | Centers with normal/distorted behavior |
+| `fear` | Fears by gate |
+| `sexuality` | Sexuality by gate |
+| `love` | Love by gate |
+| `variables` | Motivation, Vision, Environment, Diet |
+| `circuits` | Circuit scores |
+
+`--detail compact` drops descriptions where they are optional (core, channels, planets, centers, circuits) and skips `gates`.
+
+Built-in presets:
+
+| Preset | Scenarios | Detail |
+| :--- | :--- | :--- |
+| `full` | all scenarios | detailed |
+| `short` | core, channels, planets, centers, fear, sexuality, love | compact |
+| `summary` | core | compact |
+| `business` | core, business, channels, planets, circuits | detailed |
+| `relationships` | core, centers, fear, sexuality, love | detailed |
+| `variables` | core, variables | detailed |
+
+JSON and YAML output always contain the full chart; scenarios affect only the table.
+
+### Configuration
+
+Defaults are stored in `config.json` (`%APPDATA%\nimblemo\hd-cli\config\config.json` on Windows, `~/.config/hd-cli/config.json` on Linux/macOS):
+
+```json
+{
+  "language": "ru",
+  "output": {
+    "detail": "detailed",
+    "scenarios": ["core", "channels", "planets", "centers"]
+  },
+  "presets": {
+    "my_reading": {
+      "detail": "compact",
+      "scenarios": ["core", "centers"]
+    }
+  }
+}
+```
+
+An empty `scenarios` list means all scenarios. User-defined presets take precedence over built-in ones.
+
+```bash
+hd-cli presets list                        # list presets with descriptions
+hd-cli config                              # show current defaults
+hd-cli config --list-scenarios             # list scenarios and presets
+hd-cli config --set-lang en                # change default language
+hd-cli config --set-scenarios core,centers # set default scenarios
+hd-cli config --set-detail compact         # set default detail level
+hd-cli config --set-preset short           # apply a preset as default
+```
+
+Priority: CLI flags (`--scenarios` / `--preset` / `--detail`) > config file > built-in defaults.
 
 ### Examples
 
@@ -76,12 +147,23 @@ hd-cli -d 1990-05-15 -t 14:30 -u +3 --save my_chart.txt
 hd-cli -d 1990-05-15 -t 14:30 -u +3 --lang en
 ```
 
+**Selected Scenarios:**
+```bash
+hd-cli -d 1990-05-15 -t 14:30 -u +3 --scenarios core,channels,centers --detail compact
+```
+
+**Preset:**
+```bash
+hd-cli -d 1990-05-15 -t 14:30 -u +3 --preset business
+```
+
 ## Project Structure
 
 - `src/main.rs`: Entry point and CLI argument parsing.
 - `src/calc.rs`: Core Human Design logic and chart assembly.
 - `src/astro_calc.rs`: Astronomical calculations wrapper.
 - `src/cli.rs`: Terminal output formatting and UI logic.
+- `src/scenario.rs`: Display scenarios, detail levels and presets.
 - `src/data/`: Data models and database loading.
 
 ## Development

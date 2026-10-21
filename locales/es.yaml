@@ -35,6 +35,28 @@ error:
   save_file: "Resultado guardado en archivo: %{filename}"
   save_error: "Error al guardar el archivo: %{error}"
 
+scenario:
+  core: "Núcleo"
+  business: "Negocios"
+  channels: "Canales"
+  planets: "Planetas"
+  gates: "Puertas y líneas"
+  centers: "Centros"
+  fear: "Miedos"
+  sexuality: "Sexualidad"
+  love: "Amor"
+  variables: "Variables"
+  circuits: "Circuitos"
+
+preset:
+  full: "Informe completo: todos los bloques con descripciones (salida por defecto)"
+  short: "Informe conciso sin descripciones largas"
+  summary: "Solo datos principales: tipo, perfil, autoridad, estrategia, cruz"
+  business: "Claves de negocio, circuitos y carta sin descripciones largas"
+  relationships: "Relaciones: centros, miedos, sexualidad, amor"
+  variables: "Variables: motivación, visión, entorno, dieta"
+  custom: "Preset personalizado de la configuración"
+
 cli:
   header: "DISEÑO HUMANO — CARTA NATAL"
   section:

@@ -5,6 +5,7 @@ use crate::data::channels::{self, ChannelDef};
 use crate::data::database::{self, HdDatabase};
 use crate::data::gates;
 use crate::models::*;
+use crate::scenario::ContentNeeds;
 use std::collections::HashSet;
 
 pub fn build_chart(
@@ -14,7 +15,7 @@ pub fn build_chart(
     hour: u8,
     min: u8,
     utc_offset: f64,
-    full: bool,
+    needs: ContentNeeds,
     lang: &str,
 ) -> HdChart {
     let db = database::get_database(lang);
@@ -58,7 +59,7 @@ pub fn build_chart(
     let hd_type = type_meta
         .map(|m| m.name.clone())
         .unwrap_or_else(|| type_key.clone());
-    let type_description = if full {
+    let type_description = if needs.core_descriptions {
         type_meta.map(|m| m.description.clone())
     } else {
         None
@@ -69,14 +70,14 @@ pub fn build_chart(
     let authority = authority_meta
         .map(|m| m.name.clone())
         .unwrap_or_else(|| authority_key.clone());
-    let authority_description = if full {
+    let authority_description = if needs.core_descriptions {
         authority_meta.map(|m| m.description.clone())
     } else {
         None
     };
 
     let strategy = determine_strategy_localized(&type_key);
-    let strategy_description = if full {
+    let strategy_description = if needs.core_descriptions {
         db.strategies.get(&type_key).cloned()
     } else {
         None
@@ -92,7 +93,7 @@ pub fn build_chart(
     let profile = profile_meta
         .map(|m| m.name.clone())
         .unwrap_or_else(|| profile_key.clone());
-    let profile_description = if full {
+    let profile_description = if needs.core_descriptions {
         profile_meta.map(|m| m.description.clone())
     } else {
         None
@@ -120,7 +121,7 @@ pub fn build_chart(
         let meta = db.crosses.get(key);
         (
             meta.map(|m| m.name.clone()),
-            if full {
+            if needs.core_descriptions {
                 meta.map(|m| m.description.clone())
             } else {
                 None
@@ -158,23 +159,29 @@ pub fn build_chart(
     };
 
     let pers_sun_color = pers_sun_gp.1.color;
-    let motivation = db.motivation.as_ref().map(|m| {
-        let desc = m
-            .colors
-            .get(&pers_sun_color.to_string())
-            .cloned()
-            .unwrap_or_default();
-        vec![InfoItem {
-            label: format!("{} {}:", rust_i18n::t!("cli.label.color"), pers_sun_color),
-            description: desc,
-            planets: None,
-            gate_id: None,
-            gate_name: None,
-        }]
-    });
+    let motivation = if needs.variables {
+        db.motivation.as_ref().map(|m| {
+            let desc = m
+                .colors
+                .get(&pers_sun_color.to_string())
+                .cloned()
+                .unwrap_or_default();
+            vec![InfoItem {
+                label: format!("{} {}:", rust_i18n::t!("cli.label.color"), pers_sun_color),
+                description: desc,
+                planets: None,
+                gate_id: None,
+                gate_name: None,
+            }]
+        })
+    } else {
+        None
+    };
 
     let des_node_gp = des_gates.iter().find(|(p, _)| *p == HdPlanet::NorthNode);
-    let environment = if let Some((_, node)) = des_node_gp {
+    let environment = if !needs.variables {
+        None
+    } else if let Some((_, node)) = des_node_gp {
         db.environment.as_ref().map(|e| {
             let desc = e
                 .colors
@@ -195,42 +202,48 @@ pub fn build_chart(
 
     let des_sun_color = des_sun_gp.1.color;
     let des_sun_tone = des_sun_gp.1.tone;
-    let diet = db.diet.as_ref().map(|d| {
-        let c_desc = d
-            .colors
-            .get(&des_sun_color.to_string())
-            .cloned()
-            .unwrap_or_default();
-        let mut items = vec![InfoItem {
-            label: format!("{} {}:", rust_i18n::t!("cli.label.color"), des_sun_color),
-            description: c_desc,
-            planets: None,
-            gate_id: None,
-            gate_name: None,
-        }];
+    let diet = if needs.variables {
+        db.diet.as_ref().map(|d| {
+            let c_desc = d
+                .colors
+                .get(&des_sun_color.to_string())
+                .cloned()
+                .unwrap_or_default();
+            let mut items = vec![InfoItem {
+                label: format!("{} {}:", rust_i18n::t!("cli.label.color"), des_sun_color),
+                description: c_desc,
+                planets: None,
+                gate_id: None,
+                gate_name: None,
+            }];
 
-        if let Some(t_desc) = d.tones.get(&des_sun_tone.to_string()) {
-            items.push(InfoItem {
-                label: format!("{} {}:", rust_i18n::t!("cli.label.tone"), des_sun_tone),
-                description: t_desc.clone(),
-                planets: None,
-                gate_id: None,
-                gate_name: None,
-            });
-        } else {
-            items.push(InfoItem {
-                label: format!("{} {}:", rust_i18n::t!("cli.label.tone"), des_sun_tone),
-                description: "".to_string(),
-                planets: None,
-                gate_id: None,
-                gate_name: None,
-            });
-        }
-        items
-    });
+            if let Some(t_desc) = d.tones.get(&des_sun_tone.to_string()) {
+                items.push(InfoItem {
+                    label: format!("{} {}:", rust_i18n::t!("cli.label.tone"), des_sun_tone),
+                    description: t_desc.clone(),
+                    planets: None,
+                    gate_id: None,
+                    gate_name: None,
+                });
+            } else {
+                items.push(InfoItem {
+                    label: format!("{} {}:", rust_i18n::t!("cli.label.tone"), des_sun_tone),
+                    description: "".to_string(),
+                    planets: None,
+                    gate_id: None,
+                    gate_name: None,
+                });
+            }
+            items
+        })
+    } else {
+        None
+    };
 
     let pers_node_gp = pers_gates.iter().find(|(p, _)| *p == HdPlanet::NorthNode);
-    let vision = if let Some((_, node)) = pers_node_gp {
+    let vision = if !needs.variables {
+        None
+    } else if let Some((_, node)) = pers_node_gp {
         db.vision.as_ref().map(|v| {
             let desc = v
                 .colors
@@ -252,79 +265,89 @@ pub fn build_chart(
     let mut fears = Vec::new();
     let mut sexualities = Vec::new();
     let mut loves = Vec::new();
-    if let Some(f) = db.fears.get(&pers_sun_color.to_string()) {
-        fears.push(InfoItem {
-            label: format!(
-                "{} {}:",
-                rust_i18n::t!("cli.label.motivation"),
-                pers_sun_color
-            ),
-            description: f.clone(),
-            planets: None,
-            gate_id: None,
-            gate_name: None,
-        });
+    if needs.fear {
+        if let Some(f) = db.fears.get(&pers_sun_color.to_string()) {
+            fears.push(InfoItem {
+                label: format!(
+                    "{} {}:",
+                    rust_i18n::t!("cli.label.motivation"),
+                    pers_sun_color
+                ),
+                description: f.clone(),
+                planets: None,
+                gate_id: None,
+                gate_name: None,
+            });
+        }
     }
 
-    for gate_id in &all_active_gates {
-        if let Some(gate_data) = db.gates.get(&gate_id.to_string()) {
-            let mut planets = HashSet::new();
-            for (planet, gate) in &pers_gates {
-                if gate.gate == *gate_id {
-                    planets.insert(PlanetShortInfo {
-                        name: planet.name(),
-                        symbol: planet.symbol(),
-                    });
+    if needs.fear || needs.sexuality || needs.love {
+        for gate_id in &all_active_gates {
+            if let Some(gate_data) = db.gates.get(&gate_id.to_string()) {
+                let mut planets = HashSet::new();
+                for (planet, gate) in &pers_gates {
+                    if gate.gate == *gate_id {
+                        planets.insert(PlanetShortInfo {
+                            name: planet.name(),
+                            symbol: planet.symbol(),
+                        });
+                    }
                 }
-            }
-            for (planet, gate) in &des_gates {
-                if gate.gate == *gate_id {
-                    planets.insert(PlanetShortInfo {
-                        name: planet.name(),
-                        symbol: planet.symbol(),
-                    });
+                for (planet, gate) in &des_gates {
+                    if gate.gate == *gate_id {
+                        planets.insert(PlanetShortInfo {
+                            name: planet.name(),
+                            symbol: planet.symbol(),
+                        });
+                    }
                 }
-            }
-            let planets = if planets.is_empty() {
-                None
-            } else {
-                Some(planets)
-            };
+                let planets = if planets.is_empty() {
+                    None
+                } else {
+                    Some(planets)
+                };
 
-            let gate_name = &gate_data.name;
-            let gate_label = format!(
-                "{} {} ({}):",
-                rust_i18n::t!("cli.label.gate"),
-                gate_id,
-                gate_name
-            );
+                let gate_name = &gate_data.name;
+                let gate_label = format!(
+                    "{} {} ({}):",
+                    rust_i18n::t!("cli.label.gate"),
+                    gate_id,
+                    gate_name
+                );
 
-            if let Some(f) = &gate_data.fear {
-                fears.push(InfoItem {
-                    label: gate_label.clone(),
-                    description: f.clone(),
-                    planets: planets.clone(),
-                    gate_id: Some(*gate_id),
-                    gate_name: Some(gate_name.clone()),
-                });
-            }
-            if let Some(s) = &gate_data.sexuality {
-                sexualities.push(InfoItem {
-                    label: gate_label.clone(),
-                    description: s.clone(),
-                    planets: planets.clone(),
-                    gate_id: Some(*gate_id),
-                    gate_name: Some(gate_name.clone()),
-                });
-            }
-            if let Some(l) = &gate_data.love {
-                loves.push(InfoItem {
-                    label: gate_label.clone(),
-                    description: l.clone(),
-                    planets: planets.clone(),
-                    gate_id: Some(*gate_id),
-                    gate_name: Some(gate_name.clone()),
-                });
+                if needs.fear {
+                    if let Some(f) = &gate_data.fear {
+                        fears.push(InfoItem {
+                            label: gate_label.clone(),
+                            description: f.clone(),
+                            planets: planets.clone(),
+                            gate_id: Some(*gate_id),
+                            gate_name: Some(gate_name.clone()),
+                        });
+                    }
+                }
+                if needs.sexuality {
+                    if let Some(s) = &gate_data.sexuality {
+                        sexualities.push(InfoItem {
+                            label: gate_label.clone(),
+                            description: s.clone(),
+                            planets: planets.clone(),
+                            gate_id: Some(*gate_id),
+                            gate_name: Some(gate_name.clone()),
+                        });
+                    }
+                }
+                if needs.love {
+                    if let Some(l) = &gate_data.love {
+                        loves.push(InfoItem {
+                            label: gate_label.clone(),
+                            description: l.clone(),
+                            planets: planets.clone(),
+                            gate_id: Some(*gate_id),
+                            gate_name: Some(gate_name.clone()),
+                        });
+                    }
+                }
             }
         }
     }
@@ -337,10 +360,10 @@ pub fn build_chart(
     };
     let love = if loves.is_empty() { None } else { Some(loves) };
 
-    let personality = build_planet_positions(&pers_gates, db, full);
-    let design = build_planet_positions(&des_gates, db, full);
+    let personality = build_planet_positions(&pers_gates, db, needs.gate_descriptions);
+    let design = build_planet_positions(&des_gates, db, needs.gate_descriptions);
 
-    let circuit_scores = if full {
+    let circuit_scores = if needs.circuit_scores {
         Some(circuit_score::calculate_circuit_scores(
             &pers_gates,
             &des_gates,
@@ -372,7 +395,7 @@ pub fn build_chart(
                 name: ch_data
                     .and_then(|c| c.name.clone())
                     .unwrap_or_else(|| key_min_max.clone()),
-                description: if full {
+                description: if needs.channel_descriptions {
                     ch_data.map(|c| c.description.clone())
                 } else {
                     None
@@ -392,7 +415,7 @@ pub fn build_chart(
                 .map(|d| d.name.clone())
                 .unwrap_or_else(|| center_key.to_string());
 
-            let (behavior_normal, behavior_distorted) = if full {
+            let (behavior_normal, behavior_distorted) = if needs.center_behavior {
                 if let Some(cb) = center_data_opt {
                     (Some(cb.normal.clone()), Some(cb.distorted.clone()))
                 } else {
@@ -411,7 +434,7 @@ pub fn build_chart(
         })
         .collect();
 
-    let business = if full {
+    let business = if needs.business {
         let mut biz = Vec::new();
         for gate_id in &all_active_gates {
             if let Some(gate_data) = db.gates.get(&gate_id.to_string()) {
@@ -500,7 +523,7 @@ pub fn build_chart(
 fn build_planet_positions(
     positions: &[(HdPlanet, gates::GatePosition)],
     db: &HdDatabase,
-    full: bool,
+    with_descriptions: bool,
 ) -> Vec<PlanetPosition> {
     positions
         .iter()
@@ -513,7 +536,7 @@ fn build_planet_positions(
 
             let gate_name = db.gates.get(&gp.gate.to_string()).map(|g| g.name.clone());
 
-            let (gate_description, line_description) = if full {
+            let (gate_description, line_description) = if with_descriptions {
                 let g_desc = db
                     .gates
                     .get(&gp.gate.to_string())

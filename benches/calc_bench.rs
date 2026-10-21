@@ -1,7 +1,11 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 use hd_cli::calc::build_chart;
+use hd_cli::scenario::{builtin_preset, ContentNeeds};
 
 fn bench_build_chart_basic(c: &mut Criterion) {
+    let (detail, set) = builtin_preset("short").expect("short preset is built-in");
+    let needs = ContentNeeds::for_output(&set, detail);
+
     c.bench_function("build_chart_basic", |b| {
         b.iter(|| {
             build_chart(
@@ -11,7 +15,7 @@ fn bench_build_chart_basic(c: &mut Criterion) {
                 black_box(14),
                 black_box(30),
                 black_box(3.0),
-                black_box(false), // short mode
+                black_box(needs), // short preset
                 black_box("ru"),
             )
         })
@@ -28,7 +32,7 @@ fn bench_build_chart_full(c: &mut Criterion) {
                 black_box(14),
                 black_box(30),
                 black_box(3.0),
-                black_box(true), // full descriptions
+                black_box(ContentNeeds::full()), // full descriptions
                 black_box("ru"),
             )
         })

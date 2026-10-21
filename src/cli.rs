@@ -1,4 +1,5 @@
 use crate::models::HdChart;
+use crate::scenario::{DetailLevel, RenderOptions, Scenario};
 /// CLI interface: arguments, output formatting
 use clap::{Parser, Subcommand, ValueEnum};
 use colored::*;
@@ -9,7 +10,7 @@ use terminal_size::{terminal_size, Width};
 use textwrap::Options;
 
 /// Output format
-#[derive(Debug, Clone, ValueEnum)]
+#[derive(Debug, Clone, PartialEq, Eq, ValueEnum)]
 pub enum OutputFormat {
     /// Formatted table in terminal
     Table,
@@ -26,7 +27,36 @@ pub enum Commands {
         /// Set default language (en, ru, es)
         #[arg(long)]
         set_lang: Option<String>,
+
+        /// Set default display scenarios (comma-separated)
+        #[arg(long, value_delimiter = ',', value_enum)]
+        set_scenarios: Option<Vec<Scenario>>,
+
+        /// Set default detail level (compact, detailed)
+        #[arg(long, value_enum)]
+        set_detail: Option<DetailLevel>,
+
+        /// Set default output from a preset (built-in or user-defined)
+        #[arg(long)]
+        set_preset: Option<String>,
+
+        /// List available scenarios and presets
+        #[arg(long)]
+        list_scenarios: bool,
     },
+
+    /// Manage output presets
+    Presets {
+        /// Action to perform (default: list)
+        #[command(subcommand)]
+        action: Option<PresetAction>,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum PresetAction {
+    /// List available presets with descriptions
+    List,
 }
 
 /// Human Design CLI — Human Design chart calculation
@@ -36,7 +66,7 @@ pub enum Commands {
 /// JSON or YAML format. Use --short to hide detailed descriptions.
 #[derive(Parser, Debug)]
 #[command(name = "hd-cli")]
-#[command(version = "0.1.0")]
+#[command(version)]
 #[command(about = "Human Design CLI — расчёт карты Дизайна Человека")]
 #[command(
     long_about = "Рассчитывает полную карту HD по дате/времени рождения и UTC-смещению.\n\nПример:\n  hd-cli --date 1990-05-15 --time 14:30 --utc +3\n  hd-cli --date 1990-05-15 --time 14:30 --utc +3 --format json\n  hd-cli --date 1990-05-15 --time 14:30 --utc +3 --short"
@@ -61,7 +91,20 @@ pub struct Cli {
     #[arg(short = 'f', long, default_value = "table")]
     pub format: OutputFormat,
 
-    /// Short output (hide detailed descriptions of gates, lines, channels and centers)
+    /// Display scenarios (comma-separated): core, business, channels, planets,
+    /// gates, centers, fear, sexuality, love, variables, circuits
+    #[arg(long, value_delimiter = ',', value_enum)]
+    pub scenarios: Option<Vec<Scenario>>,
+
+    /// Output preset: full, short, summary, business, relationships, variables
+    #[arg(long, conflicts_with = "scenarios")]
+    pub preset: Option<String>,
+
+    /// Detail level: detailed (default), compact
+    #[arg(long, value_enum)]
+    pub detail: Option<DetailLevel>,
+
+    /// Short output (alias for --preset short)
     #[arg(long)]
     pub short: bool,
 
@@ -185,23 +228,33 @@ pub fn parse_utc_offset(s: &str) -> Result<f64, String> {
     Ok(offset)
 }
 
-/// Generate chart output string
-pub fn generate_output(chart: &HdChart, format: &OutputFormat, plain: bool) -> String {
+/// Generate chart output string.
+///
+/// Scenarios affect only the table format; JSON/YAML always contain the full chart.
+pub fn generate_output(
+    chart: &HdChart,
+    format: &OutputFormat,
+    plain: bool,
+    options: &RenderOptions,
+) -> String {
     match format {
         OutputFormat::Json => serde_json::to_string_pretty(chart).unwrap(),
         OutputFormat::Yaml => serde_yaml::to_string(chart).unwrap(),
-        OutputFormat::Table => build_table_string(chart, plain),
+        OutputFormat::Table => build_table_string(chart, plain, options),
     }
 }
 
 // Deprecated in favor of generate_output + println! in main
 pub fn output_chart(chart: &HdChart, format: &OutputFormat) {
-    println!("{}", generate_output(chart, format, false));
+    println!(
+        "{}",
+        generate_output(chart, format, false, &RenderOptions::default())
+    );
 }
 
 use std::fmt::Write;
 
-fn build_table_string(chart: &HdChart, plain: bool) -> String {
+fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> String {
     let mut out = String::new();
 
     // Disable colors globally for colored if plain=true
@@ -209,7 +262,63 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
         colored::control::set_override(false);
     }
 
-    // Header
+    write_header(&mut out);
+
+    for scenario in options.scenarios.iter() {
+        if options.detail == DetailLevel::Compact && !scenario.supports_compact() {
+            continue;
+        }
+
+        match scenario {
+            Scenario::Core => write_main_info(&mut out, chart),
+            Scenario::Business => {
+                if let Some(ref biz) = chart.business {
+                    write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.business"), biz);
+                }
+            }
+            Scenario::Channels => write_channels(&mut out, chart, plain),
+            Scenario::Planets => write_planet_table(&mut out, chart, plain),
+            Scenario::Gates => write_planet_descriptions(&mut out, chart),
+            Scenario::Centers => write_centers(&mut out, chart, plain),
+            Scenario::Fear => {
+                if let Some(ref items) = chart.fear {
+                    write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.fear"), items);
+                }
+            }
+            Scenario::Sexuality => {
+                if let Some(ref items) = chart.sexuality {
+                    write_gate_section_items(
+                        &mut out,
+                        &rust_i18n::t!("cli.section.sexuality"),
+                        items,
+                    );
+                }
+            }
+            Scenario::Love => {
+                if let Some(ref items) = chart.love {
+                    write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.love"), items);
+                }
+            }
+            Scenario::Variables => write_variables(&mut out, chart),
+            Scenario::Circuits => {
+                if let Some(ref scores) = chart.circuit_scores {
+                    if !scores.is_empty() {
+                        write_circuit_scores_table(
+                            &mut out,
+                            scores,
+                            plain,
+                            options.detail == DetailLevel::Detailed,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    out
+}
+
+fn write_header(out: &mut String) {
     writeln!(
         out,
         "\n{}",
@@ -228,9 +337,9 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
         "═══════════════════════════════════════════════════════════════".truecolor(95, 158, 160)
     )
     .unwrap();
+}
 
-    // Main information
-    // Main information
+fn write_main_info(out: &mut String, chart: &HdChart) {
     writeln!(
         out,
         "\n{}",
@@ -248,19 +357,6 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
         g: 228,
         b: 208,
     }; // Beige
-
-    // Helper for conditional table cell formatting
-    let add_style = |cell: Cell, color: TableColor, bold: bool| -> Cell {
-        if plain {
-            cell
-        } else {
-            let mut c = cell.fg(color);
-            if bold {
-                c = c.add_attribute(Attribute::Bold);
-            }
-            c
-        }
-    };
 
     writeln!(
         out,
@@ -281,7 +377,7 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
     )
     .unwrap();
     if let Some(ref desc) = chart.type_description {
-        write_wrapped(&mut out, desc, 4, Some(desc_color), false);
+        write_wrapped(out, desc, 4, Some(desc_color), false);
     }
     writeln!(out).unwrap(); // Empty line after item
 
@@ -293,7 +389,7 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
     )
     .unwrap();
     if let Some(ref desc) = chart.profile_description {
-        write_wrapped(&mut out, desc, 4, Some(desc_color), false);
+        write_wrapped(out, desc, 4, Some(desc_color), false);
     }
     writeln!(out).unwrap(); // Empty line after item
 
@@ -305,7 +401,7 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
     )
     .unwrap();
     if let Some(ref desc) = chart.authority_description {
-        write_wrapped(&mut out, desc, 4, Some(desc_color), false);
+        write_wrapped(out, desc, 4, Some(desc_color), false);
     }
     writeln!(out).unwrap(); // Empty line after item
 
@@ -317,7 +413,7 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
     )
     .unwrap();
     if let Some(ref desc) = chart.strategy_description {
-        write_wrapped(&mut out, desc, 4, Some(desc_color), false);
+        write_wrapped(out, desc, 4, Some(desc_color), false);
     }
     writeln!(out).unwrap(); // Empty line after item
 
@@ -329,46 +425,91 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
     )
     .unwrap();
     if let Some(ref desc) = chart.cross_description {
-        write_wrapped(&mut out, desc, 4, Some(desc_color), false);
+        write_wrapped(out, desc, 4, Some(desc_color), false);
     }
     writeln!(out).unwrap(); // Empty line after item
+}
 
-    // Business
-    if let Some(ref biz) = chart.business {
-        write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.business"), biz);
+fn write_channels(out: &mut String, chart: &HdChart, plain: bool) {
+    if chart.channels.is_empty() {
+        return;
     }
 
-    // 4. CHANNELS (Moved here, after Business)
-    if !chart.channels.is_empty() {
-        writeln!(
-            out,
-            "\n{}",
-            rust_i18n::t!("cli.section.channels")
-                .truecolor(95, 158, 160)
-                .bold()
-        )
-        .unwrap();
-        writeln!(out).unwrap(); // Отступ
+    let add_style = |cell: Cell, color: TableColor, bold: bool| -> Cell {
+        if plain {
+            cell
+        } else {
+            let mut c = cell.fg(color);
+            if bold {
+                c = c.add_attribute(Attribute::Bold);
+            }
+            c
+        }
+    };
 
-        let has_descriptions = chart.channels.iter().any(|ch| ch.description.is_some());
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.channels")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    writeln!(out).unwrap(); // Отступ
 
-        let mut table = Table::new();
-        table
-            .load_preset(presets::UTF8_FULL)
-            .set_content_arrangement(ContentArrangement::Dynamic);
+    let has_descriptions = chart.channels.iter().any(|ch| ch.description.is_some());
 
-        let mut headers = vec![
+    let mut table = Table::new();
+    table
+        .load_preset(presets::UTF8_FULL)
+        .set_content_arrangement(ContentArrangement::Dynamic);
+
+    let mut headers = vec![
+        add_style(
+            Cell::new(&rust_i18n::t!("cli.label.channel")),
+            TableColor::Rgb {
+                r: 255,
+                g: 160,
+                b: 122,
+            },
+            true,
+        ), // Coral
+        add_style(
+            Cell::new(&rust_i18n::t!("cli.label.name")),
+            TableColor::Rgb {
+                r: 255,
+                g: 215,
+                b: 0,
+            },
+            true,
+        ), // Gold
+    ];
+    if has_descriptions {
+        headers.push(add_style(
+            Cell::new(&rust_i18n::t!("cli.label.description")),
+            TableColor::Rgb {
+                r: 255,
+                g: 160,
+                b: 122,
+            },
+            true,
+        )); // Coral
+    }
+    table.set_header(headers);
+
+    for ch in &chart.channels {
+        let mut row = vec![
             add_style(
-                Cell::new(&rust_i18n::t!("cli.label.channel")),
+                Cell::new(&ch.key),
                 TableColor::Rgb {
-                    r: 255,
-                    g: 160,
-                    b: 122,
+                    r: 95,
+                    g: 158,
+                    b: 160,
                 },
-                true,
-            ), // Coral
+                false,
+            ),
             add_style(
-                Cell::new(&rust_i18n::t!("cli.label.name")),
+                Cell::new(&ch.name),
                 TableColor::Rgb {
                     r: 255,
                     g: 215,
@@ -378,60 +519,35 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
             ), // Gold
         ];
         if has_descriptions {
-            headers.push(add_style(
-                Cell::new(&rust_i18n::t!("cli.label.description")),
+            let desc = ch.description.clone().unwrap_or_default();
+            row.push(add_style(
+                Cell::new(&desc),
                 TableColor::Rgb {
-                    r: 255,
-                    g: 160,
-                    b: 122,
+                    r: 230,
+                    g: 228,
+                    b: 208,
                 },
-                true,
-            )); // Coral
+                false,
+            ));
         }
-        table.set_header(headers);
-
-        for ch in &chart.channels {
-            let mut row = vec![
-                add_style(
-                    Cell::new(&ch.key),
-                    TableColor::Rgb {
-                        r: 95,
-                        g: 158,
-                        b: 160,
-                    },
-                    false,
-                ),
-                add_style(
-                    Cell::new(&ch.name),
-                    TableColor::Rgb {
-                        r: 255,
-                        g: 215,
-                        b: 0,
-                    },
-                    true,
-                ), // Gold
-            ];
-            if has_descriptions {
-                let desc = ch.description.clone().unwrap_or_default();
-                row.push(add_style(
-                    Cell::new(&desc),
-                    TableColor::Rgb {
-                        r: 230,
-                        g: 228,
-                        b: 208,
-                    },
-                    false,
-                ));
-            }
-            table.add_row(row);
-        }
-        writeln!(out, "{}", table).unwrap();
+        table.add_row(row);
     }
+    writeln!(out, "{}", table).unwrap();
+}
 
-    // 5. Planets (General table) (Now here)
-    write_combined_planet_table(&mut out, &chart.design, &chart.personality, plain);
+fn write_centers(out: &mut String, chart: &HdChart, plain: bool) {
+    let add_style = |cell: Cell, color: TableColor, bold: bool| -> Cell {
+        if plain {
+            cell
+        } else {
+            let mut c = cell.fg(color);
+            if bold {
+                c = c.add_attribute(Attribute::Bold);
+            }
+            c
+        }
+    };
 
-    // Centers
     writeln!(
         out,
         "\n{}",
@@ -514,62 +630,40 @@ fn build_table_string(chart: &HdChart, plain: bool) -> String {
         ]);
     }
     writeln!(out, "{}", table).unwrap();
+}
 
-    // Additional information
+fn write_variables(out: &mut String, chart: &HdChart) {
     let has_extra = chart.motivation.is_some()
         || chart.environment.is_some()
         || chart.diet.is_some()
         || chart.vision.is_some();
 
-    let is_full_mode = chart.type_description.is_some();
-
-    // Fear Section
-    if let Some(ref items) = chart.fear {
-        write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.fear"), items);
+    if !has_extra {
+        return;
     }
 
-    // Sexuality Section
-    if let Some(ref items) = chart.sexuality {
-        write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.sexuality"), items);
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.extra")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    writeln!(out).unwrap(); // Spacing
+
+    if let Some(ref m) = chart.motivation {
+        write_info_items(out, &rust_i18n::t!("cli.label.motivation"), m);
     }
-
-    // Love Section
-    if let Some(ref items) = chart.love {
-        write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.love"), items);
+    if let Some(ref v) = chart.vision {
+        write_info_items(out, &rust_i18n::t!("cli.label.vision"), v);
     }
-
-    if has_extra && is_full_mode {
-        writeln!(
-            out,
-            "\n{}",
-            rust_i18n::t!("cli.section.extra")
-                .truecolor(95, 158, 160)
-                .bold()
-        )
-        .unwrap();
-        writeln!(out).unwrap(); // Spacing
-
-        if let Some(ref m) = chart.motivation {
-            write_info_items(&mut out, &rust_i18n::t!("cli.label.motivation"), m);
-        }
-        if let Some(ref v) = chart.vision {
-            write_info_items(&mut out, &rust_i18n::t!("cli.label.vision"), v);
-        }
-        if let Some(ref e) = chart.environment {
-            write_info_items(&mut out, &rust_i18n::t!("cli.label.environment"), e);
-        }
-        if let Some(ref d) = chart.diet {
-            write_info_items(&mut out, &rust_i18n::t!("cli.label.diet"), d);
-        }
+    if let Some(ref e) = chart.environment {
+        write_info_items(out, &rust_i18n::t!("cli.label.environment"), e);
     }
-
-    if let Some(ref scores) = chart.circuit_scores {
-        if !scores.is_empty() {
-            write_circuit_scores_table(&mut out, scores, plain);
-        }
+    if let Some(ref d) = chart.diet {
+        write_info_items(out, &rust_i18n::t!("cli.label.diet"), d);
     }
-
-    out
 }
 
 fn write_info_items(out: &mut String, title: &str, items: &[crate::models::InfoItem]) {
@@ -594,12 +688,7 @@ fn write_info_items(out: &mut String, title: &str, items: &[crate::models::InfoI
     }
 }
 
-fn write_combined_planet_table(
-    out: &mut String,
-    design: &[crate::models::PlanetPosition],
-    personality: &[crate::models::PlanetPosition],
-    plain: bool,
-) {
+fn write_planet_table(out: &mut String, chart: &HdChart, plain: bool) {
     writeln!(
         out,
         "\n{}",
@@ -674,7 +763,7 @@ fn write_combined_planet_table(
         col.set_constraint(min_sign_width);
     }
 
-    for (des, pers) in design.iter().zip(personality.iter()) {
+    for (des, pers) in chart.design.iter().zip(chart.personality.iter()) {
         let des_sign = format!("{} {:.2}°", des.zodiac_symbol, des.zodiac_degree);
         let pers_sign = format!("{} {:.2}°", pers.zodiac_symbol, pers.zodiac_degree);
 
@@ -700,40 +789,47 @@ fn write_combined_planet_table(
     }
 
     writeln!(out, "{}", table).unwrap();
+}
 
+fn write_planet_descriptions(out: &mut String, chart: &HdChart) {
     // Output descriptions (Design + Personality) - only if descriptions exist
-    let has_descriptions = personality.iter().any(|p| p.gate_description.is_some());
+    let has_descriptions = chart
+        .personality
+        .iter()
+        .any(|p| p.gate_description.is_some());
 
-    if has_descriptions {
-        let term_width = if let Some((Width(w), _)) = terminal_size() {
-            w as usize
-        } else {
-            80
-        };
-
-        // Standardized Headers
-        writeln!(
-            out,
-            "\n{}",
-            rust_i18n::t!("cli.section.personality")
-                .truecolor(95, 158, 160)
-                .bold()
-        )
-        .unwrap();
-        // Removed extra newline here
-        write_descriptions(out, personality, term_width);
-
-        writeln!(
-            out,
-            "\n{}",
-            rust_i18n::t!("cli.section.design")
-                .truecolor(95, 158, 160)
-                .bold()
-        )
-        .unwrap();
-        // Removed extra newline here
-        write_descriptions(out, design, term_width);
+    if !has_descriptions {
+        return;
     }
+
+    let term_width = if let Some((Width(w), _)) = terminal_size() {
+        w as usize
+    } else {
+        80
+    };
+
+    // Standardized Headers
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.personality")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    // Removed extra newline here
+    write_descriptions(out, &chart.personality, term_width);
+
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.design")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    // Removed extra newline here
+    write_descriptions(out, &chart.design, term_width);
 }
 
 fn write_descriptions(
@@ -886,6 +982,7 @@ fn write_circuit_scores_table(
     out: &mut String,
     scores: &[crate::models::CircuitScoreItem],
     plain: bool,
+    show_descriptions: bool,
 ) {
     use crate::circuit_score::group_by_circuit;
 
@@ -933,63 +1030,65 @@ fn write_circuit_scores_table(
     };
     let tc_grey = TableColor::DarkGrey;
 
+    let mut headers = vec![
+        add_style(
+            Cell::new(rust_i18n::t!("cli.label.circuit").as_ref()),
+            tc_coral,
+            true,
+        ),
+        add_style(
+            Cell::new(rust_i18n::t!("cli.label.score").as_ref()),
+            tc_coral,
+            true,
+        ),
+        add_style(
+            Cell::new(rust_i18n::t!("cli.label.planets").as_ref()),
+            tc_coral,
+            true,
+        ),
+        add_style(
+            Cell::new(rust_i18n::t!("cli.label.channels").as_ref()),
+            tc_coral,
+            true,
+        ),
+    ];
+    if show_descriptions {
+        headers.push(add_style(
+            Cell::new(rust_i18n::t!("cli.label.description").as_ref()),
+            tc_coral,
+            true,
+        ));
+    }
+
     let mut table = Table::new();
     table
         .load_preset(presets::UTF8_FULL)
         .set_content_arrangement(ContentArrangement::Dynamic)
-        .set_header(vec![
-            add_style(
-                Cell::new(rust_i18n::t!("cli.label.circuit").as_ref()),
-                tc_coral,
-                true,
-            ),
-            add_style(
-                Cell::new(rust_i18n::t!("cli.label.score").as_ref()),
-                tc_coral,
-                true,
-            ),
-            add_style(
-                Cell::new(rust_i18n::t!("cli.label.planets").as_ref()),
-                tc_coral,
-                true,
-            ),
-            add_style(
-                Cell::new(rust_i18n::t!("cli.label.channels").as_ref()),
-                tc_coral,
-                true,
-            ),
-            add_style(
-                Cell::new(rust_i18n::t!("cli.label.description").as_ref()),
-                tc_coral,
-                true,
-            ),
-        ]);
+        .set_header(headers);
 
     let grouped = group_by_circuit(scores);
 
     for (_, circuit_name, circuit_desc, circuit_total, sub_items) in &grouped {
-        let desc = if circuit_desc.is_empty() {
-            "—".to_string()
-        } else {
-            circuit_desc.clone()
-        };
-        table.add_row(vec![
+        let mut row = vec![
             add_style(Cell::new(format!("▶ {}", circuit_name)), tc_gold, true),
             add_style(Cell::new(format!("{:.1}", circuit_total)), tc_gold, true),
             add_style(Cell::new(""), tc_grey, false),
             add_style(Cell::new(""), tc_grey, false),
-            add_style(Cell::new(&desc), tc_beige, false),
-        ]);
+        ];
+        if show_descriptions {
+            let desc = if circuit_desc.is_empty() {
+                "—".to_string()
+            } else {
+                circuit_desc.clone()
+            };
+            row.push(add_style(Cell::new(&desc), tc_beige, false));
+        }
+        table.add_row(row);
 
         // ── Sub-circuit rows ────────────────────────────────────────────
         for item in sub_items {
             let sub_label = format!("  └ {}", item.sub_circuit_name);
-            let desc = if item.description.is_empty() {
-                "—".to_string()
-            } else {
-                item.description.clone()
-            };
-            table.add_row(vec![
+            let mut row = vec![
                 add_style(Cell::new(&sub_label), tc_teal, false),
                 add_style(Cell::new(format!("{:.1}", item.score)), tc_teal, true),
                 add_style(
@@ -1002,8 +1101,16 @@ fn write_circuit_scores_table(
                     tc_beige,
                     false,
                 ),
-                add_style(Cell::new(&desc), tc_beige, false),
-            ]);
+            ];
+            if show_descriptions {
+                let desc = if item.description.is_empty() {
+                    "—".to_string()
+                } else {
+                    item.description.clone()
+                };
+                row.push(add_style(Cell::new(&desc), tc_beige, false));
+            }
+            table.add_row(row);
         }
     }
 
