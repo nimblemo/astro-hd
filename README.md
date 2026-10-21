@@ -1,47 +1,31 @@
-# Human Design CLI (hd-cli)
+# astro-hd
 
-A high-performance Rust-based command-line interface for calculating and displaying **Human Design** charts. It uses the `astro-rust` library for precise astronomical calculations and provides a beautiful, colorized terminal output.
+[![crates.io](https://img.shields.io/crates/v/astro-hd.svg)](https://crates.io/crates/astro-hd)
+[![downloads](https://img.shields.io/crates/d/astro-hd.svg)](https://crates.io/crates/astro-hd)
+[![docs.rs](https://img.shields.io/docsrs/astro-hd)](https://docs.rs/astro-hd)
+[![CI](https://github.com/nimblemo/astro-hd/actions/workflows/ci.yml/badge.svg)](https://github.com/nimblemo/astro-hd/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/nimblemo/astro-hd)](https://github.com/nimblemo/astro-hd/releases/latest)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Features
-
-- **Precise Calculations**: Accurate positions for Sun, Earth, Moon, Lunar Nodes, and all planets.
-- **Full Chart Analysis**: Calculates Type, Profile, Authority, Strategy, and Incarnation Cross.
-- **Detailed Data**: Displays detailed information about Gates (including Sexuality, Fear, Love), Lines, Channels, and Centers.
-- **Multiple Output Formats**: Supports interactive Table, JSON, and YAML output.
-- **Scenario-Based Output**: Split the report into named blocks (`core`, `planets`, `centers`, ...) and choose which ones to render, via presets, CLI flags, or config defaults.
-- **Vibrant Terminal UI**: Features a unified color scheme and responsive layout.
-- **Font Awesome Support**: Uses Nerd Fonts for rich zodiac and planet symbols.
-- **Multi-language Support**: Descriptions available in English (en), Russian (ru), and Spanish (es). Default is Russian.
+**astro-hd** is a fast command-line tool that calculates a **Human Design** chart from a birth date, time and UTC offset. Planetary positions come from the `astro-rust` library; the report is rendered as a colorized terminal table, JSON or YAML.
 
 ## Installation
 
-### Prerequisites
-
-1.  **Rust and Cargo**: Ensure you have [Rust](https://rustup.rs/) installed.
-2.  **Nerd Font**: For the best experience with icons, install a [Nerd Font](https://www.nerdfonts.com/) (e.g., *JetBrainsMono Nerd Font*, *FiraCode Nerd Font*) and set it as your terminal font.
-
-### Build from Source
-
 ```bash
-# Clone the repository
-git clone https://github.com/nimblemo/human-design-cli.git
-cd human-design-cli
-
-# Build the project
-cargo build --release
+cargo install astro-hd
 ```
 
-The binary will be available at `./target/release/hd-cli`.
+The binary is installed as `astro-hd` (usually into `~/.cargo/bin`).
+
+## Quick Start
+
+```bash
+astro-hd --date 1986-05-19 --time 12:00 --utc +6
+```
+
+`--date` is `YYYY-MM-DD`, `--time` is `HH:MM`, `--utc` is the UTC offset of the birthplace (e.g. `+3`, `-5`, `+5.5`).
 
 ## Usage
-
-Calculate a chart by providing the birth date, time, and UTC offset.
-
-### Basic Command
-
-```bash
-hd-cli --date 1986-05-19 --time 12:00 --utc +6
-```
 
 ### Options
 
@@ -51,12 +35,12 @@ hd-cli --date 1986-05-19 --time 12:00 --utc +6
 | `--time` | `-t` | Birth time in `HH:MM` format. |
 | `--utc` | `-u` | Timezone offset (e.g., `+3`, `-5`, `+5.5`). |
 | `--scenarios` | | Comma-separated display scenarios (see below). |
-| `--preset` | | Named scenario set: `full`, `short`, `summary`, `business`, `relationships`, `variables`, or a user-defined preset. |
+| `--preset` | | Named scenario set: `full`, `short`, `summary`, `business`, `relationships`, `variables`, `genekeys`, or a user-defined preset. Conflicts with `--scenarios`. |
 | `--detail` | | Detail level: `detailed` (default) or `compact`. |
 | `--short` | | Alias for `--preset short`. |
 | `--format` | `-f` | Output format: `table` (default), `json`, `yaml`. |
 | `--lang` | `-l` | Language: `ru` (default), `en`, `es`. |
-| `--save` | | Save output to file (default filename or custom). |
+| `--save` | | Save output to a file. Without a value, the name is generated as `hd_chart_<date>_<time>.txt`. |
 
 ### Display Scenarios
 
@@ -65,10 +49,12 @@ The report is assembled from independent blocks (scenarios), always rendered in 
 | Scenario | Content |
 | :--- | :--- |
 | `core` | Date, Type, Profile, Authority, Strategy, Incarnation Cross |
+| `incarnation` | Incarnation Cross with its description, the four cross gates, their gate descriptions and Gene Keys |
 | `business` | Business keys for active gates |
 | `channels` | Active channels |
 | `planets` | Combined Design/Personality planet table |
 | `gates` | Gate and line descriptions for every planet (text only) |
+| `genekeys` | Gene Keys of active gates: shadow, gift and siddhi, ordered by planet significance |
 | `centers` | Centers with normal/distorted behavior |
 | `fear` | Fears by gate |
 | `sexuality` | Sexuality by gate |
@@ -76,7 +62,7 @@ The report is assembled from independent blocks (scenarios), always rendered in 
 | `variables` | Motivation, Vision, Environment, Diet |
 | `circuits` | Circuit scores |
 
-`--detail compact` drops descriptions where they are optional (core, channels, planets, centers, circuits) and skips `gates`.
+`--detail compact` drops descriptions where they are optional (core, incarnation, channels, planets, genekeys, centers, circuits) and skips `gates`.
 
 Built-in presets:
 
@@ -88,12 +74,19 @@ Built-in presets:
 | `business` | core, business, channels, planets, circuits | detailed |
 | `relationships` | core, centers, fear, sexuality, love | detailed |
 | `variables` | core, variables | detailed |
+| `genekeys` | core, planets, genekeys | detailed |
 
 JSON and YAML output always contain the full chart; scenarios affect only the table.
 
 ### Configuration
 
-Defaults are stored in `config.json` (`%APPDATA%\nimblemo\hd-cli\config\config.json` on Windows, `~/.config/hd-cli/config.json` on Linux/macOS):
+Defaults are stored in `config.json`:
+
+| OS | Path |
+| :--- | :--- |
+| Windows | `%APPDATA%\nimblemo\astro-hd\config\config.json` |
+| Linux | `~/.config/astro-hd/config.json` |
+| macOS | `~/Library/Application Support/com.nimblemo.astro-hd/config.json` |
 
 ```json
 {
@@ -114,87 +107,180 @@ Defaults are stored in `config.json` (`%APPDATA%\nimblemo\hd-cli\config\config.j
 An empty `scenarios` list means all scenarios. User-defined presets take precedence over built-in ones.
 
 ```bash
-hd-cli presets list                        # list presets with descriptions
-hd-cli config                              # show current defaults
-hd-cli config --list-scenarios             # list scenarios and presets
-hd-cli config --set-lang en                # change default language
-hd-cli config --set-scenarios core,centers # set default scenarios
-hd-cli config --set-detail compact         # set default detail level
-hd-cli config --set-preset short           # apply a preset as default
+astro-hd presets list                        # list presets with descriptions
+astro-hd config                              # show current defaults
+astro-hd config --list-scenarios             # list scenarios and presets
+astro-hd config --set-lang en                # change default language
+astro-hd config --set-scenarios core,centers # set default scenarios
+astro-hd config --set-detail compact         # set default detail level
+astro-hd config --set-preset short           # apply a preset as default
 ```
 
 Priority: CLI flags (`--scenarios` / `--preset` / `--detail`) > config file > built-in defaults.
 
 ### Examples
 
-**Concise Table Output:**
+**Concise table output:**
+
 ```bash
-hd-cli -d 1986-05-19 -t 12:00 -u +5 --short
+astro-hd -d 1986-05-19 -t 12:00 -u +5 --short
 ```
 
 **Export to JSON:**
+
 ```bash
-hd-cli -d 1990-05-15 -t 14:30 -u +3 --format json > chart.json
+astro-hd -d 1990-05-15 -t 14:30 -u +3 --format json > chart.json
 ```
 
-**Save to File:**
+**Save to a file:**
+
 ```bash
-hd-cli -d 1990-05-15 -t 14:30 -u +3 --save my_chart.txt
+astro-hd -d 1990-05-15 -t 14:30 -u +3 --save my_chart.txt
 ```
 
-**English Output:**
+**English output:**
+
 ```bash
-hd-cli -d 1990-05-15 -t 14:30 -u +3 --lang en
+astro-hd -d 1990-05-15 -t 14:30 -u +3 --lang en
 ```
 
-**Selected Scenarios:**
+**Selected scenarios:**
+
 ```bash
-hd-cli -d 1990-05-15 -t 14:30 -u +3 --scenarios core,channels,centers --detail compact
+astro-hd -d 1990-05-15 -t 14:30 -u +3 --scenarios core,channels,centers --detail compact
 ```
 
 **Preset:**
+
 ```bash
-hd-cli -d 1990-05-15 -t 14:30 -u +3 --preset business
+astro-hd -d 1990-05-15 -t 14:30 -u +3 --preset business
 ```
+
+## Prebuilt binaries
+
+No Rust toolchain required — every release ships ready-to-run binaries for:
+
+| Platform | Target triple |
+| :--- | :--- |
+| Linux x86_64 (glibc) | `x86_64-unknown-linux-gnu` |
+| Linux x86_64 (static, musl) | `x86_64-unknown-linux-musl` |
+| macOS Intel | `x86_64-apple-darwin` |
+| macOS Apple Silicon | `aarch64-apple-darwin` |
+| Windows x86_64 | `x86_64-pc-windows-msvc` |
+
+Files are named `astro-hd-v<VERSION>-<TARGET>` (`astro-hd-v<VERSION>-<TARGET>.exe` on Windows), and each binary has a `.sha256` checksum next to it. Browse them on the [releases page](https://github.com/nimblemo/astro-hd/releases/latest).
+
+### Linux / macOS
+
+```bash
+VERSION=0.2.0
+TARGET=x86_64-unknown-linux-musl   # see the table above for other platforms
+BIN="astro-hd-v${VERSION}-${TARGET}"
+BASE="https://github.com/nimblemo/astro-hd/releases/download/v${VERSION}"
+
+curl -fLO "${BASE}/${BIN}"
+curl -fLO "${BASE}/${BIN}.sha256"
+sha256sum -c "${BIN}.sha256"        # macOS: shasum -a 256 -c "${BIN}.sha256"
+
+chmod +x "${BIN}"
+sudo install -m 755 "${BIN}" /usr/local/bin/astro-hd
+```
+
+### Windows (PowerShell)
+
+```powershell
+$Version = "0.2.0"
+$Bin = "astro-hd-v$Version-x86_64-pc-windows-msvc.exe"
+$Base = "https://github.com/nimblemo/astro-hd/releases/download/v$Version"
+
+Invoke-WebRequest "$Base/$Bin" -OutFile $Bin
+Invoke-WebRequest "$Base/$Bin.sha256" -OutFile "$Bin.sha256"
+
+$expected = (Get-Content "$Bin.sha256").Split(' ')[0].Trim().ToUpper()
+$actual = (Get-FileHash $Bin -Algorithm SHA256).Hash
+if ($actual -ne $expected) { throw "Checksum mismatch" }
+
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\astro-hd" | Out-Null
+Move-Item $Bin "$env:LOCALAPPDATA\astro-hd\astro-hd.exe" -Force
+$env:Path += ";$env:LOCALAPPDATA\astro-hd"   # add permanently via System Properties → Environment Variables
+```
+
+## From the Git repository
+
+```bash
+cargo install --git https://github.com/nimblemo/astro-hd --tag v0.2.0
+```
+
+## From source
+
+```bash
+git clone https://github.com/nimblemo/astro-hd.git
+cd astro-hd
+cargo build --release
+# binary: ./target/release/astro-hd
+```
+
+## Requirements
+
+- **Rust** — only for `cargo install` / building from source.
+- **Nerd Font** (optional) — the table uses Nerd Font symbols for zodiac signs and planets. Install e.g. _JetBrainsMono Nerd Font_ and select it in your terminal for the best look.
+- Gate and center descriptions are embedded in the binary: no data files or network access are needed at runtime.
 
 ## Project Structure
 
-- `src/main.rs`: Entry point and CLI argument parsing.
-- `src/calc.rs`: Core Human Design logic and chart assembly.
-- `src/astro_calc.rs`: Astronomical calculations wrapper.
-- `src/cli.rs`: Terminal output formatting and UI logic.
-- `src/scenario.rs`: Display scenarios, detail levels and presets.
-- `src/data/`: Data models and database loading.
+- `src/main.rs`: entry point and command dispatch.
+- `src/cli.rs`: CLI argument parsing and terminal output formatting.
+- `src/calc.rs`: core Human Design logic and chart assembly.
+- `src/astro_calc.rs`: astronomical calculations wrapper.
+- `src/scenario.rs`: display scenarios, detail levels and presets.
+- `src/config.rs`: user configuration and config path resolution.
+- `src/data/`: data models and the embedded gates database.
+- `data/`: gate database JSON files bundled into the binary at build time.
+- `locales/`: translations (`en`, `ru`, `es`).
 
 ## Development
 
-The project automatically downloads the necessary gates database during the build process (`build.rs`).
-
-## Testing & Performance
-
-The project includes a comprehensive suite for verification and performance measurement.
-
-### Unit Tests
-Run the standard test suite to verify calculations:
 ```bash
-cargo test
+cargo build            # debug build
+cargo test --all-targets
+cargo fmt --all --check
+cargo clippy --all-targets -- -D warnings
 ```
 
-### Micro-benchmarking
-Measure the performance of core calculation functions using `criterion`:
+`build.rs` downloads the gate database into `data/` if the files are missing (they are committed to the repository, so a normal build needs no network access).
+
+### Benchmarks and load testing
+
 ```bash
-cargo bench
+cargo bench                                  # criterion micro-benchmarks
+cargo run --example load_test --release      # throughput, 10 000+ charts
 ```
 
-### Load Testing
-Measure total throughput and parallel performance (calculates 10,000+ charts):
-```bash
-cargo run --example load_test --release
-```
 Typical performance results:
-- **Calculation speed**: ~80-120 µs per chart.
-- **Throughput**: ~8,000+ charts/sec (multi-threaded).
+
+- **Calculation speed**: ~80–120 µs per chart.
+- **Throughput**: ~8 000+ charts/sec (multi-threaded).
+
+## Releasing
+
+Releases are automated by GitHub Actions:
+
+1. **`astro-rust`** (astronomy library) must be published first: push a `v2.1.0` tag to [nimblemo/astro-rust](https://github.com/nimblemo/astro-rust) — the `Publish` workflow pushes the crate to crates.io.
+2. In this repository, bump `version` in `Cargo.toml`, refresh `Cargo.lock` (`cargo update -p astro-rust`), commit, and push a matching tag:
+
+   ```bash
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+3. The `Release` workflow then:
+   - verifies the tag matches `Cargo.toml`, runs the test suite;
+   - builds ready-to-run binaries for Linux (glibc, musl), macOS (Intel, Apple Silicon) and Windows;
+   - publishes the binaries with `.sha256` checksums and generated release notes to GitHub Releases;
+   - publishes the crate to crates.io.
+
+The crates.io step requires a `CARGO_REGISTRY_TOKEN` repository secret (an API token from <https://crates.io/settings/tokens>). If the version is already published, the step is skipped.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

@@ -177,9 +177,9 @@ pub fn calculate_circuit_scores(
     items
 }
 
-pub fn group_by_circuit<'a>(
-    items: &'a [CircuitScoreItem],
-) -> Vec<(String, String, String, f64, Vec<&'a CircuitScoreItem>)> {
+pub fn group_by_circuit(
+    items: &[CircuitScoreItem],
+) -> Vec<(String, String, String, f64, Vec<&CircuitScoreItem>)> {
     let mut circuit_totals: HashMap<String, (String, String, f64)> = HashMap::new();
     for item in items {
         let entry = circuit_totals

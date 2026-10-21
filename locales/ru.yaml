@@ -37,10 +37,12 @@ error:
 
 scenario:
   core: "Ядро"
+  incarnation: "Инкарнация"
   business: "Бизнес"
   channels: "Каналы"
   planets: "Планеты"
   gates: "Ворота и линии"
+  genekeys: "Генные ключи"
   centers: "Центры"
   fear: "Страхи"
   sexuality: "Сексуальность"
@@ -55,12 +57,14 @@ preset:
   business: "Бизнес-ключи, контуры и карта без текстовых описаний"
   relationships: "Отношения: центры, страхи, сексуальность, любовь"
   variables: "Переменные: мотивация, видение, среда, диета"
+  genekeys: "Генные ключи: тень, дар и сиддхи активных ворот"
   custom: "Пользовательский пресет из конфигурации"
 
 cli:
   header: "HUMAN DESIGN — КАРТА РОЖДЕНИЯ"
   section:
     main_info: "ОСНОВНЫЕ ДАННЫЕ"
+    incarnation: "ИНКАРНАЦИОННЫЙ КРЕСТ"
     business: "БИЗНЕС"
     channels: "КАНАЛЫ"
     centers: "ЦЕНТРЫ"
@@ -69,6 +73,7 @@ cli:
     design: "ОПИСАНИЯ ДИЗАЙНА (Design)"
     extra: "ДОПОЛНИТЕЛЬНО"
     circuits: "КОНТУРЫ"
+    genekeys: "ГЕННЫЕ КЛЮЧИ"
     fear: "СТРАХИ"
     sexuality: "СЕКСУАЛЬНОСТЬ"
     love: "ЛЮБОВЬ"
@@ -102,6 +107,15 @@ cli:
     score: "Балл"
     planets: "Планеты"
     channels: "Каналы"
+    gene_key: "Ключ"
+    shadow: "Тень"
+    gift: "Дар"
+    siddhi: "Сиддхи"
+    suppressed: "Подавленная"
+    reactive: "Реактивная"
+    partner: "Партнёр"
+    personality: "Личность"
+    design: "Дизайн"
 
 strategy:
   generator: "Ждать отклика"

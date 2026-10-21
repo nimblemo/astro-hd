@@ -45,7 +45,10 @@ impl Center {
 
     /// Is the center a motor
     pub fn is_motor(&self) -> bool {
-        matches!(self, Center::Sacral | Center::Heart | Center::SolarPlexus | Center::Root)
+        matches!(
+            self,
+            Center::Sacral | Center::Heart | Center::SolarPlexus | Center::Root
+        )
     }
 }
 

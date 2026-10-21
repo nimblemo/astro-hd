@@ -1,5 +1,4 @@
 /// Astronomical engine: planet position calculation via astro-rust
-
 use astro::*;
 
 /// Convert u8 month to time::Month
@@ -55,7 +54,8 @@ impl HdPlanet {
             HdPlanet::Uranus => "♅",
             HdPlanet::Neptune => "♆",
             HdPlanet::Pluto => "♇",
-        }.to_string()
+        }
+        .to_string()
     }
 
     pub fn name(&self) -> String {
@@ -103,7 +103,7 @@ pub fn calc_julian_day(year: i32, month: u8, day: u8, hour: u8, min: u8, utc_off
     let total_hours = hour as f64 + min as f64 / 60.0 - utc_offset;
 
     let day_of_month = time::DayOfMonth {
-        day: day,
+        day,
         hr: total_hours.floor() as u8,
         min: ((total_hours.fract().abs()) * 60.0).floor() as u8,
         sec: 0.0,
@@ -113,7 +113,6 @@ pub fn calc_julian_day(year: i32, month: u8, day: u8, hour: u8, min: u8, utc_off
     // Day adjustment when crossing midnight
     let mut adj_year = year;
     let mut adj_month = month;
-
 
     if total_hours < 0.0 {
         // Previous day
@@ -230,24 +229,39 @@ pub fn calc_planet_positions(jd: f64) -> Vec<PlanetCalcResult> {
     let sun_lng = sun_ecl.long.to_degrees();
     let sun_lng = normalize_deg(sun_lng);
 
-    results.push(PlanetCalcResult { planet: HdPlanet::Sun, ecliptic_lng: sun_lng });
+    results.push(PlanetCalcResult {
+        planet: HdPlanet::Sun,
+        ecliptic_lng: sun_lng,
+    });
 
     // Earth = Sun + 180°
     let earth_lng = normalize_deg(sun_lng + 180.0);
-    results.push(PlanetCalcResult { planet: HdPlanet::Earth, ecliptic_lng: earth_lng });
+    results.push(PlanetCalcResult {
+        planet: HdPlanet::Earth,
+        ecliptic_lng: earth_lng,
+    });
 
     // Moon (geocentric)
     let (moon_ecl, _) = lunar::geocent_ecl_pos(jd);
     let moon_lng = normalize_deg(moon_ecl.long.to_degrees());
-    results.push(PlanetCalcResult { planet: HdPlanet::Moon, ecliptic_lng: moon_lng });
+    results.push(PlanetCalcResult {
+        planet: HdPlanet::Moon,
+        ecliptic_lng: moon_lng,
+    });
 
     // Lunar nodes (mean)
     let jc = time::julian_cent(jd);
     let mn_asc_node = lunar::mn_ascend_node(jc);
     let nn_lng = normalize_deg(mn_asc_node.to_degrees());
     let sn_lng = normalize_deg(nn_lng + 180.0);
-    results.push(PlanetCalcResult { planet: HdPlanet::NorthNode, ecliptic_lng: nn_lng });
-    results.push(PlanetCalcResult { planet: HdPlanet::SouthNode, ecliptic_lng: sn_lng });
+    results.push(PlanetCalcResult {
+        planet: HdPlanet::NorthNode,
+        ecliptic_lng: nn_lng,
+    });
+    results.push(PlanetCalcResult {
+        planet: HdPlanet::SouthNode,
+        ecliptic_lng: sn_lng,
+    });
 
     // Inner and outer planets
     let planets_list = vec![
@@ -266,7 +280,10 @@ pub fn calc_planet_positions(jd: f64) -> Vec<PlanetCalcResult> {
         let (ecl_lng, _ecl_lat, _dist, _lt) =
             planet::geocent_geomet_ecl_coords(earth_l, earth_b, earth_r, p_l, p_b, p_r);
         let lng = normalize_deg(ecl_lng.to_degrees());
-        results.push(PlanetCalcResult { planet: *hd_planet, ecliptic_lng: lng });
+        results.push(PlanetCalcResult {
+            planet: *hd_planet,
+            ecliptic_lng: lng,
+        });
     }
 
     // Pluto
@@ -274,7 +291,10 @@ pub fn calc_planet_positions(jd: f64) -> Vec<PlanetCalcResult> {
     let (pluto_ecl_lng, _pluto_ecl_lat, _pluto_dist, _pluto_lt) =
         planet::geocent_geomet_ecl_coords(earth_l, earth_b, earth_r, pluto_l, pluto_b, pluto_r);
     let pluto_lng = normalize_deg(pluto_ecl_lng.to_degrees());
-    results.push(PlanetCalcResult { planet: HdPlanet::Pluto, ecliptic_lng: pluto_lng });
+    results.push(PlanetCalcResult {
+        planet: HdPlanet::Pluto,
+        ecliptic_lng: pluto_lng,
+    });
 
     results
 }

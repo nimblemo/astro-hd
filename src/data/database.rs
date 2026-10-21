@@ -26,6 +26,46 @@ pub struct GateData {
     #[serde(rename = "subCircuit")]
     #[serde(default)]
     pub sub_circuit: Option<String>,
+    #[serde(rename = "geneKey")]
+    #[serde(default)]
+    pub gene_key: Option<GeneKeyData>,
+}
+
+/// Gene Keys aspect (Shadow, Gift or Siddhi)
+#[derive(Debug, Deserialize, Clone)]
+pub struct GeneKeyAspect {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+}
+
+/// Gene Keys shadow with its suppressed and reactive expressions
+#[derive(Debug, Deserialize, Clone)]
+pub struct GeneKeyShadow {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub suppressed: Option<GeneKeyAspect>,
+    #[serde(default)]
+    pub reactive: Option<GeneKeyAspect>,
+}
+
+/// Gene Keys data (64 Keys) for a gate
+#[derive(Debug, Deserialize, Clone)]
+pub struct GeneKeyData {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub shadow: Option<GeneKeyShadow>,
+    #[serde(default)]
+    pub gift: Option<GeneKeyAspect>,
+    #[serde(default)]
+    pub siddhi: Option<GeneKeyAspect>,
+    #[serde(default)]
+    pub partner: Option<u8>,
 }
 
 /// Channel structure

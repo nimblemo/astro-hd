@@ -1,11 +1,11 @@
-use clap::Parser;
-use hd_cli::calc;
-use hd_cli::cli::{self, Cli, Commands, OutputFormat, PresetAction};
-use hd_cli::config::Config;
-use hd_cli::scenario::{
+use astro_hd::calc;
+use astro_hd::cli::{self, Cli, Commands, OutputFormat, PresetAction};
+use astro_hd::config::Config;
+use astro_hd::scenario::{
     builtin_preset, builtin_preset_description_key, ContentNeeds, DetailLevel, RenderOptions,
     Scenario, ScenarioSet,
 };
+use clap::Parser;
 
 // Init translations
 rust_i18n::i18n!("locales");
@@ -157,8 +157,14 @@ fn main() {
         };
 
         match std::fs::write(&filename, file_output) {
-            Ok(_) => println!("\n{}", rust_i18n::t!("error.save_file", filename = filename)),
-            Err(e) => eprintln!("\n{}", rust_i18n::t!("error.save_error", error = e.to_string())),
+            Ok(_) => println!(
+                "\n{}",
+                rust_i18n::t!("error.save_file", filename = filename)
+            ),
+            Err(e) => eprintln!(
+                "\n{}",
+                rust_i18n::t!("error.save_error", error = e.to_string())
+            ),
         }
     }
 }
@@ -279,12 +285,7 @@ fn print_presets(config: &Config) {
         };
 
         println!("  {:<14} {}", name, description);
-        println!(
-            "  {:<14} {} · {}",
-            "",
-            detail,
-            format_scenarios(&set)
-        );
+        println!("  {:<14} {} · {}", "", detail, format_scenarios(&set));
     }
 }
 

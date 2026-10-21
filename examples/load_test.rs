@@ -1,5 +1,5 @@
-use hd_cli::calc::build_chart;
-use hd_cli::scenario::{builtin_preset, ContentNeeds};
+use astro_hd::calc::build_chart;
+use astro_hd::scenario::{builtin_preset, ContentNeeds};
 use rayon::prelude::*;
 use std::time::Instant;
 

@@ -8,6 +8,7 @@ use crate::models::*;
 use crate::scenario::ContentNeeds;
 use std::collections::HashSet;
 
+#[allow(clippy::too_many_arguments)]
 pub fn build_chart(
     year: i32,
     month: u8,
@@ -121,7 +122,7 @@ pub fn build_chart(
         let meta = db.crosses.get(key);
         (
             meta.map(|m| m.name.clone()),
-            if needs.core_descriptions {
+            if needs.core_descriptions || needs.incarnation_descriptions {
                 meta.map(|m| m.description.clone())
             } else {
                 None
@@ -374,6 +375,36 @@ pub fn build_chart(
         None
     };
 
+    let gene_keys = if needs.gene_keys {
+        let keys = build_gene_keys(
+            &all_active_gates,
+            &pers_gates,
+            &des_gates,
+            db,
+            needs.gene_key_descriptions,
+        );
+        if keys.is_empty() {
+            None
+        } else {
+            Some(keys)
+        }
+    } else {
+        None
+    };
+
+    let incarnation_gates = if needs.incarnation {
+        Some(build_incarnation_gates(
+            pers_sun_gp,
+            pers_earth_gp,
+            des_sun_gp,
+            des_earth_gp,
+            db,
+            needs.incarnation_descriptions,
+        ))
+    } else {
+        None
+    };
+
     let channel_infos: Vec<ChannelInfo> = active_channels
         .iter()
         .map(|ch| {
@@ -504,6 +535,7 @@ pub fn build_chart(
         strategy_description,
         incarnation_cross,
         cross_description,
+        incarnation_gates,
         personality,
         design,
         channels: channel_infos,
@@ -516,7 +548,126 @@ pub fn build_chart(
         sexuality,
         love,
         vision,
+        gene_keys,
         circuit_scores,
+    }
+}
+
+fn build_gene_keys(
+    active_gates: &[u8],
+    pers_gates: &[(HdPlanet, gates::GatePosition)],
+    des_gates: &[(HdPlanet, gates::GatePosition)],
+    db: &HdDatabase,
+    with_descriptions: bool,
+) -> Vec<GeneKeyInfo> {
+    // Order gates by the significance of the planet that activates them
+    // (the same HD planet order as in the main planets table).
+    let planet_order = HdPlanet::all();
+    let mut gates_with_rank: Vec<(usize, u8)> = active_gates
+        .iter()
+        .map(|gate_id| {
+            let rank = pers_gates
+                .iter()
+                .chain(des_gates.iter())
+                .filter(|(_, gp)| gp.gate == *gate_id)
+                .filter_map(|(planet, _)| planet_order.iter().position(|p| p == planet))
+                .min()
+                .unwrap_or(usize::MAX);
+            (rank, *gate_id)
+        })
+        .collect();
+    gates_with_rank.sort();
+
+    gates_with_rank
+        .into_iter()
+        .filter_map(|(_, gate_id)| build_gene_key(gate_id, db, with_descriptions))
+        .collect()
+}
+
+fn build_gene_key(gate_id: u8, db: &HdDatabase, with_descriptions: bool) -> Option<GeneKeyInfo> {
+    let gene_key = db
+        .gates
+        .get(&gate_id.to_string())
+        .and_then(|g| g.gene_key.as_ref())?;
+
+    Some(GeneKeyInfo {
+        gate: gate_id,
+        key: gate_id,
+        name: gene_key.name.clone().unwrap_or_default(),
+        partner: gene_key.partner,
+        shadow: gene_key.shadow.as_ref().map(|shadow| GeneKeyShadow {
+            name: shadow.name.clone().unwrap_or_default(),
+            description: if with_descriptions {
+                shadow.description.clone()
+            } else {
+                None
+            },
+            suppressed: shadow
+                .suppressed
+                .as_ref()
+                .map(|a| build_gene_key_aspect(a, with_descriptions)),
+            reactive: shadow
+                .reactive
+                .as_ref()
+                .map(|a| build_gene_key_aspect(a, with_descriptions)),
+        }),
+        gift: gene_key
+            .gift
+            .as_ref()
+            .map(|a| build_gene_key_aspect(a, with_descriptions)),
+        siddhi: gene_key
+            .siddhi
+            .as_ref()
+            .map(|a| build_gene_key_aspect(a, with_descriptions)),
+    })
+}
+
+fn build_incarnation_gates(
+    pers_sun: &(HdPlanet, gates::GatePosition),
+    pers_earth: &(HdPlanet, gates::GatePosition),
+    des_sun: &(HdPlanet, gates::GatePosition),
+    des_earth: &(HdPlanet, gates::GatePosition),
+    db: &HdDatabase,
+    with_descriptions: bool,
+) -> Vec<IncarnationGateInfo> {
+    [
+        ("personality", pers_sun),
+        ("personality", pers_earth),
+        ("design", des_sun),
+        ("design", des_earth),
+    ]
+    .into_iter()
+    .map(|(side, (planet, gp))| {
+        let gate_data = db.gates.get(&gp.gate.to_string());
+        IncarnationGateInfo {
+            side: side.to_string(),
+            planet: planet.name(),
+            planet_symbol: planet.symbol(),
+            gate: gp.gate,
+            line: gp.line,
+            gate_name: gate_data.map(|g| g.name.clone()),
+            gate_description: if with_descriptions {
+                gate_data.map(|g| g.description.clone())
+            } else {
+                None
+            },
+            gene_key: build_gene_key(gp.gate, db, with_descriptions),
+        }
+    })
+    .collect()
+}
+
+fn build_gene_key_aspect(
+    aspect: &crate::data::database::GeneKeyAspect,
+    with_description: bool,
+) -> GeneKeyAspect {
+    GeneKeyAspect {
+        name: aspect.name.clone().unwrap_or_default(),
+        description: if with_description {
+            aspect.description.clone()
+        } else {
+            None
+        },
     }
 }
 

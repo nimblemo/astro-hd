@@ -1,11 +1,18 @@
 [package]
-name = "hd-cli"
+name = "astro-hd"
 version = "0.2.0"
 edition = "2021"
-description = "Human Design CLI — расчёт карты Дизайна Человека по дате/времени рождения"
+description = "Human Design CLI — calculate a Human Design chart from birth date, time and UTC offset"
+license = "MIT"
+repository = "https://github.com/nimblemo/astro-hd"
+homepage = "https://github.com/nimblemo/astro-hd"
+documentation = "https://docs.rs/astro-hd"
+readme = "README.md"
+keywords = ["human-design", "astrology", "cli", "astronomy", "chart"]
+categories = ["command-line-utilities", "science"]
 
 [dependencies]
-astro = { git = "https://github.com/nimblemo/astro-rust", branch = "master" }
+astro = { package = "astro-rust", version = "2.1.0", git = "https://github.com/nimblemo/astro-rust", branch = "master" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -29,5 +36,5 @@ name = "calc_bench"
 harness = false
 
 [[bin]]
-name = "hd-cli"
+name = "astro-hd"
 path = "src/main.rs"

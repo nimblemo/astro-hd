@@ -86,9 +86,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "astro"
+name = "astro-hd"
+version = "0.2.0"
+dependencies = [
+ "astro-rust",
+ "chrono",
+ "clap",
+ "colored",
+ "comfy-table",
+ "criterion",
+ "directories",
+ "once_cell",
+ "rayon",
+ "rust-i18n",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "terminal_size",
+ "textwrap",
+]
+
+[[package]]
+name = "astro-rust"
 version = "2.1.0"
-source = "git+https://github.com/nimblemo/astro-rust?branch=master#bae75adf93a341f437843cf97dc969e8748b32c9"
+source = "git+https://github.com/nimblemo/astro-rust?branch=master#314575c3005e8fd107c5b53ac2616b1f6c8221bd"
 
 [[package]]
 name = "autocfg"
@@ -470,27 +491,6 @@ name = "hashbrown"
 version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
-
-[[package]]
-name = "hd-cli"
-version = "0.2.0"
-dependencies = [
- "astro",
- "chrono",
- "clap",
- "colored",
- "comfy-table",
- "criterion",
- "directories",
- "once_cell",
- "rayon",
- "rust-i18n",
- "serde",
- "serde_json",
- "serde_yaml",
- "terminal_size",
- "textwrap",
-]
 
 [[package]]
 name = "heck"

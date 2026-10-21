@@ -65,11 +65,11 @@ pub enum PresetAction {
 /// and time zone (UTC offset). Supports output in table,
 /// JSON or YAML format. Use --short to hide detailed descriptions.
 #[derive(Parser, Debug)]
-#[command(name = "hd-cli")]
+#[command(name = "astro-hd")]
 #[command(version)]
 #[command(about = "Human Design CLI — расчёт карты Дизайна Человека")]
 #[command(
-    long_about = "Рассчитывает полную карту HD по дате/времени рождения и UTC-смещению.\n\nПример:\n  hd-cli --date 1990-05-15 --time 14:30 --utc +3\n  hd-cli --date 1990-05-15 --time 14:30 --utc +3 --format json\n  hd-cli --date 1990-05-15 --time 14:30 --utc +3 --short"
+    long_about = "Рассчитывает полную карту HD по дате/времени рождения и UTC-смещению.\n\nПример:\n  astro-hd --date 1990-05-15 --time 14:30 --utc +3\n  astro-hd --date 1990-05-15 --time 14:30 --utc +3 --format json\n  astro-hd --date 1990-05-15 --time 14:30 --utc +3 --short"
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -149,14 +149,14 @@ pub fn parse_date(s: &str) -> Result<(i32, u8, u8), String> {
         .to_string()
     })?;
 
-    if month < 1 || month > 12 {
+    if !(1..=12).contains(&month) {
         return Err(rust_i18n::t!(
             "error.parse_date",
             error = format!("Month must be 1-12, got: {}", month)
         )
         .to_string());
     }
-    if day < 1 || day > 31 {
+    if !(1..=31).contains(&day) {
         return Err(rust_i18n::t!(
             "error.parse_date",
             error = format!("Day must be 1-31, got: {}", day)
@@ -218,7 +218,7 @@ pub fn parse_utc_offset(s: &str) -> Result<f64, String> {
         )
         .to_string()
     })?;
-    if offset < -12.0 || offset > 14.0 {
+    if !(-12.0..=14.0).contains(&offset) {
         return Err(rust_i18n::t!(
             "error.parse_utc",
             error = format!("Offset must be -12 to +14, got: {}", offset)
@@ -271,6 +271,7 @@ fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> 
 
         match scenario {
             Scenario::Core => write_main_info(&mut out, chart),
+            Scenario::Incarnation => write_incarnation(&mut out, chart, plain, options.detail),
             Scenario::Business => {
                 if let Some(ref biz) = chart.business {
                     write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.business"), biz);
@@ -279,6 +280,7 @@ fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> 
             Scenario::Channels => write_channels(&mut out, chart, plain),
             Scenario::Planets => write_planet_table(&mut out, chart, plain),
             Scenario::Gates => write_planet_descriptions(&mut out, chart),
+            Scenario::GeneKeys => write_gene_keys(&mut out, chart, plain, options.detail),
             Scenario::Centers => write_centers(&mut out, chart, plain),
             Scenario::Fear => {
                 if let Some(ref items) = chart.fear {
@@ -728,7 +730,7 @@ fn write_planet_table(out: &mut String, chart: &HdChart, plain: bool) {
                 true,
             ), // "Planet"
             add_style(
-                Cell::new(&format!(
+                Cell::new(format!(
                     "{}.{}",
                     rust_i18n::t!("cli.label.gate"),
                     rust_i18n::t!("cli.label.line")
@@ -739,7 +741,7 @@ fn write_planet_table(out: &mut String, chart: &HdChart, plain: bool) {
             add_style(Cell::new(&rust_i18n::t!("cli.label.sign")), tc_label, true),
             add_style(Cell::new(&rust_i18n::t!("cli.label.sign")), tc_label, true),
             add_style(
-                Cell::new(&format!(
+                Cell::new(format!(
                     "{}.{}",
                     rust_i18n::t!("cli.label.gate"),
                     rust_i18n::t!("cli.label.line")
@@ -772,7 +774,7 @@ fn write_planet_table(out: &mut String, chart: &HdChart, plain: bool) {
 
         table.add_row(vec![
             add_style(
-                Cell::new(&format!("{} {}", des.planet_symbol, des.planet)),
+                Cell::new(format!("{} {}", des.planet_symbol, des.planet)),
                 tc_label,
                 false,
             ),
@@ -781,7 +783,7 @@ fn write_planet_table(out: &mut String, chart: &HdChart, plain: bool) {
             add_style(Cell::new(&pers_sign), tc_white, false),
             add_style(Cell::new(&pers_gate_line), tc_white, true),
             add_style(
-                Cell::new(&format!("{} {}", pers.planet_symbol, pers.planet)),
+                Cell::new(format!("{} {}", pers.planet_symbol, pers.planet)),
                 tc_white,
                 false,
             ),
@@ -830,6 +832,505 @@ fn write_planet_descriptions(out: &mut String, chart: &HdChart) {
     .unwrap();
     // Removed extra newline here
     write_descriptions(out, &chart.design, term_width);
+}
+
+fn write_gene_keys(out: &mut String, chart: &HdChart, plain: bool, detail: DetailLevel) {
+    let keys = match chart.gene_keys {
+        Some(ref keys) if !keys.is_empty() => keys,
+        _ => return,
+    };
+
+    let add_style = |cell: Cell, color: TableColor, bold: bool| -> Cell {
+        if plain {
+            cell
+        } else {
+            let mut c = cell.fg(color);
+            if bold {
+                c = c.add_attribute(Attribute::Bold);
+            }
+            c
+        }
+    };
+
+    let tc_coral = TableColor::Rgb {
+        r: 255,
+        g: 160,
+        b: 122,
+    };
+    let tc_gold = TableColor::Rgb {
+        r: 255,
+        g: 215,
+        b: 0,
+    };
+    let tc_teal = TableColor::Rgb {
+        r: 95,
+        g: 158,
+        b: 160,
+    };
+    let tc_beige = TableColor::Rgb {
+        r: 230,
+        g: 228,
+        b: 208,
+    };
+
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.genekeys")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    writeln!(out).unwrap();
+
+    let mut table = Table::new();
+    table
+        .load_preset(presets::UTF8_FULL)
+        .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_header(vec![
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.gene_key").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.name").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.shadow").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.gift").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.siddhi").as_ref()),
+                tc_coral,
+                true,
+            ),
+        ]);
+
+    let placeholder = "—".to_string();
+    for gk in keys {
+        let shadow = gk
+            .shadow
+            .as_ref()
+            .map(|s| s.name.clone())
+            .unwrap_or_else(|| placeholder.clone());
+        let gift = gk
+            .gift
+            .as_ref()
+            .map(|a| a.name.clone())
+            .unwrap_or_else(|| placeholder.clone());
+        let siddhi = gk
+            .siddhi
+            .as_ref()
+            .map(|a| a.name.clone())
+            .unwrap_or_else(|| placeholder.clone());
+
+        table.add_row(vec![
+            add_style(Cell::new(gk.key.to_string()), tc_gold, true),
+            add_style(Cell::new(&gk.name), tc_teal, false),
+            add_style(Cell::new(&shadow), tc_beige, false),
+            add_style(Cell::new(&gift), tc_beige, false),
+            add_style(Cell::new(&siddhi), tc_beige, false),
+        ]);
+    }
+    writeln!(out, "{}", table).unwrap();
+
+    if detail != DetailLevel::Detailed {
+        return;
+    }
+
+    let gold = colored::Color::TrueColor {
+        r: 255,
+        g: 215,
+        b: 0,
+    };
+    let coral = colored::Color::TrueColor {
+        r: 255,
+        g: 160,
+        b: 122,
+    };
+    let teal = colored::Color::TrueColor {
+        r: 95,
+        g: 158,
+        b: 160,
+    };
+    let beige = colored::Color::TrueColor {
+        r: 230,
+        g: 228,
+        b: 208,
+    };
+
+    for gk in keys {
+        let mut title = format!(
+            "{} {}: {}",
+            rust_i18n::t!("cli.label.gene_key"),
+            gk.key,
+            gk.name
+        );
+        if let Some(partner) = gk.partner {
+            title.push_str(&format!(
+                " ({}: {})",
+                rust_i18n::t!("cli.label.partner"),
+                partner
+            ));
+        }
+        writeln!(out, "\n  {}", title.color(gold).bold()).unwrap();
+
+        write_gene_key_shadow(out, gk.shadow.as_ref(), 4, coral, teal, beige);
+        write_gene_key_aspect(
+            out,
+            &rust_i18n::t!("cli.label.gift"),
+            gk.gift.as_ref(),
+            4,
+            teal,
+            beige,
+        );
+        write_gene_key_aspect(
+            out,
+            &rust_i18n::t!("cli.label.siddhi"),
+            gk.siddhi.as_ref(),
+            4,
+            gold,
+            beige,
+        );
+    }
+}
+
+fn write_gene_key_shadow(
+    out: &mut String,
+    shadow: Option<&crate::models::GeneKeyShadow>,
+    indent: usize,
+    label_color: colored::Color,
+    sub_label_color: colored::Color,
+    desc_color: colored::Color,
+) {
+    let Some(shadow) = shadow else {
+        return;
+    };
+
+    writeln!(
+        out,
+        "{}{}",
+        " ".repeat(indent),
+        format!("{}: {}", rust_i18n::t!("cli.label.shadow"), shadow.name)
+            .color(label_color)
+            .bold()
+    )
+    .unwrap();
+    if let Some(ref desc) = shadow.description {
+        if !desc.is_empty() {
+            write_wrapped(out, desc, indent + 2, Some(desc_color), false);
+        }
+    }
+
+    for (label_key, aspect) in [
+        ("cli.label.suppressed", shadow.suppressed.as_ref()),
+        ("cli.label.reactive", shadow.reactive.as_ref()),
+    ] {
+        if let Some(aspect) = aspect {
+            writeln!(
+                out,
+                "{}{}",
+                " ".repeat(indent + 2),
+                format!("{}: {}", rust_i18n::t!(label_key), aspect.name)
+                    .color(sub_label_color)
+                    .bold()
+            )
+            .unwrap();
+            if let Some(ref desc) = aspect.description {
+                if !desc.is_empty() {
+                    write_wrapped(out, desc, indent + 4, Some(desc_color), false);
+                }
+            }
+        }
+    }
+}
+
+fn write_gene_key_aspect(
+    out: &mut String,
+    label: &str,
+    aspect: Option<&crate::models::GeneKeyAspect>,
+    indent: usize,
+    label_color: colored::Color,
+    desc_color: colored::Color,
+) {
+    let Some(aspect) = aspect else {
+        return;
+    };
+
+    writeln!(
+        out,
+        "{}{}",
+        " ".repeat(indent),
+        format!("{}: {}", label, aspect.name)
+            .color(label_color)
+            .bold()
+    )
+    .unwrap();
+    if let Some(ref desc) = aspect.description {
+        if !desc.is_empty() {
+            write_wrapped(out, desc, indent + 2, Some(desc_color), false);
+        }
+    }
+}
+
+fn side_label(side: &str) -> String {
+    match side {
+        "personality" => rust_i18n::t!("cli.label.personality").to_string(),
+        "design" => rust_i18n::t!("cli.label.design").to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn write_incarnation(out: &mut String, chart: &HdChart, plain: bool, detail: DetailLevel) {
+    let gates = match chart.incarnation_gates {
+        Some(ref gates) if !gates.is_empty() => gates,
+        _ => return,
+    };
+
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.incarnation")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    writeln!(out).unwrap();
+
+    let label_color = |s: &str| s.truecolor(255, 160, 122); // Soft Coral
+    let value_color = |s: &str| s.truecolor(255, 215, 0); // Gold
+    let beige = colored::Color::TrueColor {
+        r: 230,
+        g: 228,
+        b: 208,
+    };
+
+    writeln!(
+        out,
+        "  {} {}",
+        label_color(&rust_i18n::t!("cli.label.cross")),
+        value_color(&chart.incarnation_cross).bold()
+    )
+    .unwrap();
+
+    if detail == DetailLevel::Detailed {
+        if let Some(ref desc) = chart.cross_description {
+            if !desc.is_empty() {
+                write_wrapped(out, desc, 4, Some(beige), false);
+            }
+        }
+    }
+
+    writeln!(out).unwrap();
+
+    let add_style = |cell: Cell, color: TableColor, bold: bool| -> Cell {
+        if plain {
+            cell
+        } else {
+            let mut c = cell.fg(color);
+            if bold {
+                c = c.add_attribute(Attribute::Bold);
+            }
+            c
+        }
+    };
+
+    let tc_coral = TableColor::Rgb {
+        r: 255,
+        g: 160,
+        b: 122,
+    };
+    let tc_gold = TableColor::Rgb {
+        r: 255,
+        g: 215,
+        b: 0,
+    };
+    let tc_teal = TableColor::Rgb {
+        r: 95,
+        g: 158,
+        b: 160,
+    };
+    let tc_beige = TableColor::Rgb {
+        r: 230,
+        g: 228,
+        b: 208,
+    };
+
+    let mut table = Table::new();
+    table
+        .load_preset(presets::UTF8_FULL)
+        .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_header(vec![
+            add_style(
+                Cell::new(rust_i18n::t!("planet.name_header").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(format!(
+                    "{}.{}",
+                    rust_i18n::t!("cli.label.gate"),
+                    rust_i18n::t!("cli.label.line")
+                )),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.name").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.shadow").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.gift").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.siddhi").as_ref()),
+                tc_coral,
+                true,
+            ),
+        ]);
+
+    let placeholder = "—".to_string();
+    for gate in gates {
+        let shadow = gate
+            .gene_key
+            .as_ref()
+            .and_then(|gk| gk.shadow.as_ref())
+            .map(|s| s.name.clone())
+            .unwrap_or_else(|| placeholder.clone());
+        let gift = gate
+            .gene_key
+            .as_ref()
+            .and_then(|gk| gk.gift.as_ref())
+            .map(|a| a.name.clone())
+            .unwrap_or_else(|| placeholder.clone());
+        let siddhi = gate
+            .gene_key
+            .as_ref()
+            .and_then(|gk| gk.siddhi.as_ref())
+            .map(|a| a.name.clone())
+            .unwrap_or_else(|| placeholder.clone());
+
+        table.add_row(vec![
+            add_style(
+                Cell::new(format!(
+                    "{} {} · {}",
+                    gate.planet_symbol,
+                    gate.planet,
+                    side_label(&gate.side)
+                )),
+                tc_coral,
+                false,
+            ),
+            add_style(
+                Cell::new(format!("{}.{}", gate.gate, gate.line)),
+                tc_gold,
+                true,
+            ),
+            add_style(
+                Cell::new(gate.gate_name.as_deref().unwrap_or("")),
+                tc_teal,
+                false,
+            ),
+            add_style(Cell::new(&shadow), tc_beige, false),
+            add_style(Cell::new(&gift), tc_beige, false),
+            add_style(Cell::new(&siddhi), tc_beige, false),
+        ]);
+    }
+    writeln!(out, "{}", table).unwrap();
+
+    if detail != DetailLevel::Detailed {
+        return;
+    }
+
+    let gold = colored::Color::TrueColor {
+        r: 255,
+        g: 215,
+        b: 0,
+    };
+    let coral = colored::Color::TrueColor {
+        r: 255,
+        g: 160,
+        b: 122,
+    };
+    let teal = colored::Color::TrueColor {
+        r: 95,
+        g: 158,
+        b: 160,
+    };
+
+    for gate in gates {
+        let mut title = format!(
+            "{} {} ({}) — {} {}.{}",
+            gate.planet_symbol,
+            gate.planet,
+            side_label(&gate.side),
+            rust_i18n::t!("cli.label.gate"),
+            gate.gate,
+            gate.line
+        );
+        if let Some(ref name) = gate.gate_name {
+            if !name.is_empty() {
+                title.push_str(&format!(": {}", name));
+            }
+        }
+        writeln!(out, "\n  {}", title.color(gold).bold()).unwrap();
+
+        if let Some(ref desc) = gate.gate_description {
+            if !desc.is_empty() {
+                write_wrapped(out, desc, 4, Some(beige), false);
+            }
+        }
+
+        if let Some(ref gk) = gate.gene_key {
+            writeln!(
+                out,
+                "    {}",
+                format!(
+                    "{} {}: {}",
+                    rust_i18n::t!("cli.label.gene_key"),
+                    gk.key,
+                    gk.name
+                )
+                .color(gold)
+                .bold()
+            )
+            .unwrap();
+            write_gene_key_shadow(out, gk.shadow.as_ref(), 6, coral, teal, beige);
+            write_gene_key_aspect(
+                out,
+                &rust_i18n::t!("cli.label.gift"),
+                gk.gift.as_ref(),
+                6,
+                teal,
+                beige,
+            );
+            write_gene_key_aspect(
+                out,
+                &rust_i18n::t!("cli.label.siddhi"),
+                gk.siddhi.as_ref(),
+                6,
+                gold,
+                beige,
+            );
+        }
+    }
 }
 
 fn write_descriptions(
@@ -963,7 +1464,10 @@ fn write_wrapped(
         .initial_indent(&indent_str)
         .subsequent_indent(&indent_str);
 
-    let wrapped = textwrap::fill(text, &options);
+    // Descriptions may contain paragraph breaks (`\n\n`) from the database.
+    // Collapse all whitespace runs so the text flows without empty lines.
+    let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let wrapped = textwrap::fill(&normalized, &options);
 
     let mut style = if let Some(c) = color {
         wrapped.color(c)

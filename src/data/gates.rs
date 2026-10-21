@@ -1,20 +1,15 @@
-/// HD Wheel Mapping: 64 gates located on the zodiac circle (360°).
-/// Each gate = 5°37'30" = 5.625°
-/// Each line = 56'15" = 0.9375°
-///
-/// Order starts with Gate 41 at 2°00' Aquarius (= 302° ecliptic)
-/// and goes clockwise through all 64 gates.
+// HD Wheel Mapping: 64 gates located on the zodiac circle (360°).
+// Each gate = 5°37'30" = 5.625°
+// Each line = 56'15" = 0.9375°
+//
+// Order starts with Gate 41 at 2°00' Aquarius (= 302° ecliptic)
+// and goes clockwise through all 64 gates.
 
 /// Order of 64 gates on HD Wheel (starting from Gate 41)
 pub const GATE_ORDER: [u8; 64] = [
-    41, 19, 13, 49, 30, 55, 37, 63,
-    22, 36, 25, 17, 21, 51, 42, 3,
-    27, 24, 2, 23, 8, 20, 16, 35,
-    45, 12, 15, 52, 39, 53, 62, 56,
-    31, 33, 7, 4, 29, 59, 40, 64,
-    47, 6, 46, 18, 48, 57, 32, 50,
-    28, 44, 1, 43, 14, 34, 9, 5,
-    26, 11, 10, 58, 38, 54, 61, 60,
+    41, 19, 13, 49, 30, 55, 37, 63, 22, 36, 25, 17, 21, 51, 42, 3, 27, 24, 2, 23, 8, 20, 16, 35,
+    45, 12, 15, 52, 39, 53, 62, 56, 31, 33, 7, 4, 29, 59, 40, 64, 47, 6, 46, 18, 48, 57, 32, 50,
+    28, 44, 1, 43, 14, 34, 9, 5, 26, 11, 10, 58, 38, 54, 61, 60,
 ];
 
 /// Initial HD Wheel degree (Gate 41 starts at 302.0° ecliptic)
@@ -99,8 +94,18 @@ pub fn degree_to_gate(ecliptic_deg: f64) -> GatePosition {
 /// Zodiac sign names
 /// Zodiac sign keys
 pub const ZODIAC_SIGNS: [&str; 12] = [
-    "aries", "taurus", "gemini", "cancer", "leo", "virgo",
-    "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
+    "aries",
+    "taurus",
+    "gemini",
+    "cancer",
+    "leo",
+    "virgo",
+    "libra",
+    "scorpio",
+    "sagittarius",
+    "capricorn",
+    "aquarius",
+    "pisces",
 ];
 
 /// Get zodiac sign and degree within sign

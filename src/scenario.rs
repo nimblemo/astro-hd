@@ -11,10 +11,14 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "snake_case")]
 pub enum Scenario {
     Core,
+    Incarnation,
     Business,
     Channels,
     Planets,
     Gates,
+    #[value(name = "genekeys", alias = "gene-keys")]
+    #[serde(rename = "genekeys")]
+    GeneKeys,
     Centers,
     Fear,
     Sexuality,
@@ -25,12 +29,14 @@ pub enum Scenario {
 
 impl Scenario {
     /// Canonical render order (matches the original output layout).
-    pub const ALL: [Scenario; 11] = [
+    pub const ALL: [Scenario; 13] = [
         Scenario::Core,
+        Scenario::Incarnation,
         Scenario::Business,
         Scenario::Channels,
         Scenario::Planets,
         Scenario::Gates,
+        Scenario::GeneKeys,
         Scenario::Centers,
         Scenario::Fear,
         Scenario::Sexuality,
@@ -42,10 +48,12 @@ impl Scenario {
     pub fn id(&self) -> &'static str {
         match self {
             Scenario::Core => "core",
+            Scenario::Incarnation => "incarnation",
             Scenario::Business => "business",
             Scenario::Channels => "channels",
             Scenario::Planets => "planets",
             Scenario::Gates => "gates",
+            Scenario::GeneKeys => "genekeys",
             Scenario::Centers => "centers",
             Scenario::Fear => "fear",
             Scenario::Sexuality => "sexuality",
@@ -58,10 +66,12 @@ impl Scenario {
     pub fn title_key(&self) -> &'static str {
         match self {
             Scenario::Core => "scenario.core",
+            Scenario::Incarnation => "scenario.incarnation",
             Scenario::Business => "scenario.business",
             Scenario::Channels => "scenario.channels",
             Scenario::Planets => "scenario.planets",
             Scenario::Gates => "scenario.gates",
+            Scenario::GeneKeys => "scenario.genekeys",
             Scenario::Centers => "scenario.centers",
             Scenario::Fear => "scenario.fear",
             Scenario::Sexuality => "scenario.sexuality",
@@ -158,8 +168,12 @@ impl Default for RenderOptions {
 #[derive(Debug, Clone, Copy)]
 pub struct ContentNeeds {
     pub core_descriptions: bool,
+    pub incarnation: bool,
+    pub incarnation_descriptions: bool,
     pub channel_descriptions: bool,
     pub gate_descriptions: bool,
+    pub gene_keys: bool,
+    pub gene_key_descriptions: bool,
     pub center_behavior: bool,
     pub business: bool,
     pub fear: bool,
@@ -174,8 +188,12 @@ impl ContentNeeds {
     pub fn full() -> Self {
         Self {
             core_descriptions: true,
+            incarnation: true,
+            incarnation_descriptions: true,
             channel_descriptions: true,
             gate_descriptions: true,
+            gene_keys: true,
+            gene_key_descriptions: true,
             center_behavior: true,
             business: true,
             fear: true,
@@ -190,8 +208,12 @@ impl ContentNeeds {
         let detailed = detail == DetailLevel::Detailed;
         Self {
             core_descriptions: detailed && scenarios.contains(Scenario::Core),
+            incarnation: scenarios.contains(Scenario::Incarnation),
+            incarnation_descriptions: detailed && scenarios.contains(Scenario::Incarnation),
             channel_descriptions: detailed && scenarios.contains(Scenario::Channels),
             gate_descriptions: detailed && scenarios.contains(Scenario::Gates),
+            gene_keys: scenarios.contains(Scenario::GeneKeys),
+            gene_key_descriptions: detailed && scenarios.contains(Scenario::GeneKeys),
             center_behavior: detailed && scenarios.contains(Scenario::Centers),
             business: scenarios.contains(Scenario::Business),
             fear: scenarios.contains(Scenario::Fear),
@@ -211,6 +233,7 @@ pub const BUILTIN_PRESETS: &[&str] = &[
     "business",
     "relationships",
     "variables",
+    "genekeys",
 ];
 
 /// i18n key with a short description of a built-in preset.
@@ -222,6 +245,7 @@ pub fn builtin_preset_description_key(name: &str) -> Option<&'static str> {
         "business" => Some("preset.business"),
         "relationships" => Some("preset.relationships"),
         "variables" => Some("preset.variables"),
+        "genekeys" => Some("preset.genekeys"),
         _ => None,
     }
 }
@@ -242,10 +266,7 @@ pub fn builtin_preset(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
                 Scenario::Love,
             ]),
         ),
-        "summary" => (
-            DetailLevel::Compact,
-            ScenarioSet::new([Scenario::Core]),
-        ),
+        "summary" => (DetailLevel::Compact, ScenarioSet::new([Scenario::Core])),
         "business" => (
             DetailLevel::Detailed,
             ScenarioSet::new([
@@ -269,6 +290,10 @@ pub fn builtin_preset(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
         "variables" => (
             DetailLevel::Detailed,
             ScenarioSet::new([Scenario::Core, Scenario::Variables]),
+        ),
+        "genekeys" => (
+            DetailLevel::Detailed,
+            ScenarioSet::new([Scenario::Core, Scenario::Planets, Scenario::GeneKeys]),
         ),
         _ => return None,
     };
@@ -296,6 +321,16 @@ mod tests {
         assert_eq!(detail, DetailLevel::Compact);
         assert!(set.contains(Scenario::Fear));
         assert!(!set.contains(Scenario::Business));
+    }
+
+    #[test]
+    fn genekeys_preset_includes_descriptions() {
+        let (detail, set) = builtin_preset("genekeys").unwrap();
+        assert_eq!(detail, DetailLevel::Detailed);
+        assert!(set.contains(Scenario::GeneKeys));
+        let needs = ContentNeeds::for_output(&set, detail);
+        assert!(needs.gene_keys);
+        assert!(needs.gene_key_descriptions);
     }
 
     #[test]

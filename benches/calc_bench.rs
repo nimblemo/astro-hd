@@ -1,6 +1,6 @@
+use astro_hd::calc::build_chart;
+use astro_hd::scenario::{builtin_preset, ContentNeeds};
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use hd_cli::calc::build_chart;
-use hd_cli::scenario::{builtin_preset, ContentNeeds};
 
 fn bench_build_chart_basic(c: &mut Criterion) {
     let (detail, set) = builtin_preset("short").expect("short preset is built-in");

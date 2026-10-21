@@ -1,6 +1,4 @@
-use crate::scenario::{
-    builtin_preset, DetailLevel, Scenario, ScenarioSet, BUILTIN_PRESETS,
-};
+use crate::scenario::{builtin_preset, DetailLevel, Scenario, ScenarioSet, BUILTIN_PRESETS};
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -117,7 +115,10 @@ impl Config {
                 self.language = lang.to_string();
                 self.save()
             }
-            _ => Err(format!("Unsupported language: {}. Supported: en, ru, es", lang)),
+            _ => Err(format!(
+                "Unsupported language: {}. Supported: en, ru, es",
+                lang
+            )),
         }
     }
 
@@ -171,7 +172,7 @@ impl Config {
     }
 
     fn get_config_path() -> Option<PathBuf> {
-        ProjectDirs::from("com", "nimblemo", "hd-cli")
+        ProjectDirs::from("com", "nimblemo", "astro-hd")
             .map(|proj_dirs| proj_dirs.config_dir().join("config.json"))
     }
 }

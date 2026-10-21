@@ -2,7 +2,8 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-const GITHUB_RAW_BASE: &str = "https://raw.githubusercontent.com/nimblemo/hd-parser/refs/heads/master/data/";
+const GITHUB_RAW_BASE: &str =
+    "https://raw.githubusercontent.com/nimblemo/hd-parser/refs/heads/master/data/";
 const FILES: &[&str] = &[
     "gates_database_ru.json",
     "gates_database_en.json",
@@ -22,14 +23,17 @@ fn main() {
 
         if !dest.exists() {
             println!("cargo:warning={} not found. Downloading...", file_name);
-            
+
             // Use curl to download — available on Windows 10+, macOS, Linux
             let result = Command::new("curl")
                 .args([
-                    "-fsSL",                           // fail silently, follow redirects
-                    "--connect-timeout", "15",         // 15s connection timeout
-                    "--max-time", "60",                // 60s total timeout
-                    "-o", dest.to_str().expect("Path transition failed"),
+                    "-fsSL", // fail silently, follow redirects
+                    "--connect-timeout",
+                    "15", // 15s connection timeout
+                    "--max-time",
+                    "60", // 60s total timeout
+                    "-o",
+                    dest.to_str().expect("Path transition failed"),
                     &url,
                 ])
                 .status();
@@ -38,7 +42,11 @@ fn main() {
                 Ok(status) if status.success() => {
                     let metadata = fs::metadata(&dest).expect("Failed to get metadata");
                     if metadata.len() > 0 {
-                        println!("cargo:warning=Downloaded {} from GitHub ✓ ({} bytes)", file_name, metadata.len());
+                        println!(
+                            "cargo:warning=Downloaded {} from GitHub ✓ ({} bytes)",
+                            file_name,
+                            metadata.len()
+                        );
                     } else {
                         // Clean up empty file
                         let _ = fs::remove_file(&dest);
@@ -46,16 +54,19 @@ fn main() {
                     }
                 }
                 Ok(status) => {
-                    panic!("curl failed for {} with exit code {}. Check your internet connection.", file_name, status.code().unwrap_or(-1));
+                    panic!(
+                        "curl failed for {} with exit code {}. Check your internet connection.",
+                        file_name,
+                        status.code().unwrap_or(-1)
+                    );
                 }
                 Err(e) => {
                     panic!("Could not run curl for {}: {e}. Please install curl or download the file manually to data/{}", file_name, file_name);
                 }
             }
         } else {
-            println!("cargo:warning=Using existing {} at {:?}", file_name, dest);
+            println!("cargo:rerun-if-changed={}", dest.display());
         }
-        println!("cargo:rerun-if-changed={}", dest.display());
     }
 
     // Re-run build.rs if build.rs changes

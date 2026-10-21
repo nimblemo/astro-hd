@@ -37,10 +37,12 @@ error:
 
 scenario:
   core: "Core"
+  incarnation: "Incarnation"
   business: "Business"
   channels: "Channels"
   planets: "Planets"
   gates: "Gates & Lines"
+  genekeys: "Gene Keys"
   centers: "Centers"
   fear: "Fears"
   sexuality: "Sexuality"
@@ -55,12 +57,14 @@ preset:
   business: "Business keys, circuits and chart without long descriptions"
   relationships: "Relationships: centers, fears, sexuality, love"
   variables: "Variables: motivation, vision, environment, diet"
+  genekeys: "Gene Keys: shadow, gift and siddhi of active gates"
   custom: "User-defined preset from the configuration"
 
 cli:
   header: "HUMAN DESIGN — BIRTH CHART"
   section:
     main_info: "MAIN INFO"
+    incarnation: "INCARNATION CROSS"
     business: "BUSINESS"
     channels: "CHANNELS"
     centers: "CENTERS"
@@ -69,6 +73,7 @@ cli:
     design: "DESIGN descriptions"
     extra: "ADDITIONAL"
     circuits: "CIRCUITS"
+    genekeys: "GENE KEYS"
   label:
     date: "Date:"
     type: "Type:"
@@ -99,6 +104,15 @@ cli:
     score: "Score"
     planets: "Planets"
     channels: "Channels"
+    gene_key: "Gene Key"
+    shadow: "Shadow"
+    gift: "Gift"
+    siddhi: "Siddhi"
+    suppressed: "Suppressed"
+    reactive: "Reactive"
+    partner: "Partner"
+    personality: "Personality"
+    design: "Design"
 
 strategy:
   generator: "Wait to Respond"

@@ -73,6 +73,8 @@ pub struct HdChart {
     pub incarnation_cross: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cross_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub incarnation_gates: Option<Vec<IncarnationGateInfo>>,
     pub personality: Vec<PlanetPosition>,
     pub design: Vec<PlanetPosition>,
     pub channels: Vec<ChannelInfo>,
@@ -95,12 +97,67 @@ pub struct HdChart {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vision: Option<Vec<InfoItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub gene_keys: Option<Vec<GeneKeyInfo>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub circuit_scores: Option<Vec<CircuitScoreItem>>,
 }
 #[derive(Debug, Clone, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PlanetShortInfo {
     pub name: String,
     pub symbol: String,
+}
+
+/// Gene Keys aspect (Shadow, Gift or Siddhi)
+#[derive(Debug, Clone, Serialize)]
+pub struct GeneKeyAspect {
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+/// Gene Keys shadow with its suppressed and reactive expressions
+#[derive(Debug, Clone, Serialize)]
+pub struct GeneKeyShadow {
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub suppressed: Option<GeneKeyAspect>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reactive: Option<GeneKeyAspect>,
+}
+
+/// One of the four gates forming the incarnation cross
+#[derive(Debug, Clone, Serialize)]
+pub struct IncarnationGateInfo {
+    /// "personality" or "design"
+    pub side: String,
+    pub planet: String,
+    pub planet_symbol: String,
+    pub gate: u8,
+    pub line: u8,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gene_key: Option<GeneKeyInfo>,
+}
+
+/// Gene Keys data for an active gate
+#[derive(Debug, Clone, Serialize)]
+pub struct GeneKeyInfo {
+    pub gate: u8,
+    pub key: u8,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub partner: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shadow: Option<GeneKeyShadow>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gift: Option<GeneKeyAspect>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub siddhi: Option<GeneKeyAspect>,
 }
 
 #[derive(Debug, Clone, Serialize)]
