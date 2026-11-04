@@ -115,6 +115,10 @@ pub struct Cli {
     /// Save output to file. If filename is not specified, it will be generated automatically.
     #[arg(long, num_args(0..=1), default_missing_value = "default")]
     pub save: Option<String>,
+
+    /// Disable interactive paging of long table output
+    #[arg(long)]
+    pub no_pager: bool,
 }
 
 /// Parse date from YYYY-MM-DD string
@@ -254,6 +258,17 @@ pub fn output_chart(chart: &HdChart, format: &OutputFormat) {
 
 use std::fmt::Write;
 
+/// Ширина вывода в колонках: размер терминала или 80 при перенаправлении.
+///
+/// Без явного ограничения comfy-table не переносит длинные ячейки и
+/// выдаёт строки шире экрана.
+fn output_width() -> u16 {
+    match terminal_size() {
+        Some((Width(w), _)) => w.max(20),
+        None => 80,
+    }
+}
+
 fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> String {
     let mut out = String::new();
 
@@ -281,6 +296,7 @@ fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> 
             Scenario::Planets => write_planet_table(&mut out, chart, plain),
             Scenario::Gates => write_planet_descriptions(&mut out, chart),
             Scenario::GeneKeys => write_gene_keys(&mut out, chart, plain, options.detail),
+            Scenario::Venus => write_venus(&mut out, chart, plain, options.detail),
             Scenario::Centers => write_centers(&mut out, chart, plain),
             Scenario::Fear => {
                 if let Some(ref items) = chart.fear {
@@ -464,7 +480,8 @@ fn write_channels(out: &mut String, chart: &HdChart, plain: bool) {
     let mut table = Table::new();
     table
         .load_preset(presets::UTF8_FULL)
-        .set_content_arrangement(ContentArrangement::Dynamic);
+        .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width());
 
     let mut headers = vec![
         add_style(
@@ -563,7 +580,8 @@ fn write_centers(out: &mut String, chart: &HdChart, plain: bool) {
     let mut table = Table::new();
     table
         .load_preset(presets::UTF8_FULL)
-        .set_content_arrangement(ContentArrangement::Dynamic);
+        .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width());
 
     table.set_header(vec![
         add_style(
@@ -723,6 +741,7 @@ fn write_planet_table(out: &mut String, chart: &HdChart, plain: bool) {
     table
         .load_preset(presets::UTF8_FULL)
         .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width())
         .set_header(vec![
             add_style(
                 Cell::new(&rust_i18n::t!("planet.name_header")),
@@ -804,11 +823,7 @@ fn write_planet_descriptions(out: &mut String, chart: &HdChart) {
         return;
     }
 
-    let term_width = if let Some((Width(w), _)) = terminal_size() {
-        w as usize
-    } else {
-        80
-    };
+    let term_width = output_width() as usize;
 
     // Standardized Headers
     writeln!(
@@ -887,6 +902,7 @@ fn write_gene_keys(out: &mut String, chart: &HdChart, plain: bool, detail: Detai
     table
         .load_preset(presets::UTF8_FULL)
         .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width())
         .set_header(vec![
             add_style(
                 Cell::new(rust_i18n::t!("cli.label.gene_key").as_ref()),
@@ -1169,6 +1185,7 @@ fn write_incarnation(out: &mut String, chart: &HdChart, plain: bool, detail: Det
     table
         .load_preset(presets::UTF8_FULL)
         .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width())
         .set_header(vec![
             add_style(
                 Cell::new(rust_i18n::t!("planet.name_header").as_ref()),
@@ -1453,11 +1470,7 @@ fn write_wrapped(
     color: Option<colored::Color>,
     dimmed: bool,
 ) {
-    let width = if let Some((Width(w), _)) = terminal_size() {
-        w as usize
-    } else {
-        80
-    };
+    let width = output_width() as usize;
 
     let indent_str = " ".repeat(indent);
     let options = Options::new(width)
@@ -1480,6 +1493,306 @@ fn write_wrapped(
     }
 
     writeln!(out, "{}", style).unwrap();
+}
+
+fn write_venus(out: &mut String, chart: &HdChart, plain: bool, detail: DetailLevel) {
+    let Some(ref venus) = chart.venus else {
+        return;
+    };
+
+    let add_style = |cell: Cell, color: TableColor, bold: bool| -> Cell {
+        if plain {
+            cell
+        } else {
+            let mut c = cell.fg(color);
+            if bold {
+                c = c.add_attribute(Attribute::Bold);
+            }
+            c
+        }
+    };
+
+    let tc_coral = TableColor::Rgb {
+        r: 255,
+        g: 160,
+        b: 122,
+    };
+    let tc_gold = TableColor::Rgb {
+        r: 255,
+        g: 215,
+        b: 0,
+    };
+    let tc_teal = TableColor::Rgb {
+        r: 95,
+        g: 158,
+        b: 160,
+    };
+    let tc_beige = TableColor::Rgb {
+        r: 230,
+        g: 228,
+        b: 208,
+    };
+
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.venus")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    writeln!(out).unwrap();
+
+    // ── Six spheres ────────────────────────────────────────────────────
+    let mut spheres_table = Table::new();
+    spheres_table
+        .load_preset(presets::UTF8_FULL)
+        .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width())
+        .set_header(vec![
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.sphere").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.planet").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(format!(
+                    "{}.{}",
+                    rust_i18n::t!("cli.label.gate"),
+                    rust_i18n::t!("cli.label.line")
+                )),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.line").as_ref()),
+                tc_coral,
+                true,
+            ),
+        ]);
+
+    for sphere in &venus.spheres {
+        spheres_table.add_row(vec![
+            add_style(Cell::new(&sphere.name), tc_gold, true),
+            add_style(
+                Cell::new(format!(
+                    "{} {} · {}",
+                    sphere.planet_symbol,
+                    sphere.planet,
+                    side_label(&sphere.side)
+                )),
+                tc_teal,
+                false,
+            ),
+            add_style(Cell::new(&sphere.key_line), tc_gold, true),
+            add_style(Cell::new(&sphere.line_name), tc_beige, false),
+        ]);
+    }
+    writeln!(out, "{}", spheres_table).unwrap();
+
+    // ── Thirteen steps ─────────────────────────────────────────────────
+    let mut steps_table = Table::new();
+    steps_table
+        .load_preset(presets::UTF8_FULL)
+        .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width())
+        .set_header(vec![
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.step").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.name").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.key").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.shadow").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.gift").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
+                Cell::new(rust_i18n::t!("cli.label.siddhi").as_ref()),
+                tc_coral,
+                true,
+            ),
+        ]);
+
+    for step in &venus.steps {
+        let key_label = step_key_label(step, venus);
+        let shadow = step
+            .keys
+            .iter()
+            .filter_map(|key| key.shadow.as_deref())
+            .collect::<Vec<_>>()
+            .join(" · ");
+        let gift = step
+            .keys
+            .iter()
+            .filter_map(|key| key.gift.as_deref())
+            .collect::<Vec<_>>()
+            .join(" · ");
+        let siddhi = step
+            .keys
+            .iter()
+            .filter_map(|key| key.siddhi.as_deref())
+            .collect::<Vec<_>>()
+            .join(" · ");
+
+        steps_table.add_row(vec![
+            add_style(Cell::new(step.n.to_string()), tc_gold, true),
+            add_style(Cell::new(&step.title), tc_gold, true),
+            add_style(Cell::new(&key_label), tc_teal, false),
+            add_style(Cell::new(&shadow), tc_beige, false),
+            add_style(Cell::new(&gift), tc_beige, false),
+            add_style(Cell::new(&siddhi), tc_beige, false),
+        ]);
+    }
+    writeln!(out, "{}", steps_table).unwrap();
+
+    if detail != DetailLevel::Detailed {
+        return;
+    }
+
+    // ── Step-by-step reading ───────────────────────────────────────────
+    let gold = colored::Color::TrueColor {
+        r: 255,
+        g: 215,
+        b: 0,
+    };
+    let coral = colored::Color::TrueColor {
+        r: 255,
+        g: 160,
+        b: 122,
+    };
+    let teal = colored::Color::TrueColor {
+        r: 95,
+        g: 158,
+        b: 160,
+    };
+    let beige = colored::Color::TrueColor {
+        r: 230,
+        g: 228,
+        b: 208,
+    };
+
+    for step in &venus.steps {
+        let sphere = step
+            .sphere
+            .as_ref()
+            .and_then(|key| venus.spheres.iter().find(|s| &s.key == key));
+
+        let key_label = step_key_label(step, venus);
+        writeln!(
+            out,
+            "\n  {}",
+            format!(
+                "{} {} · {} · {}",
+                rust_i18n::t!("cli.label.step"),
+                step.n,
+                step.title,
+                key_label
+            )
+            .color(gold)
+            .bold()
+        )
+        .unwrap();
+
+        if let Some(sphere) = sphere {
+            writeln!(
+                out,
+                "    {} {}",
+                format!("{}:", rust_i18n::t!("cli.label.question")).color(coral),
+                sphere.question
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "    {} {}",
+                format!("{}:", rust_i18n::t!("cli.label.moment")).color(coral),
+                sphere.moment
+            )
+            .unwrap();
+            if !sphere.description.is_empty() {
+                write_wrapped(out, &sphere.description, 4, Some(beige), false);
+            }
+            writeln!(
+                out,
+                "    {}",
+                format!(
+                    "{} {}: {}",
+                    rust_i18n::t!("cli.label.line"),
+                    sphere.line,
+                    sphere.line_name
+                )
+                .color(teal)
+                .bold()
+            )
+            .unwrap();
+            if !sphere.line_description.is_empty() {
+                write_wrapped(out, &sphere.line_description, 6, Some(beige), false);
+            }
+        } else if !step.description.is_empty() {
+            write_wrapped(out, &step.description, 4, Some(beige), false);
+        }
+    }
+
+    if let Some(ref practice) = venus.practice {
+        writeln!(
+            out,
+            "\n  {}",
+            format!(
+                "{}: {}",
+                rust_i18n::t!("cli.label.practice"),
+                practice.phases
+            )
+            .color(gold)
+            .bold()
+        )
+        .unwrap();
+        if !practice.phases_description.is_empty() {
+            write_wrapped(out, &practice.phases_description, 4, Some(beige), false);
+        }
+        if !practice.description.is_empty() {
+            write_wrapped(out, &practice.description, 4, Some(beige), false);
+        }
+    }
+}
+
+/// Key column for a Venus step: "48.6" for spheres, "6 + 63" for passages.
+fn step_key_label(step: &crate::models::VenusStep, venus: &crate::models::VenusSequence) -> String {
+    if let Some(sphere) = step
+        .sphere
+        .as_ref()
+        .and_then(|key| venus.spheres.iter().find(|s| &s.key == key))
+    {
+        match sphere.gate_name.as_deref() {
+            Some(name) if !name.is_empty() => format!("{} {}", sphere.key_line, name),
+            _ => sphere.key_line.clone(),
+        }
+    } else {
+        step.gates
+            .iter()
+            .map(|gate| gate.to_string())
+            .collect::<Vec<_>>()
+            .join(" + ")
+    }
 }
 
 fn write_circuit_scores_table(
@@ -1568,6 +1881,7 @@ fn write_circuit_scores_table(
     table
         .load_preset(presets::UTF8_FULL)
         .set_content_arrangement(ContentArrangement::Dynamic)
+        .set_width(output_width())
         .set_header(headers);
 
     let grouped = group_by_circuit(scores);

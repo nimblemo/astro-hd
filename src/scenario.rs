@@ -19,6 +19,7 @@ pub enum Scenario {
     #[value(name = "genekeys", alias = "gene-keys")]
     #[serde(rename = "genekeys")]
     GeneKeys,
+    Venus,
     Centers,
     Fear,
     Sexuality,
@@ -29,7 +30,7 @@ pub enum Scenario {
 
 impl Scenario {
     /// Canonical render order (matches the original output layout).
-    pub const ALL: [Scenario; 13] = [
+    pub const ALL: [Scenario; 14] = [
         Scenario::Core,
         Scenario::Incarnation,
         Scenario::Business,
@@ -37,6 +38,7 @@ impl Scenario {
         Scenario::Planets,
         Scenario::Gates,
         Scenario::GeneKeys,
+        Scenario::Venus,
         Scenario::Centers,
         Scenario::Fear,
         Scenario::Sexuality,
@@ -54,6 +56,7 @@ impl Scenario {
             Scenario::Planets => "planets",
             Scenario::Gates => "gates",
             Scenario::GeneKeys => "genekeys",
+            Scenario::Venus => "venus",
             Scenario::Centers => "centers",
             Scenario::Fear => "fear",
             Scenario::Sexuality => "sexuality",
@@ -72,6 +75,7 @@ impl Scenario {
             Scenario::Planets => "scenario.planets",
             Scenario::Gates => "scenario.gates",
             Scenario::GeneKeys => "scenario.genekeys",
+            Scenario::Venus => "scenario.venus",
             Scenario::Centers => "scenario.centers",
             Scenario::Fear => "scenario.fear",
             Scenario::Sexuality => "scenario.sexuality",
@@ -174,6 +178,8 @@ pub struct ContentNeeds {
     pub gate_descriptions: bool,
     pub gene_keys: bool,
     pub gene_key_descriptions: bool,
+    pub venus: bool,
+    pub venus_descriptions: bool,
     pub center_behavior: bool,
     pub business: bool,
     pub fear: bool,
@@ -194,6 +200,8 @@ impl ContentNeeds {
             gate_descriptions: true,
             gene_keys: true,
             gene_key_descriptions: true,
+            venus: true,
+            venus_descriptions: true,
             center_behavior: true,
             business: true,
             fear: true,
@@ -214,6 +222,8 @@ impl ContentNeeds {
             gate_descriptions: detailed && scenarios.contains(Scenario::Gates),
             gene_keys: scenarios.contains(Scenario::GeneKeys),
             gene_key_descriptions: detailed && scenarios.contains(Scenario::GeneKeys),
+            venus: scenarios.contains(Scenario::Venus),
+            venus_descriptions: detailed && scenarios.contains(Scenario::Venus),
             center_behavior: detailed && scenarios.contains(Scenario::Centers),
             business: scenarios.contains(Scenario::Business),
             fear: scenarios.contains(Scenario::Fear),
@@ -234,6 +244,7 @@ pub const BUILTIN_PRESETS: &[&str] = &[
     "relationships",
     "variables",
     "genekeys",
+    "venus",
 ];
 
 /// i18n key with a short description of a built-in preset.
@@ -246,6 +257,7 @@ pub fn builtin_preset_description_key(name: &str) -> Option<&'static str> {
         "relationships" => Some("preset.relationships"),
         "variables" => Some("preset.variables"),
         "genekeys" => Some("preset.genekeys"),
+        "venus" => Some("preset.venus"),
         _ => None,
     }
 }
@@ -295,6 +307,10 @@ pub fn builtin_preset(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
             DetailLevel::Detailed,
             ScenarioSet::new([Scenario::Core, Scenario::Planets, Scenario::GeneKeys]),
         ),
+        "venus" => (
+            DetailLevel::Detailed,
+            ScenarioSet::new([Scenario::Core, Scenario::Venus]),
+        ),
         _ => return None,
     };
     Some(preset)
@@ -331,6 +347,13 @@ mod tests {
         let needs = ContentNeeds::for_output(&set, detail);
         assert!(needs.gene_keys);
         assert!(needs.gene_key_descriptions);
+    }
+
+    #[test]
+    fn venus_preset_includes_core_and_venus() {
+        let (detail, set) = builtin_preset("venus").unwrap();
+        assert_eq!(detail, DetailLevel::Detailed);
+        assert_eq!(set.ids(), vec!["core", "venus"]);
     }
 
     #[test]

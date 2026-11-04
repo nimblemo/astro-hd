@@ -35,12 +35,18 @@ astro-hd --date 1986-05-19 --time 12:00 --utc +6
 | `--time` | `-t` | Birth time in `HH:MM` format. |
 | `--utc` | `-u` | Timezone offset (e.g., `+3`, `-5`, `+5.5`). |
 | `--scenarios` | | Comma-separated display scenarios (see below). |
-| `--preset` | | Named scenario set: `full`, `short`, `summary`, `business`, `relationships`, `variables`, `genekeys`, or a user-defined preset. Conflicts with `--scenarios`. |
+| `--preset` | | Named scenario set: `full`, `short`, `summary`, `business`, `relationships`, `variables`, `genekeys`, `venus`, or a user-defined preset. Conflicts with `--scenarios`. |
 | `--detail` | | Detail level: `detailed` (default) or `compact`. |
 | `--short` | | Alias for `--preset short`. |
 | `--format` | `-f` | Output format: `table` (default), `json`, `yaml`. |
 | `--lang` | `-l` | Language: `ru` (default), `en`, `es`. |
 | `--save` | | Save output to a file. Without a value, the name is generated as `hd_chart_<date>_<time>.txt`. |
+| `--no-pager` | | Disable interactive paging of long table output. |
+
+Long table output is shown page by page when the terminal is interactive:
+**Space** — next page, **Enter** — next line, **q** — quit. Paging is skipped
+automatically when output is redirected or piped, and can be disabled with
+`--no-pager`.
 
 ### Display Scenarios
 
@@ -55,6 +61,7 @@ The report is assembled from independent blocks (scenarios), always rendered in 
 | `planets` | Combined Design/Personality planet table |
 | `gates` | Gate and line descriptions for every planet (text only) |
 | `genekeys` | Gene Keys of active gates: shadow, gift and siddhi, ordered by planet significance |
+| `venus` | Venus Sequence: six spheres and steps 11–23 |
 | `centers` | Centers with normal/distorted behavior |
 | `fear` | Fears by gate |
 | `sexuality` | Sexuality by gate |
@@ -75,6 +82,7 @@ Built-in presets:
 | `relationships` | core, centers, fear, sexuality, love | detailed |
 | `variables` | core, variables | detailed |
 | `genekeys` | core, planets, genekeys | detailed |
+| `venus` | core, venus | detailed |
 
 JSON and YAML output always contain the full chart; scenarios affect only the table.
 
@@ -156,6 +164,12 @@ astro-hd -d 1990-05-15 -t 14:30 -u +3 --scenarios core,channels,centers --detail
 astro-hd -d 1990-05-15 -t 14:30 -u +3 --preset business
 ```
 
+**Venus Sequence:**
+
+```bash
+astro-hd -d 1990-05-15 -t 14:30 -u +3 --preset venus
+```
+
 ## Prebuilt binaries
 
 No Rust toolchain required — every release ships ready-to-run binaries for:
@@ -173,7 +187,7 @@ Files are named `astro-hd-v<VERSION>-<TARGET>` (`astro-hd-v<VERSION>-<TARGET>.ex
 ### Linux / macOS
 
 ```bash
-VERSION=0.2.0
+VERSION=0.3.0
 TARGET=x86_64-unknown-linux-musl   # see the table above for other platforms
 BIN="astro-hd-v${VERSION}-${TARGET}"
 BASE="https://github.com/nimblemo/astro-hd/releases/download/v${VERSION}"
@@ -189,7 +203,7 @@ sudo install -m 755 "${BIN}" /usr/local/bin/astro-hd
 ### Windows (PowerShell)
 
 ```powershell
-$Version = "0.2.0"
+$Version = "0.3.0"
 $Bin = "astro-hd-v$Version-x86_64-pc-windows-msvc.exe"
 $Base = "https://github.com/nimblemo/astro-hd/releases/download/v$Version"
 
@@ -208,7 +222,7 @@ $env:Path += ";$env:LOCALAPPDATA\astro-hd"   # add permanently via System Proper
 ## From the Git repository
 
 ```bash
-cargo install --git https://github.com/nimblemo/astro-hd --tag v0.2.0
+cargo install --git https://github.com/nimblemo/astro-hd --tag v0.3.0
 ```
 
 ## From source
@@ -233,9 +247,10 @@ cargo build --release
 - `src/calc.rs`: core Human Design logic and chart assembly.
 - `src/astro_calc.rs`: astronomical calculations wrapper.
 - `src/scenario.rs`: display scenarios, detail levels and presets.
+- `src/venus.rs`: Venus Sequence map (steps 11–23) assembled from existing positions.
 - `src/config.rs`: user configuration and config path resolution.
 - `src/data/`: data models and the embedded gates database.
-- `data/`: gate database JSON files bundled into the binary at build time.
+- `data/`: gate database and Venus Sequence JSON files bundled into the binary at build time.
 - `locales/`: translations (`en`, `ru`, `es`).
 
 ## Development
@@ -269,8 +284,8 @@ Releases are automated by GitHub Actions:
 2. In this repository, bump `version` in `Cargo.toml`, refresh `Cargo.lock` (`cargo update -p astro-rust`), commit, and push a matching tag:
 
    ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
+   git tag v0.3.0
+   git push origin v0.3.0
    ```
 
 3. The `Release` workflow then:

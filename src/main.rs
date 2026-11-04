@@ -143,7 +143,13 @@ fn main() {
 
     // 1. Console output (with colors)
     let output = cli::generate_output(&chart, &args.format, false, &render_options);
-    println!("{}", output);
+    if args.format == OutputFormat::Table && !args.no_pager {
+        if let Err(e) = astro_hd::pager::page(&output) {
+            eprintln!("Pager error: {}", e);
+        }
+    } else {
+        println!("{}", output);
+    }
 
     // 2. Save to file (if flag is specified)
     if let Some(ref save_val) = args.save {

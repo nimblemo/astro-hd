@@ -405,6 +405,12 @@ pub fn build_chart(
         None
     };
 
+    let venus = if needs.venus {
+        crate::venus::build_venus_sequence(&pers_gates, &des_gates, db, needs.venus_descriptions)
+    } else {
+        None
+    };
+
     let channel_infos: Vec<ChannelInfo> = active_channels
         .iter()
         .map(|ch| {
@@ -550,6 +556,7 @@ pub fn build_chart(
         vision,
         gene_keys,
         circuit_scores,
+        venus,
     }
 }
 

@@ -43,6 +43,7 @@ scenario:
   planets: "Planetas"
   gates: "Puertas y líneas"
   genekeys: "Laves genéticas"
+  venus: "Secuencia de Venus"
   centers: "Centros"
   fear: "Miedos"
   sexuality: "Sexualidad"
@@ -58,6 +59,7 @@ preset:
   relationships: "Relaciones: centros, miedos, sexualidad, amor"
   variables: "Variables: motivación, visión, entorno, dieta"
   genekeys: "Laves genéticas: sombra, don y sidhi de las puertas activas"
+  venus: "Secuencia de Venus: seis esferas y pasos 11–23"
   custom: "Preset personalizado de la configuración"
 
 cli:
@@ -74,6 +76,7 @@ cli:
     extra: "ADICIONAL"
     circuits: "CIRCUITOS"
     genekeys: "LLAVES GENÉTICAS"
+    venus: "SECUENCIA DE VENUS"
   label:
     date: "Fecha:"
     type: "Tipo:"
@@ -83,6 +86,13 @@ cli:
     cross: "Cruz de Encarnación:"
     gate: "Puerta"
     line: "Línea"
+    key: "Clave"
+    sphere: "Esfera"
+    step: "Paso"
+    question: "Pregunta"
+    moment: "Momento"
+    practice: "Práctica"
+    planet: "Planeta"
     color: "Color"
     tone: "Tono"
     sign: "Signo"
@@ -129,3 +139,6 @@ angle:
 
 cross:
   default_fmt: "Cruz del %{angle} (%{p_sun}/%{p_earth} | %{d_sun}/%{d_earth})"
+
+pager:
+  prompt: "-- Mostrado %{percent}% · Enter: línea · Espacio: página · q: salir --"

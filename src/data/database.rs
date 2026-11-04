@@ -150,12 +150,70 @@ pub struct HdDatabase {
     pub circuits: HashMap<String, CircuitMeta>,
 }
 
+/// Line text of a Venus Sequence sphere (1–6).
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct VenusLineData {
+    pub name: String,
+    #[serde(default)]
+    pub shadow: Option<String>,
+    #[serde(default)]
+    pub gift: Option<String>,
+    #[serde(default)]
+    pub description: String,
+}
+
+/// One of the six Venus Sequence spheres.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct VenusSphereData {
+    pub name: String,
+    pub step_title: String,
+    /// Planet as an `HdPlanet` name, e.g. "Earth" or "Venus".
+    pub planet: String,
+    /// "personality" or "design".
+    pub side: String,
+    pub moment: String,
+    pub question: String,
+    pub description: String,
+    #[serde(default)]
+    pub lines: HashMap<String, VenusLineData>,
+}
+
+/// A constant passage between two Venus spheres.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct VenusPassageData {
+    pub title: String,
+    pub kind: String,
+    #[serde(default)]
+    pub gates: Vec<u8>,
+    pub description: String,
+}
+
+/// Practice notes shared by every Venus Sequence.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct VenusPracticeData {
+    pub phases: String,
+    pub phases_description: String,
+    pub description: String,
+}
+
+/// Venus Sequence reference data (spheres, lines, passages).
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct VenusSequenceData {
+    #[serde(default)]
+    pub spheres: HashMap<String, VenusSphereData>,
+    #[serde(default)]
+    pub passages: HashMap<String, VenusPassageData>,
+    #[serde(default)]
+    pub practice: Option<VenusPracticeData>,
+}
+
 use once_cell::sync::Lazy;
 
 // Embed all three databases
 const DB_JSON_RU: &str = include_str!("../../data/gates_database_ru.json");
 const DB_JSON_EN: &str = include_str!("../../data/gates_database_en.json");
 const DB_JSON_ES: &str = include_str!("../../data/gates_database_es.json");
+const VENUS_JSON_RU: &str = include_str!("../../data/venus_sequence_ru.json");
 
 static DB_RU: Lazy<HdDatabase> = Lazy::new(|| {
     serde_json::from_str(DB_JSON_RU).expect("Failed to parse embedded gates_database_ru.json")
@@ -174,4 +232,16 @@ pub fn get_database(lang: &str) -> &'static HdDatabase {
         "es" => &DB_ES,
         _ => &DB_RU,
     }
+}
+
+static VENUS_RU: Lazy<VenusSequenceData> = Lazy::new(|| {
+    serde_json::from_str(VENUS_JSON_RU).expect("Failed to parse embedded venus_sequence_ru.json")
+});
+
+/// Venus Sequence reference data.
+///
+/// Only the Russian source is available so far; it is used for every
+/// language until translated data files are added.
+pub fn get_venus_sequence() -> &'static VenusSequenceData {
+    &VENUS_RU
 }

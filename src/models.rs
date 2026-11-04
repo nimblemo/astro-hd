@@ -41,6 +41,84 @@ pub struct ChannelInfo {
     pub description: Option<String>,
 }
 
+/// One sphere of the Venus Sequence: a planet position plus the book's line text.
+#[derive(Debug, Clone, Serialize)]
+pub struct VenusSphere {
+    /// Stable sphere id: purpose, attraction, iq, eq, sq, core.
+    pub key: String,
+    pub name: String,
+    pub planet: String,
+    pub planet_symbol: String,
+    /// "personality" or "design"
+    pub side: String,
+    pub gate: u8,
+    pub line: u8,
+    /// Gate and line as the book writes it, e.g. "48.6".
+    pub key_line: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shadow: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gift: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub siddhi: Option<String>,
+    pub line_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line_shadow: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line_gift: Option<String>,
+    pub line_description: String,
+    pub question: String,
+    pub moment: String,
+    pub description: String,
+}
+
+/// Gene Key attached to a Venus step (constant passages use one or two gates).
+#[derive(Debug, Clone, Serialize)]
+pub struct VenusKey {
+    pub gate: u8,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shadow: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gift: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub siddhi: Option<String>,
+}
+
+/// One of the thirteen Venus steps (11–23).
+#[derive(Debug, Clone, Serialize)]
+pub struct VenusStep {
+    pub n: u8,
+    /// "sphere" or the passage kind: introduction, dharma, karma, mind, love,
+    /// realization, integration.
+    pub kind: String,
+    pub title: String,
+    pub gates: Vec<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sphere: Option<String>,
+    pub keys: Vec<VenusKey>,
+    pub description: String,
+}
+
+/// Practice notes for working with the sequence.
+#[derive(Debug, Clone, Serialize)]
+pub struct VenusPractice {
+    pub phases: String,
+    pub phases_description: String,
+    pub description: String,
+}
+
+/// The complete Venus Sequence map: six spheres and thirteen steps.
+#[derive(Debug, Clone, Serialize)]
+pub struct VenusSequence {
+    pub spheres: Vec<VenusSphere>,
+    pub steps: Vec<VenusStep>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub practice: Option<VenusPractice>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct CenterInfo {
     pub name: String,
@@ -100,6 +178,8 @@ pub struct HdChart {
     pub gene_keys: Option<Vec<GeneKeyInfo>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub circuit_scores: Option<Vec<CircuitScoreItem>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub venus: Option<VenusSequence>,
 }
 #[derive(Debug, Clone, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PlanetShortInfo {

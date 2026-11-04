@@ -43,6 +43,7 @@ scenario:
   planets: "Planets"
   gates: "Gates & Lines"
   genekeys: "Gene Keys"
+  venus: "Venus Sequence"
   centers: "Centers"
   fear: "Fears"
   sexuality: "Sexuality"
@@ -58,6 +59,7 @@ preset:
   relationships: "Relationships: centers, fears, sexuality, love"
   variables: "Variables: motivation, vision, environment, diet"
   genekeys: "Gene Keys: shadow, gift and siddhi of active gates"
+  venus: "Venus Sequence: six spheres and steps 11–23"
   custom: "User-defined preset from the configuration"
 
 cli:
@@ -74,6 +76,7 @@ cli:
     extra: "ADDITIONAL"
     circuits: "CIRCUITS"
     genekeys: "GENE KEYS"
+    venus: "VENUS SEQUENCE"
   label:
     date: "Date:"
     type: "Type:"
@@ -83,6 +86,13 @@ cli:
     cross: "Incarnation Cross:"
     gate: "Gate"
     line: "Line"
+    key: "Key"
+    sphere: "Sphere"
+    step: "Step"
+    question: "Question"
+    moment: "Moment"
+    practice: "Practice"
+    planet: "Planet"
     color: "Color"
     tone: "Tone"
     sign: "Sign"
@@ -129,3 +139,6 @@ angle:
 
 cross:
   default_fmt: "%{angle} Cross (%{p_sun}/%{p_earth} | %{d_sun}/%{d_earth})"
+
+pager:
+  prompt: "-- %{percent}% shown · Enter: line · Space: page · q: quit --"
