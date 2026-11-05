@@ -219,7 +219,13 @@ impl ContentNeeds {
 
 /// Built-in topic names (thematic output groups).
 pub const BUILTIN_TOPICS: &[&str] = &[
-    "full", "core", "career", "psyche", "genekeys", "venus", "variables",
+    "full",
+    "core",
+    "career",
+    "psyche",
+    "genekeys",
+    "venus",
+    "variables",
 ];
 
 /// i18n key with a short description of a built-in topic.
@@ -263,11 +269,7 @@ pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
         ),
         "psyche" => (
             DetailLevel::Detailed,
-            ScenarioSet::new([
-                Scenario::Core,
-                Scenario::Centers,
-                Scenario::Relationships,
-            ]),
+            ScenarioSet::new([Scenario::Core, Scenario::Centers, Scenario::Relationships]),
         ),
         "genekeys" => (
             DetailLevel::Detailed,

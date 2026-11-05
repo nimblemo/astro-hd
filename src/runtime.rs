@@ -498,7 +498,11 @@ async fn handle_connection(stream: AsyncTcpStream, context: Arc<Runtime>) {
     let request = match serde_json::from_str::<Request>(line.trim()) {
         Ok(request) => request,
         Err(error) => {
-            let _ = write_reply(&mut write_half, &Reply::error(format!("Bad request: {error}"))).await;
+            let _ = write_reply(
+                &mut write_half,
+                &Reply::error(format!("Bad request: {error}")),
+            )
+            .await;
             return;
         }
     };
@@ -522,9 +526,11 @@ async fn handle_connection(stream: AsyncTcpStream, context: Arc<Runtime>) {
     }
 }
 
-async fn write_reply<W: AsyncWriteExt + Unpin>(writer: &mut W, reply: &Reply) -> std::io::Result<()> {
-    let mut line =
-        serde_json::to_string(reply).unwrap_or_else(|_| "{\"ok\":false}".to_string());
+async fn write_reply<W: AsyncWriteExt + Unpin>(
+    writer: &mut W,
+    reply: &Reply,
+) -> std::io::Result<()> {
+    let mut line = serde_json::to_string(reply).unwrap_or_else(|_| "{\"ok\":false}".to_string());
     line.push('\n');
     writer.write_all(line.as_bytes()).await?;
     writer.flush().await

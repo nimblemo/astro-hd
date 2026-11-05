@@ -5,8 +5,7 @@ use astro_hd::cli::{
 use astro_hd::config::Config;
 use astro_hd::library;
 use astro_hd::scenario::{
-    builtin_topic_description_key, ContentNeeds, DetailLevel, RenderOptions, Scenario,
-    ScenarioSet,
+    builtin_topic_description_key, ContentNeeds, DetailLevel, RenderOptions, Scenario, ScenarioSet,
 };
 use clap::Parser;
 use std::path::Path;
@@ -431,10 +430,7 @@ fn handle_models_status(config: &Config) {
             Some(status) => {
                 println!(
                     "Runtime: running (pid {}, up {}s, idle timeout {}s, expires in {}s)",
-                    status.pid,
-                    status.uptime_secs,
-                    status.keep_alive_secs,
-                    status.expires_in_secs
+                    status.pid, status.uptime_secs, status.keep_alive_secs, status.expires_in_secs
                 );
                 match (status.llama_port, status.llama_backend) {
                     (Some(port), Some(backend)) => {
