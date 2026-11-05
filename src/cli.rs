@@ -36,9 +36,9 @@ pub enum Commands {
         #[arg(long, value_enum)]
         set_detail: Option<DetailLevel>,
 
-        /// Set default output from a preset (built-in or user-defined)
-        #[arg(long)]
-        set_preset: Option<String>,
+        /// Set default output from a topic (built-in or user-defined)
+        #[arg(long = "set-topic")]
+        set_topic: Option<String>,
 
         /// Set the inference device (auto, gpu, cpu)
         #[arg(long)]
@@ -48,16 +48,16 @@ pub enum Commands {
         #[arg(long)]
         set_ocr_key: Option<String>,
 
-        /// List available scenarios and presets
+        /// List available scenarios and topics
         #[arg(long)]
         list_scenarios: bool,
     },
 
-    /// Manage output presets
-    Presets {
+    /// Manage output topics
+    Topics {
         /// Action to perform (default: list)
         #[command(subcommand)]
-        action: Option<PresetAction>,
+        action: Option<TopicAction>,
     },
 
     /// Ask a question about the chart using RAG over the knowledge base
@@ -65,7 +65,7 @@ pub enum Commands {
         /// Question in natural language (defaults to the query scenario question)
         question: Option<String>,
 
-        /// Query scenario: reading, business, relationships, genekeys, venus, or a custom one
+        /// Query scenario: reading, career, psyche, genekeys, or a custom one
         #[arg(long, default_value = "reading")]
         query_scenario: String,
 
@@ -87,7 +87,6 @@ pub enum Commands {
     },
 
     /// Manage the RAG document registry
-    #[command(alias = "library")]
     Kb {
         /// Action to perform
         #[command(subcommand)]
@@ -99,6 +98,15 @@ pub enum Commands {
         /// Action to perform (default: install)
         #[command(subcommand)]
         action: Option<ModelsAction>,
+    },
+
+    /// Internal: background runtime that keeps the inference server warm
+    #[cfg(feature = "rag")]
+    #[command(name = "__runtime", hide = true)]
+    Runtime {
+        /// Seconds the runtime stays alive after the last call
+        #[arg(long, default_value_t = 1800)]
+        keep_alive: u64,
     },
 }
 
@@ -152,10 +160,11 @@ pub enum KbAction {
 #[derive(Subcommand, Debug, Clone)]
 pub enum ModelsAction {
     /// Download the embedding model, GGUF checkpoint and llama.cpp build
-    #[command(alias = "pull")]
     Install,
     /// Show which RAG artifacts are installed and how much space they take
     Status,
+    /// Stop the background runtime and its llama.cpp server
+    Stop,
     /// Delete every downloaded RAG artifact
     Remove,
 }
@@ -170,8 +179,8 @@ pub enum AnswerFormat {
 }
 
 #[derive(Subcommand, Debug, Clone)]
-pub enum PresetAction {
-    /// List available presets with descriptions
+pub enum TopicAction {
+    /// List available topics with descriptions
     List,
 }
 
@@ -179,23 +188,23 @@ pub enum PresetAction {
 ///
 /// Calculates full Human Design chart by date, time of birth
 /// and time zone (UTC offset). Supports output in table,
-/// JSON or YAML format. Use --short to hide detailed descriptions.
+/// JSON or YAML format.
 #[derive(Parser, Debug)]
 #[command(name = "astro-hd")]
 #[command(version)]
-#[command(about = "Human Design CLI — расчёт карты Дизайна Человека")]
+#[command(about = "Human Design CLI — calculate a Human Design chart")]
 #[command(
-    long_about = "Рассчитывает полную карту HD по дате/времени рождения и UTC-смещению.\n\nПример:\n  astro-hd --date 1990-05-15 --time 14:30 --utc +3\n  astro-hd --date 1990-05-15 --time 14:30 --utc +3 --format json\n  astro-hd --date 1990-05-15 --time 14:30 --utc +3 --short"
+    long_about = "Calculates a full Human Design chart from the birth date, time and UTC offset.\n\nExample:\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format json\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6 --topic core"
 )]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Option<Commands>,
 
-    /// Date of birth in YYYY-MM-DD format (e.g. 1990-05-15)
+    /// Date of birth in YYYY-MM-DD format (e.g. 1986-05-19)
     #[arg(short = 'd', long, global = true)]
     pub date: Option<String>,
 
-    /// Time of birth in HH:MM format (e.g. 14:30)
+    /// Time of birth in HH:MM format (e.g. 12:00)
     #[arg(short = 't', long, global = true)]
     pub time: Option<String>,
 
@@ -207,24 +216,25 @@ pub struct Cli {
     #[arg(short = 'f', long, default_value = "table")]
     pub format: OutputFormat,
 
-    /// Display scenarios (comma-separated): core, business, channels, planets,
-    /// gates, centers, fear, sexuality, love, variables, circuits
+    /// Display scenarios (comma-separated): core, incarnation, centers, channels,
+    /// planets, circuits, variables, relationships, business, genekeys, venus
     #[arg(long, value_delimiter = ',', value_enum, global = true)]
     pub scenarios: Option<Vec<Scenario>>,
 
-    /// Output preset: full, short, summary, business, relationships, variables
-    #[arg(long, conflicts_with = "scenarios", global = true)]
-    pub preset: Option<String>,
+    /// Output topic: full, core, career, psyche, genekeys, venus, variables
+    #[arg(
+        long = "topic",
+        value_name = "TOPIC",
+        conflicts_with = "scenarios",
+        global = true
+    )]
+    pub topic: Option<String>,
 
     /// Detail level: detailed (default), compact
     #[arg(long, value_enum, global = true)]
     pub detail: Option<DetailLevel>,
 
-    /// Short output (alias for --preset short)
-    #[arg(long)]
-    pub short: bool,
-
-    /// Description language (default: ru). Determines data file gates_database_{lang}.json
+    /// Description language (default: en). Determines data file gates_database_{lang}.json
     #[arg(short = 'l', long, global = true)]
     pub lang: Option<String>,
 
@@ -364,20 +374,12 @@ pub fn generate_output(
     }
 }
 
-// Deprecated in favor of generate_output + println! in main
-pub fn output_chart(chart: &HdChart, format: &OutputFormat) {
-    println!(
-        "{}",
-        generate_output(chart, format, false, &RenderOptions::default())
-    );
-}
-
 use std::fmt::Write;
 
-/// Ширина вывода в колонках: размер терминала или 80 при перенаправлении.
+/// Output width in columns: the terminal size, or 80 when redirected.
 ///
-/// Без явного ограничения comfy-table не переносит длинные ячейки и
-/// выдаёт строки шире экрана.
+/// Without an explicit constraint comfy-table does not wrap long cells and
+/// emits rows wider than the screen.
 fn output_width() -> u16 {
     match terminal_size() {
         Some((Width(w), _)) => w.max(20),
@@ -396,10 +398,6 @@ fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> 
     write_header(&mut out);
 
     for scenario in options.scenarios.iter() {
-        if options.detail == DetailLevel::Compact && !scenario.supports_compact() {
-            continue;
-        }
-
         match scenario {
             Scenario::Core => write_main_info(&mut out, chart),
             Scenario::Incarnation => write_incarnation(&mut out, chart, plain, options.detail),
@@ -409,17 +407,19 @@ fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> 
                 }
             }
             Scenario::Channels => write_channels(&mut out, chart, plain),
-            Scenario::Planets => write_planet_table(&mut out, chart, plain),
-            Scenario::Gates => write_planet_descriptions(&mut out, chart),
+            Scenario::Planets => {
+                write_planet_table(&mut out, chart, plain);
+                if options.detail == DetailLevel::Detailed {
+                    write_planet_descriptions(&mut out, chart);
+                }
+            }
             Scenario::GeneKeys => write_gene_keys(&mut out, chart, plain, options.detail),
             Scenario::Venus => write_venus(&mut out, chart, plain, options.detail),
             Scenario::Centers => write_centers(&mut out, chart, plain),
-            Scenario::Fear => {
+            Scenario::Relationships => {
                 if let Some(ref items) = chart.fear {
                     write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.fear"), items);
                 }
-            }
-            Scenario::Sexuality => {
                 if let Some(ref items) = chart.sexuality {
                     write_gate_section_items(
                         &mut out,
@@ -427,8 +427,6 @@ fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> 
                         items,
                     );
                 }
-            }
-            Scenario::Love => {
                 if let Some(ref items) = chart.love {
                     write_gate_section_items(&mut out, &rust_i18n::t!("cli.section.love"), items);
                 }
@@ -550,18 +548,6 @@ fn write_main_info(out: &mut String, chart: &HdChart) {
         write_wrapped(out, desc, 4, Some(desc_color), false);
     }
     writeln!(out).unwrap(); // Empty line after item
-
-    writeln!(
-        out,
-        "  {} {}",
-        label_color(&rust_i18n::t!("cli.label.cross")),
-        value_color(&chart.incarnation_cross).bold()
-    )
-    .unwrap();
-    if let Some(ref desc) = chart.cross_description {
-        write_wrapped(out, desc, 4, Some(desc_color), false);
-    }
-    writeln!(out).unwrap(); // Empty line after item
 }
 
 fn write_channels(out: &mut String, chart: &HdChart, plain: bool) {
@@ -589,7 +575,7 @@ fn write_channels(out: &mut String, chart: &HdChart, plain: bool) {
             .bold()
     )
     .unwrap();
-    writeln!(out).unwrap(); // Отступ
+    writeln!(out).unwrap(); // Blank line
 
     let has_descriptions = chart.channels.iter().any(|ch| ch.description.is_some());
 

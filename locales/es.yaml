@@ -37,30 +37,26 @@ error:
 
 scenario:
   core: "Núcleo"
-  incarnation: "Encarnación"
+  incarnation: "Cruz de Encarnación"
   business: "Negocios"
   channels: "Canales"
   planets: "Planetas"
-  gates: "Puertas y líneas"
   genekeys: "Laves genéticas"
   venus: "Secuencia de Venus"
   centers: "Centros"
-  fear: "Miedos"
-  sexuality: "Sexualidad"
-  love: "Amor"
+  relationships: "Relaciones"
   variables: "Variables"
   circuits: "Circuitos"
 
-preset:
+topic:
   full: "Informe completo: todos los bloques con descripciones (salida por defecto)"
-  short: "Informe conciso sin descripciones largas"
-  summary: "Solo datos principales: tipo, perfil, autoridad, estrategia, cruz"
-  business: "Claves de negocio, circuitos y carta sin descripciones largas"
-  relationships: "Relaciones: centros, miedos, sexualidad, amor"
-  variables: "Variables: motivación, visión, entorno, dieta"
-  genekeys: "Laves genéticas: sombra, don y sidhi de las puertas activas"
-  venus: "Secuencia de Venus: seis esferas y pasos 11–23"
-  custom: "Preset personalizado de la configuración"
+  core: "Núcleo: identidad y mecánica del bodygraph (centros, canales, planetas, circuitos)"
+  career: "Carrera: núcleo más puertas de negocio (trabajo, dinero)"
+  psyche: "Psique: núcleo más relaciones (miedo, sexualidad, amor) y centros"
+  genekeys: "Claves Genéticas: núcleo más planetas, Claves Genéticas, canales y circuitos"
+  venus: "Secuencia de Venus: el conjunto de Claves Genéticas más la Secuencia de Venus"
+  variables: "Variables: núcleo más motivación, visión, entorno, dieta"
+  custom: "Tema personalizado de la configuración"
 
 cli:
   header: "DISEÑO HUMANO — CARTA NATAL"
@@ -77,6 +73,9 @@ cli:
     circuits: "CIRCUITOS"
     genekeys: "LLAVES GENÉTICAS"
     venus: "SECUENCIA DE VENUS"
+    fear: "MIEDOS"
+    sexuality: "SEXUALIDAD"
+    love: "AMOR"
   label:
     date: "Fecha:"
     type: "Tipo:"
@@ -154,10 +153,9 @@ query:
   question:
     default: "Haz una lectura de mi carta: fortalezas, estrategia y áreas de crecimiento."
     reading: "Haz una lectura integral: tipo, autoridad, perfil, canales y centros — ¿qué significa en la práctica?"
-    business: "¿Cómo se manifiestan mis puertas, canales y circuitos en el trabajo, el dinero y los negocios? Da recomendaciones prácticas."
-    relationships: "¿Qué dice mi carta sobre las relaciones: centros, miedos, sexualidad y amor?"
+    career: "¿Cómo se manifiestan mis puertas, canales y circuitos en el trabajo, el dinero y los negocios? Da recomendaciones prácticas."
+    psyche: "¿Qué dice mi carta sobre las relaciones: centros, miedos, sexualidad y amor?"
     genekeys: "Desarrolla las Claves Genéticas de mis puertas activas: sombra, don y sidhi — ¿cómo trabajar con ellas?"
-    venus: "¿Cómo leer mi Secuencia de Venus: esferas, pasajes y pasos 11–23?"
   sources: "Fuentes de conocimiento:"
   indexed: "Indexado: %{files} archivos, %{chunks} fragmentos"
   index_ready: "El índice está al día: %{files} archivos, %{chunks} fragmentos"

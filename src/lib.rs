@@ -16,6 +16,8 @@ pub mod pager;
 pub mod query;
 #[cfg(feature = "rag")]
 pub mod rag;
+#[cfg(feature = "rag")]
+pub mod runtime;
 pub mod scenario;
 pub mod venus;
 

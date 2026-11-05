@@ -1,10 +1,16 @@
 use astro_hd::calc::build_chart;
-use astro_hd::scenario::{builtin_preset, ContentNeeds};
+use astro_hd::scenario::{ContentNeeds, DetailLevel, Scenario, ScenarioSet};
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 
 fn bench_build_chart_basic(c: &mut Criterion) {
-    let (detail, set) = builtin_preset("short").expect("short preset is built-in");
-    let needs = ContentNeeds::for_output(&set, detail);
+    let set = ScenarioSet::new([
+        Scenario::Core,
+        Scenario::Centers,
+        Scenario::Channels,
+        Scenario::Planets,
+        Scenario::Relationships,
+    ]);
+    let needs = ContentNeeds::for_output(&set, DetailLevel::Compact);
 
     c.bench_function("build_chart_basic", |b| {
         b.iter(|| {
@@ -15,7 +21,7 @@ fn bench_build_chart_basic(c: &mut Criterion) {
                 black_box(14),
                 black_box(30),
                 black_box(3.0),
-                black_box(needs), // short preset
+                black_box(needs), // compact topic
                 black_box("ru"),
             )
         })

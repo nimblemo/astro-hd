@@ -41,7 +41,7 @@ pub struct AskOptions {
     pub birth: BirthInput,
     pub question: Option<String>,
     pub query_scenario: String,
-    /// Explicit CLI selection (`--scenarios` / `--preset` / `--detail`) wins over the scenario preset.
+    /// Explicit CLI selection (`--scenarios` / `--topic` / `--detail`) wins over the query scenario.
     pub chart: Option<RenderOptions>,
     pub top_k: Option<usize>,
     pub lang: String,
@@ -390,7 +390,7 @@ pub fn ask(config: &Config, options: AskOptions) -> Result<AskAnswer> {
             knowledge, chart_json
         );
 
-        let server = crate::llama::start(config).await?;
+        let server = crate::runtime::llama_endpoint(config).await?;
         let client = openai::CompletionsClient::builder()
             .api_key("none")
             .base_url(server.base_url())
@@ -405,7 +405,7 @@ pub fn ask(config: &Config, options: AskOptions) -> Result<AskAnswer> {
             .build();
         eprintln!(
             "Generating the answer with llama.cpp ({})...",
-            server.backend().label()
+            server.backend()
         );
         let answer = agent.prompt(&question).await?;
 

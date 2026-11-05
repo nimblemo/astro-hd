@@ -1,5 +1,5 @@
 use crate::query::QueryScenarioConfig;
-use crate::scenario::{builtin_preset, DetailLevel, Scenario, ScenarioSet, BUILTIN_PRESETS};
+use crate::scenario::{builtin_topic, DetailLevel, Scenario, ScenarioSet, BUILTIN_TOPICS};
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -35,16 +35,16 @@ impl OutputConfig {
     }
 }
 
-/// Named user-defined preset.
+/// Named user-defined topic (rendered as a set of blocks).
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct PresetConfig {
+pub struct TopicConfig {
     #[serde(default)]
     pub detail: DetailLevel,
     #[serde(default)]
     pub scenarios: Vec<Scenario>,
 }
 
-impl PresetConfig {
+impl TopicConfig {
     fn parts(&self) -> (DetailLevel, ScenarioSet) {
         let set = if self.scenarios.is_empty() {
             ScenarioSet::all()
@@ -62,7 +62,7 @@ pub struct Config {
     #[serde(default)]
     pub output: OutputConfig,
     #[serde(default)]
-    pub presets: BTreeMap<String, PresetConfig>,
+    pub topics: BTreeMap<String, TopicConfig>,
     #[serde(default)]
     pub rag: RagConfig,
 }
@@ -91,6 +91,11 @@ pub struct RagConfig {
     /// Context window passed to llama.cpp as `--ctx-size`.
     #[serde(default = "default_rag_num_ctx")]
     pub num_ctx: usize,
+    /// How long the background runtime (and its llama.cpp server) stays alive
+    /// after the last CLI call, in seconds. `0` disables the runtime and falls
+    /// back to a one-shot server per `ask`.
+    #[serde(default = "default_rag_keep_alive_secs")]
+    pub keep_alive_secs: u64,
     /// User-defined query scenarios (composed with chart data).
     #[serde(default)]
     pub query_scenarios: BTreeMap<String, QueryScenarioConfig>,
@@ -141,6 +146,7 @@ impl Default for RagConfig {
             chunk_overlap: default_rag_chunk_overlap(),
             max_chart_chars: default_rag_max_chart_chars(),
             num_ctx: default_rag_num_ctx(),
+            keep_alive_secs: default_rag_keep_alive_secs(),
             query_scenarios: BTreeMap::new(),
             ocr: OcrConfig::default(),
             device: default_device(),
@@ -187,6 +193,10 @@ fn default_rag_num_ctx() -> usize {
     16384
 }
 
+fn default_rag_keep_alive_secs() -> u64 {
+    1800
+}
+
 fn default_ocr_enabled() -> bool {
     true
 }
@@ -216,7 +226,7 @@ fn default_local_embed_model() -> String {
 }
 
 fn default_language() -> String {
-    "ru".to_string()
+    "en".to_string()
 }
 
 impl Default for Config {
@@ -224,7 +234,7 @@ impl Default for Config {
         Self {
             language: default_language(),
             output: OutputConfig::default(),
-            presets: BTreeMap::new(),
+            topics: BTreeMap::new(),
             rag: RagConfig::default(),
         }
     }
@@ -313,33 +323,33 @@ impl Config {
         self.save()
     }
 
-    /// Apply a preset (user-defined or built-in) as the default output
-    pub fn set_preset(&mut self, name: &str) -> Result<(), String> {
-        let (detail, set) = self.resolve_preset(name)?;
+    /// Apply a topic (user-defined or built-in) as the default output
+    pub fn set_topic(&mut self, name: &str) -> Result<(), String> {
+        let (detail, set) = self.resolve_topic(name)?;
         self.output.detail = detail;
         self.output.scenarios = set.iter().collect();
         self.save()
     }
 
-    /// Resolve a preset by name. User-defined presets take precedence over built-in ones.
-    pub fn resolve_preset(&self, name: &str) -> Result<(DetailLevel, ScenarioSet), String> {
-        if let Some(preset) = self.presets.get(name) {
-            return Ok(preset.parts());
+    /// Resolve a topic by name. User-defined topics take precedence over built-in ones.
+    pub fn resolve_topic(&self, name: &str) -> Result<(DetailLevel, ScenarioSet), String> {
+        if let Some(topic) = self.topics.get(name) {
+            return Ok(topic.parts());
         }
-        builtin_preset(name).ok_or_else(|| {
+        builtin_topic(name).ok_or_else(|| {
             format!(
-                "Unknown preset: '{}'. Available: {}",
+                "Unknown topic: '{}'. Available: {}",
                 name,
-                self.available_presets().join(", ")
+                self.available_topics().join(", ")
             )
         })
     }
 
-    /// All preset names (user-defined first, then built-in ones).
-    pub fn available_presets(&self) -> Vec<String> {
+    /// All topic names (user-defined first, then built-in ones).
+    pub fn available_topics(&self) -> Vec<String> {
         let mut names: Vec<String> = Vec::new();
-        names.extend(self.presets.keys().cloned());
-        for name in BUILTIN_PRESETS {
+        names.extend(self.topics.keys().cloned());
+        for name in BUILTIN_TOPICS {
             if !names.iter().any(|n| n == name) {
                 names.push((*name).to_string());
             }

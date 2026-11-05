@@ -1,12 +1,12 @@
 use astro_hd::calc;
 use astro_hd::cli::{
-    self, AnswerFormat, Cli, Commands, KbAction, ModelsAction, OutputFormat, PresetAction,
+    self, AnswerFormat, Cli, Commands, KbAction, ModelsAction, OutputFormat, TopicAction,
 };
 use astro_hd::config::Config;
 use astro_hd::library;
 use astro_hd::scenario::{
-    builtin_preset, builtin_preset_description_key, ContentNeeds, DetailLevel, RenderOptions,
-    Scenario, ScenarioSet,
+    builtin_topic_description_key, ContentNeeds, DetailLevel, RenderOptions, Scenario,
+    ScenarioSet,
 };
 use clap::Parser;
 use std::path::Path;
@@ -24,6 +24,22 @@ fn main() {
     let lang = args.lang.clone().unwrap_or_else(|| config.language.clone());
     rust_i18n::set_locale(&lang);
 
+    // The background runtime is a hidden self-invocation: handle it first and
+    // never extend its own lease.
+    #[cfg(feature = "rag")]
+    if let Some(Commands::Runtime { keep_alive }) = &args.command {
+        let keep_alive = *keep_alive;
+        if let Err(error) = astro_hd::runtime::run_daemon(keep_alive) {
+            eprintln!("Error: {:#}", error);
+            std::process::exit(1);
+        }
+        return;
+    }
+
+    // Any call keeps a running runtime (and its llama.cpp server) alive.
+    #[cfg(feature = "rag")]
+    astro_hd::runtime::touch(&config);
+
     // 2. Handle subcommands
     if let Some(command) = args.command.clone() {
         match command {
@@ -31,7 +47,7 @@ fn main() {
                 set_lang,
                 set_scenarios,
                 set_detail,
-                set_preset,
+                set_topic,
                 set_device,
                 set_ocr_key,
                 list_scenarios,
@@ -41,17 +57,17 @@ fn main() {
                     set_lang,
                     set_scenarios,
                     set_detail,
-                    set_preset,
+                    set_topic,
                     set_device,
                     set_ocr_key,
                     list_scenarios,
                 );
                 return; // Exit after handling config
             }
-            Commands::Presets { action } => {
+            Commands::Topics { action } => {
                 match action {
-                    // `presets` without a subcommand lists them as well.
-                    None | Some(PresetAction::List) => print_presets(&config),
+                    // `topics` without a subcommand lists them as well.
+                    None | Some(TopicAction::List) => print_topics(&config),
                 }
                 return;
             }
@@ -85,15 +101,19 @@ fn main() {
                     // `models` without a subcommand installs as well.
                     None | Some(ModelsAction::Install) => handle_models_install(&config),
                     Some(ModelsAction::Status) => handle_models_status(&config),
+                    Some(ModelsAction::Stop) => handle_models_stop(&config),
                     Some(ModelsAction::Remove) => handle_models_remove(&config),
                 }
                 return;
             }
+            // Handled before the match.
+            #[cfg(feature = "rag")]
+            Commands::Runtime { .. } => return,
         }
     }
 
     // 3. Resolve output scenarios and detail level
-    // Priority: CLI flags > preset > config file > built-in defaults
+    // Priority: CLI flags > topic > config file > built-in defaults
     let render_options = resolve_render_options(&args, &config);
 
     // JSON/YAML always contain the full chart; scenarios affect only the table.
@@ -217,8 +237,8 @@ fn parse_birth_args(args: &Cli) -> Result<Birth, String> {
 
 fn resolve_render_options(args: &Cli, config: &Config) -> RenderOptions {
     let cli_scenarios = args.scenarios.clone().map(ScenarioSet::new);
-    let cli_preset = match args.preset.as_deref() {
-        Some(name) => match config.resolve_preset(name) {
+    let cli_topic = match args.topic.as_deref() {
+        Some(name) => match config.resolve_topic(name) {
             Ok(parts) => Some(parts),
             Err(e) => {
                 eprintln!("Error: {}", e);
@@ -230,25 +250,13 @@ fn resolve_render_options(args: &Cli, config: &Config) -> RenderOptions {
 
     let (scenarios, fallback_detail) = if let Some(set) = cli_scenarios {
         (set, None)
-    } else if let Some((detail, set)) = cli_preset {
-        (set, Some(detail))
-    } else if args.short {
-        // --short is an alias for --preset short
-        let (detail, set) = builtin_preset("short").expect("short preset is built-in");
+    } else if let Some((detail, set)) = cli_topic {
         (set, Some(detail))
     } else {
         (config.output.scenario_set(), Some(config.output.detail))
     };
 
-    let detail = args
-        .detail
-        .or(if args.short {
-            Some(DetailLevel::Compact)
-        } else {
-            None
-        })
-        .or(fallback_detail)
-        .unwrap_or_default();
+    let detail = args.detail.or(fallback_detail).unwrap_or_default();
 
     RenderOptions { scenarios, detail }
 }
@@ -287,8 +295,8 @@ fn handle_ask(
         }
     };
 
-    // Explicit CLI scenario selection overrides the query scenario preset.
-    let chart = if args.scenarios.is_some() || args.preset.is_some() || args.detail.is_some() {
+    // Explicit CLI scenario selection overrides the query scenario chart composition.
+    let chart = if args.scenarios.is_some() || args.topic.is_some() || args.detail.is_some() {
         Some(resolve_render_options(args, config))
     } else {
         None
@@ -417,6 +425,37 @@ fn handle_models_status(config: &Config) {
                 component.path.display()
             );
         }
+
+        println!();
+        match astro_hd::runtime::status(config) {
+            Some(status) => {
+                println!(
+                    "Runtime: running (pid {}, up {}s, idle timeout {}s, expires in {}s)",
+                    status.pid,
+                    status.uptime_secs,
+                    status.keep_alive_secs,
+                    status.expires_in_secs
+                );
+                match (status.llama_port, status.llama_backend) {
+                    (Some(port), Some(backend)) => {
+                        println!("  llama.cpp: 127.0.0.1:{port} ({backend})")
+                    }
+                    _ => println!("  llama.cpp: not started"),
+                }
+            }
+            None => println!("Runtime: not running"),
+        }
+    }
+    #[cfg(not(feature = "rag"))]
+    rag_disabled(config);
+}
+
+fn handle_models_stop(config: &Config) {
+    #[cfg(feature = "rag")]
+    if astro_hd::runtime::stop(config) {
+        println!("Runtime stopped.");
+    } else {
+        println!("Runtime is not running.");
     }
     #[cfg(not(feature = "rag"))]
     rag_disabled(config);
@@ -424,15 +463,19 @@ fn handle_models_status(config: &Config) {
 
 fn handle_models_remove(config: &Config) {
     #[cfg(feature = "rag")]
-    match astro_hd::rag::remove(config) {
-        Ok(0) => println!("Nothing to remove."),
-        Ok(freed) => println!(
-            "Removed RAG artifacts ({})",
-            astro_hd::rag::human_size(freed)
-        ),
-        Err(e) => {
-            eprintln!("Error: {:#}", e);
-            std::process::exit(1);
+    {
+        // The runtime holds a lock on the binaries; stop it before deleting.
+        astro_hd::runtime::stop(config);
+        match astro_hd::rag::remove(config) {
+            Ok(0) => println!("Nothing to remove."),
+            Ok(freed) => println!(
+                "Removed RAG artifacts ({})",
+                astro_hd::rag::human_size(freed)
+            ),
+            Err(e) => {
+                eprintln!("Error: {:#}", e);
+                std::process::exit(1);
+            }
         }
     }
     #[cfg(not(feature = "rag"))]
@@ -627,7 +670,7 @@ fn handle_config_command(
     set_lang: Option<String>,
     set_scenarios: Option<Vec<Scenario>>,
     set_detail: Option<DetailLevel>,
-    set_preset: Option<String>,
+    set_topic: Option<String>,
     set_device: Option<String>,
     set_ocr_key: Option<String>,
     list_scenarios: bool,
@@ -673,11 +716,11 @@ fn handle_config_command(
         }
     }
 
-    if let Some(name) = set_preset {
-        match config.set_preset(&name) {
+    if let Some(name) = set_topic {
+        match config.set_topic(&name) {
             Ok(_) => {
                 println!(
-                    "Default output set from preset '{}': detail={}, scenarios={}",
+                    "Default output set from topic '{}': detail={}, scenarios={}",
                     name,
                     config.output.detail,
                     format_scenarios(&config.output.scenario_set())
@@ -749,7 +792,7 @@ fn print_scenarios(config: &Config) {
     for scenario in Scenario::ALL {
         let marker = if active.contains(scenario) { "*" } else { " " };
         println!(
-            "  {} {:<11} {}",
+            "  {} {:<13} {}",
             marker,
             scenario.id(),
             rust_i18n::t!(scenario.title_key())
@@ -757,7 +800,7 @@ fn print_scenarios(config: &Config) {
     }
 
     println!();
-    print_presets(config);
+    print_topics(config);
 
     println!(
         "\nCurrent defaults: detail={}, scenarios={}",
@@ -767,18 +810,18 @@ fn print_scenarios(config: &Config) {
     println!("(* — scenarios enabled by default)");
 }
 
-fn print_presets(config: &Config) {
-    println!("Available presets:");
-    for name in config.available_presets() {
-        let (detail, set) = match config.resolve_preset(&name) {
+fn print_topics(config: &Config) {
+    println!("Available topics:");
+    for name in config.available_topics() {
+        let (detail, set) = match config.resolve_topic(&name) {
             Ok(parts) => parts,
             Err(_) => continue,
         };
 
-        let description = if config.presets.contains_key(&name) {
-            rust_i18n::t!("preset.custom").to_string()
+        let description = if config.topics.contains_key(&name) {
+            rust_i18n::t!("topic.custom").to_string()
         } else {
-            builtin_preset_description_key(&name)
+            builtin_topic_description_key(&name)
                 .map(|key| rust_i18n::t!(key).to_string())
                 .unwrap_or_default()
         };

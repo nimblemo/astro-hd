@@ -122,7 +122,7 @@ pub fn build_chart(
         let meta = db.crosses.get(key);
         (
             meta.map(|m| m.name.clone()),
-            if needs.core_descriptions || needs.incarnation_descriptions {
+            if needs.incarnation_descriptions {
                 meta.map(|m| m.description.clone())
             } else {
                 None

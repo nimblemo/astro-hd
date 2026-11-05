@@ -1,5 +1,5 @@
 use astro_hd::calc::build_chart;
-use astro_hd::scenario::{builtin_preset, ContentNeeds};
+use astro_hd::scenario::{ContentNeeds, DetailLevel, Scenario, ScenarioSet};
 use rayon::prelude::*;
 use std::time::Instant;
 
@@ -9,8 +9,14 @@ fn main() {
     let count = 10_000;
     let start = Instant::now();
 
-    let (detail, set) = builtin_preset("short").expect("short preset is built-in");
-    let needs = ContentNeeds::for_output(&set, detail); // short preset (faster)
+    let set = ScenarioSet::new([
+        Scenario::Core,
+        Scenario::Centers,
+        Scenario::Channels,
+        Scenario::Planets,
+        Scenario::Relationships,
+    ]);
+    let needs = ContentNeeds::for_output(&set, DetailLevel::Compact); // compact topic (faster)
 
     // Parallel processing with Rayon
     let results: Vec<_> = (0..count)

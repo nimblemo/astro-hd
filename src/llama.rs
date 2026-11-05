@@ -2,8 +2,9 @@
 ///
 /// Downloads a prebuilt `llama-server` for the current platform (no compiler or
 /// CUDA toolkit needed on the host), picks a GPU build when one is detected and
-/// compatible, starts it on a free local port for one `ask` call and stops it on
-/// drop.
+/// starts it on a free local port. The server is normally owned by the
+/// background runtime (`crate::runtime`) and reused across `ask` calls; the
+/// one-shot fallback stops it on drop.
 use crate::config::{Config, RagConfig};
 use anyhow::{anyhow, Context, Result};
 use sha2::{Digest, Sha256};
@@ -325,6 +326,28 @@ fn server_file() -> &'static str {
     }
 }
 
+/// Identifier of the settings a running server was started with.
+///
+/// A change (device/backend, context size or the model file) means the cached
+/// server is stale and must be restarted. It never downloads anything.
+pub fn signature(config: &Config) -> Result<String> {
+    let backend = resolve(&config.rag)?;
+    let model = crate::local::chat_model_dir(config).join("model.gguf");
+    let modified = std::fs::metadata(&model)
+        .and_then(|metadata| metadata.modified())
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|duration| duration.as_secs())
+        .unwrap_or(0);
+    Ok(format!(
+        "{}|{}|{}|{}",
+        backend.label(),
+        config.rag.num_ctx,
+        model.display(),
+        modified
+    ))
+}
+
 /// Folder that holds the unpacked `llama-server` of one build.
 pub fn install_dir(config: &Config, backend: Backend) -> PathBuf {
     root_dir(config).join(format!("{LLAMA_TAG}-{}", backend.label()))
@@ -442,6 +465,11 @@ impl LlamaServer {
 
     pub fn backend(&self) -> Backend {
         self.backend
+    }
+
+    /// TCP port this instance listens on.
+    pub fn port(&self) -> u16 {
+        self.port
     }
 }
 

@@ -1,9 +1,9 @@
-//! Простая постраничная выдача длинного текста в терминале.
+//! Simple paged output of long text in the terminal.
 //!
-//! Работает по принципу `more`: текст печатается порциями, после каждой
-//! порции выводится подсказка и ожидается нажатие клавиши.
-//! Если stdout или stdin не являются терминалом (перенаправление, пайп),
-//! текст выводится целиком без пагинации.
+//! Works like `more`: the text is printed in chunks, after each chunk a
+//! prompt is shown and a key press is awaited.
+//! If stdout or stdin is not a terminal (redirect, pipe), the text is
+//! printed in full without paging.
 
 use std::io::{self, IsTerminal, Write};
 
@@ -13,7 +13,7 @@ use crossterm::execute;
 use crossterm::terminal::{self, Clear, ClearType};
 use terminal_size::{terminal_size, Height, Width};
 
-/// Вывести текст постранично, если это возможно и нужно.
+/// Print text page by page when possible and needed.
 pub fn page(text: &str) -> io::Result<()> {
     let stdout = io::stdout();
     if !stdout.is_terminal() || !io::stdin().is_terminal() {
@@ -25,7 +25,7 @@ pub fn page(text: &str) -> io::Result<()> {
         Some((Width(w), Height(h))) => (w as usize, h as usize),
         None => (80, 24),
     };
-    // Последняя строка экрана отводится под подсказку.
+    // The last screen line is reserved for the prompt.
     let page_height = height.saturating_sub(1).max(1);
 
     let lines: Vec<&str> = text.lines().collect();
@@ -55,7 +55,7 @@ pub fn page(text: &str) -> io::Result<()> {
         out.flush()?;
 
         let key = read_key()?;
-        // Стереть строку подсказки, вернувшись на пустую строку под текстом.
+        // Erase the prompt line, returning to the blank line under the text.
         execute!(out, MoveToColumn(0), Clear(ClearType::CurrentLine))?;
 
         match key.code {
@@ -77,10 +77,10 @@ pub fn page(text: &str) -> io::Result<()> {
     Ok(())
 }
 
-/// Дождаться нажатия клавиши в raw-режиме, затем вернуть терминал в обычный режим.
+/// Wait for a key press in raw mode, then restore the terminal.
 ///
-/// Если raw-режим недоступен (например, ограниченный терминал IDE),
-/// работает запасной вариант: ожидание Enter в обычном режиме.
+/// If raw mode is unavailable (e.g. a restricted IDE terminal), the fallback
+/// is to wait for Enter in the normal mode.
 fn read_key() -> io::Result<KeyEvent> {
     let guard = match RawModeGuard::enter() {
         Ok(guard) => guard,
@@ -100,7 +100,7 @@ fn read_key() -> io::Result<KeyEvent> {
                 drop(guard);
                 return Ok(key);
             }
-            // Изменение размера окна и прочие события игнорируем.
+            // Ignore window resizes and other events.
             _ => continue,
         }
     }
@@ -109,11 +109,11 @@ fn read_key() -> io::Result<KeyEvent> {
 fn prompt_line(shown: usize, total: usize, width: usize) -> String {
     let percent = shown * 100 / total;
     let prompt = rust_i18n::t!("pager.prompt", percent = percent).to_string();
-    // Подсказка не должна переноситься: иначе её строку не получится стереть.
+    // The prompt must not wrap, otherwise its line cannot be erased.
     prompt.chars().take(width.saturating_sub(1)).collect()
 }
 
-/// Гарантированно выключает raw-режим при выходе из функции.
+/// Reliably disables raw mode when the function returns.
 struct RawModeGuard;
 
 impl RawModeGuard {

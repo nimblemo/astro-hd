@@ -12,37 +12,31 @@ use serde::{Deserialize, Serialize};
 pub enum Scenario {
     Core,
     Incarnation,
-    Business,
+    Centers,
     Channels,
     Planets,
-    Gates,
-    #[value(name = "genekeys", alias = "gene-keys")]
+    Circuits,
+    Variables,
+    Relationships,
+    Business,
+    #[value(name = "genekeys")]
     #[serde(rename = "genekeys")]
     GeneKeys,
     Venus,
-    Centers,
-    Fear,
-    Sexuality,
-    Love,
-    Variables,
-    Circuits,
 }
 
 impl Scenario {
     /// Canonical render order (matches the original output layout).
-    pub const ALL: [Scenario; 14] = [
+    pub const ALL: [Scenario; 11] = [
         Scenario::Core,
         Scenario::Incarnation,
         Scenario::Business,
         Scenario::Channels,
         Scenario::Planets,
-        Scenario::Gates,
         Scenario::GeneKeys,
         Scenario::Venus,
         Scenario::Centers,
-        Scenario::Fear,
-        Scenario::Sexuality,
-        Scenario::Love,
+        Scenario::Relationships,
         Scenario::Variables,
         Scenario::Circuits,
     ];
@@ -51,18 +45,15 @@ impl Scenario {
         match self {
             Scenario::Core => "core",
             Scenario::Incarnation => "incarnation",
-            Scenario::Business => "business",
+            Scenario::Centers => "centers",
             Scenario::Channels => "channels",
             Scenario::Planets => "planets",
-            Scenario::Gates => "gates",
+            Scenario::Circuits => "circuits",
+            Scenario::Variables => "variables",
+            Scenario::Relationships => "relationships",
+            Scenario::Business => "business",
             Scenario::GeneKeys => "genekeys",
             Scenario::Venus => "venus",
-            Scenario::Centers => "centers",
-            Scenario::Fear => "fear",
-            Scenario::Sexuality => "sexuality",
-            Scenario::Love => "love",
-            Scenario::Variables => "variables",
-            Scenario::Circuits => "circuits",
         }
     }
 
@@ -70,25 +61,16 @@ impl Scenario {
         match self {
             Scenario::Core => "scenario.core",
             Scenario::Incarnation => "scenario.incarnation",
-            Scenario::Business => "scenario.business",
+            Scenario::Centers => "scenario.centers",
             Scenario::Channels => "scenario.channels",
             Scenario::Planets => "scenario.planets",
-            Scenario::Gates => "scenario.gates",
+            Scenario::Circuits => "scenario.circuits",
+            Scenario::Variables => "scenario.variables",
+            Scenario::Relationships => "scenario.relationships",
+            Scenario::Business => "scenario.business",
             Scenario::GeneKeys => "scenario.genekeys",
             Scenario::Venus => "scenario.venus",
-            Scenario::Centers => "scenario.centers",
-            Scenario::Fear => "scenario.fear",
-            Scenario::Sexuality => "scenario.sexuality",
-            Scenario::Love => "scenario.love",
-            Scenario::Variables => "scenario.variables",
-            Scenario::Circuits => "scenario.circuits",
         }
-    }
-
-    /// Scenarios that have a meaningful compact form.
-    /// `gates` consists of text descriptions only, so it is skipped in compact mode.
-    pub fn supports_compact(&self) -> bool {
-        !matches!(self, Scenario::Gates)
     }
 
     pub fn order(&self) -> usize {
@@ -219,101 +201,102 @@ impl ContentNeeds {
             incarnation: scenarios.contains(Scenario::Incarnation),
             incarnation_descriptions: detailed && scenarios.contains(Scenario::Incarnation),
             channel_descriptions: detailed && scenarios.contains(Scenario::Channels),
-            gate_descriptions: detailed && scenarios.contains(Scenario::Gates),
+            gate_descriptions: detailed && scenarios.contains(Scenario::Planets),
             gene_keys: scenarios.contains(Scenario::GeneKeys),
             gene_key_descriptions: detailed && scenarios.contains(Scenario::GeneKeys),
             venus: scenarios.contains(Scenario::Venus),
             venus_descriptions: detailed && scenarios.contains(Scenario::Venus),
             center_behavior: detailed && scenarios.contains(Scenario::Centers),
             business: scenarios.contains(Scenario::Business),
-            fear: scenarios.contains(Scenario::Fear),
-            sexuality: scenarios.contains(Scenario::Sexuality),
-            love: scenarios.contains(Scenario::Love),
+            fear: scenarios.contains(Scenario::Relationships),
+            sexuality: scenarios.contains(Scenario::Relationships),
+            love: scenarios.contains(Scenario::Relationships),
             variables: scenarios.contains(Scenario::Variables),
             circuit_scores: scenarios.contains(Scenario::Circuits),
         }
     }
 }
 
-/// Built-in preset names.
-pub const BUILTIN_PRESETS: &[&str] = &[
-    "full",
-    "short",
-    "summary",
-    "business",
-    "relationships",
-    "variables",
-    "genekeys",
-    "venus",
+/// Built-in topic names (thematic output groups).
+pub const BUILTIN_TOPICS: &[&str] = &[
+    "full", "core", "career", "psyche", "genekeys", "venus", "variables",
 ];
 
-/// i18n key with a short description of a built-in preset.
-pub fn builtin_preset_description_key(name: &str) -> Option<&'static str> {
+/// i18n key with a short description of a built-in topic.
+pub fn builtin_topic_description_key(name: &str) -> Option<&'static str> {
     match name {
-        "full" => Some("preset.full"),
-        "short" => Some("preset.short"),
-        "summary" => Some("preset.summary"),
-        "business" => Some("preset.business"),
-        "relationships" => Some("preset.relationships"),
-        "variables" => Some("preset.variables"),
-        "genekeys" => Some("preset.genekeys"),
-        "venus" => Some("preset.venus"),
+        "full" => Some("topic.full"),
+        "core" => Some("topic.core"),
+        "career" => Some("topic.career"),
+        "psyche" => Some("topic.psyche"),
+        "genekeys" => Some("topic.genekeys"),
+        "venus" => Some("topic.venus"),
+        "variables" => Some("topic.variables"),
         _ => None,
     }
 }
 
-/// Resolve a built-in preset into a detail level and a scenario set.
-pub fn builtin_preset(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
-    let preset = match name {
+/// Resolve a built-in topic into a detail level and a scenario set.
+pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
+    let topic = match name {
         "full" => (DetailLevel::Detailed, ScenarioSet::all()),
-        "short" => (
-            DetailLevel::Compact,
-            ScenarioSet::new([
-                Scenario::Core,
-                Scenario::Channels,
-                Scenario::Planets,
-                Scenario::Centers,
-                Scenario::Fear,
-                Scenario::Sexuality,
-                Scenario::Love,
-            ]),
-        ),
-        "summary" => (DetailLevel::Compact, ScenarioSet::new([Scenario::Core])),
-        "business" => (
+        "core" => (
             DetailLevel::Detailed,
             ScenarioSet::new([
                 Scenario::Core,
+                Scenario::Centers,
                 Scenario::Channels,
                 Scenario::Planets,
-                Scenario::Business,
                 Scenario::Circuits,
             ]),
         ),
-        "relationships" => (
+        "career" => (
             DetailLevel::Detailed,
             ScenarioSet::new([
                 Scenario::Core,
                 Scenario::Centers,
-                Scenario::Fear,
-                Scenario::Sexuality,
-                Scenario::Love,
+                Scenario::Channels,
+                Scenario::Planets,
+                Scenario::Circuits,
+                Scenario::Business,
+            ]),
+        ),
+        "psyche" => (
+            DetailLevel::Detailed,
+            ScenarioSet::new([
+                Scenario::Core,
+                Scenario::Centers,
+                Scenario::Relationships,
+            ]),
+        ),
+        "genekeys" => (
+            DetailLevel::Detailed,
+            ScenarioSet::new([
+                Scenario::Core,
+                Scenario::Planets,
+                Scenario::GeneKeys,
+                Scenario::Channels,
+                Scenario::Circuits,
+            ]),
+        ),
+        "venus" => (
+            DetailLevel::Detailed,
+            ScenarioSet::new([
+                Scenario::Core,
+                Scenario::Planets,
+                Scenario::GeneKeys,
+                Scenario::Channels,
+                Scenario::Circuits,
+                Scenario::Venus,
             ]),
         ),
         "variables" => (
             DetailLevel::Detailed,
             ScenarioSet::new([Scenario::Core, Scenario::Variables]),
         ),
-        "genekeys" => (
-            DetailLevel::Detailed,
-            ScenarioSet::new([Scenario::Core, Scenario::Planets, Scenario::GeneKeys]),
-        ),
-        "venus" => (
-            DetailLevel::Detailed,
-            ScenarioSet::new([Scenario::Core, Scenario::Venus]),
-        ),
         _ => return None,
     };
-    Some(preset)
+    Some(topic)
 }
 
 #[cfg(test)]
@@ -332,36 +315,64 @@ mod tests {
     }
 
     #[test]
-    fn short_preset_keeps_text_sections() {
-        let (detail, set) = builtin_preset("short").unwrap();
-        assert_eq!(detail, DetailLevel::Compact);
-        assert!(set.contains(Scenario::Fear));
-        assert!(!set.contains(Scenario::Business));
-    }
-
-    #[test]
-    fn genekeys_preset_includes_descriptions() {
-        let (detail, set) = builtin_preset("genekeys").unwrap();
+    fn genekeys_topic_has_no_venus_and_venus_topic_extends_it() {
+        let (detail, set) = builtin_topic("genekeys").unwrap();
         assert_eq!(detail, DetailLevel::Detailed);
-        assert!(set.contains(Scenario::GeneKeys));
+        assert_eq!(
+            set.ids(),
+            vec!["core", "channels", "planets", "genekeys", "circuits"]
+        );
         let needs = ContentNeeds::for_output(&set, detail);
         assert!(needs.gene_keys);
-        assert!(needs.gene_key_descriptions);
+        assert!(!needs.venus);
+
+        let (detail, set) = builtin_topic("venus").unwrap();
+        assert_eq!(detail, DetailLevel::Detailed);
+        assert_eq!(
+            set.ids(),
+            vec!["core", "channels", "planets", "genekeys", "venus", "circuits"]
+        );
+        let needs = ContentNeeds::for_output(&set, detail);
+        assert!(needs.gene_keys);
+        assert!(needs.venus);
     }
 
     #[test]
-    fn venus_preset_includes_core_and_venus() {
-        let (detail, set) = builtin_preset("venus").unwrap();
+    fn variables_topic_includes_core_and_variables() {
+        let (detail, set) = builtin_topic("variables").unwrap();
         assert_eq!(detail, DetailLevel::Detailed);
-        assert_eq!(set.ids(), vec!["core", "venus"]);
+        assert_eq!(set.ids(), vec!["core", "variables"]);
+    }
+
+    #[test]
+    fn psyche_topic_merges_relationships() {
+        let (detail, set) = builtin_topic("psyche").unwrap();
+        assert_eq!(detail, DetailLevel::Detailed);
+        assert!(set.contains(Scenario::Relationships));
+        let needs = ContentNeeds::for_output(&set, detail);
+        assert!(needs.fear);
+        assert!(needs.sexuality);
+        assert!(needs.love);
     }
 
     #[test]
     fn needs_follow_scenarios_and_detail() {
-        let (detail, set) = builtin_preset("short").unwrap();
-        let needs = ContentNeeds::for_output(&set, detail);
+        let set = ScenarioSet::new([Scenario::Core, Scenario::Relationships]);
+        let needs = ContentNeeds::for_output(&set, DetailLevel::Compact);
         assert!(!needs.core_descriptions);
         assert!(needs.fear);
         assert!(!needs.circuit_scores);
+    }
+
+    #[test]
+    fn incarnation_is_its_own_scenario() {
+        let core_only = ScenarioSet::new([Scenario::Core]);
+        let needs = ContentNeeds::for_output(&core_only, DetailLevel::Detailed);
+        assert!(!needs.incarnation);
+
+        let with_cross = ScenarioSet::new([Scenario::Core, Scenario::Incarnation]);
+        let needs = ContentNeeds::for_output(&with_cross, DetailLevel::Detailed);
+        assert!(needs.incarnation);
+        assert!(needs.incarnation_descriptions);
     }
 }

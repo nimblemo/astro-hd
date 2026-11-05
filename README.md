@@ -39,15 +39,14 @@ astro-hd --date 1986-05-19 --time 12:00 --utc +6
 | `--time` | `-t` | Birth time in `HH:MM` format. |
 | `--utc` | `-u` | Timezone offset (e.g., `+3`, `-5`, `+5.5`). |
 | `--scenarios` | | Comma-separated display scenarios (see below). |
-| `--preset` | | Named scenario set: `full`, `short`, `summary`, `business`, `relationships`, `variables`, `genekeys`, `venus`, or a user-defined preset. Conflicts with `--scenarios`. |
+| `--topic` | | Thematic output set: `full`, `core`, `career`, `psyche`, `genekeys`, `venus`, `variables`, or a user-defined topic. Conflicts with `--scenarios`. |
 | `--detail` | | Detail level: `detailed` (default) or `compact`. |
-| `--short` | | Alias for `--preset short`. |
 | `--format` | `-f` | Output format: `table` (default), `json`, `yaml`. |
-| `--lang` | `-l` | Language: `ru` (default), `en`, `es`. |
+| `--lang` | `-l` | Language: `en` (default), `ru`, `es`. |
 | `--save` | | Save output to a file. Without a value, the name is generated as `hd_chart_<date>_<time>.txt`. |
 | `--no-pager` | | Disable interactive paging of long table output. |
 
-Birth-related flags (`-d`, `-t`, `-u`, `--lang`, `--scenarios`, `--preset`, `--detail`) are global and also work with the `ask` subcommand.
+Birth-related flags (`-d`, `-t`, `-u`, `--lang`, `--scenarios`, `--topic`, `--detail`) are global and also work with the `ask` subcommand.
 
 ### Commands
 
@@ -55,16 +54,16 @@ Birth-related flags (`-d`, `-t`, `-u`, `--lang`, `--scenarios`, `--preset`, `--d
 | :--- | :--- |
 | `ask` | Ask a question using the knowledge base and the calculated chart. |
 | `kb` | Manage the RAG document registry (`kb add/list/remove/reindex/search/verify/path`). |
-| `models` | Install, inspect or remove the models used by `ask` (`models install/status/remove`). |
+| `models` | Install, inspect, stop or remove the models used by `ask` (`models install/status/stop/remove`). |
 | `config` | Show or change default output settings. |
-| `presets` | List built-in and user-defined output presets (`presets list`). |
+| `topics` | List built-in and user-defined output topics (`topics list`). |
 
 `ask` options:
 
 | Flag | Description |
 | :--- | :--- |
 | `QUESTION` | Natural-language question; defaults to the scenario question. |
-| `--query-scenario` | Query scenario: `reading`, `business`, `relationships`, `genekeys`, `venus`, or a custom one. |
+| `--query-scenario` | Query scenario: `reading`, `career`, `psyche`, `genekeys`, or a custom one. |
 | `--index` | Build or refresh the embedding index, then exit. |
 | `--force` | Ignore the embedding cache when used with `--index`. |
 | `--top-k` | Number of retrieved fragments (overrides `rag.top_k`). |
@@ -81,48 +80,44 @@ The report is assembled from independent blocks (scenarios), always rendered in 
 
 | Scenario | Content |
 | :--- | :--- |
-| `core` | Date, Type, Profile, Authority, Strategy, Incarnation Cross |
-| `incarnation` | Incarnation Cross with its description, the four cross gates, their gate descriptions and Gene Keys |
-| `business` | Business keys for active gates |
+| `core` | Date, Type, Profile, Authority, Strategy |
+| `incarnation` | Incarnation Cross with its four gates; `--detail detailed` adds the cross and gate descriptions |
+| `centers` | Centers with normal/distorted behavior |
 | `channels` | Active channels |
-| `planets` | Combined Design/Personality planet table |
-| `gates` | Gate and line descriptions for every planet (text only) |
+| `planets` | Combined Design/Personality planet table; `--detail detailed` adds gate/line descriptions |
+| `circuits` | Circuit scores |
+| `variables` | Motivation, Vision, Environment, Diet |
+| `relationships` | Fears, sexuality and love by gate |
+| `business` | Business keys for active gates |
 | `genekeys` | Gene Keys of active gates: shadow, gift and siddhi, ordered by planet significance |
 | `venus` | Venus Sequence: six spheres and steps 11–23 |
-| `centers` | Centers with normal/distorted behavior |
-| `fear` | Fears by gate |
-| `sexuality` | Sexuality by gate |
-| `love` | Love by gate |
-| `variables` | Motivation, Vision, Environment, Diet |
-| `circuits` | Circuit scores |
 
-`--detail compact` drops descriptions where they are optional (core, incarnation, channels, planets, genekeys, venus, centers, circuits) and skips `gates`.
+`--detail compact` drops the optional descriptions (core, incarnation, channels, planets, genekeys, venus, centers, circuits).
 
-Built-in presets:
+Built-in topics:
 
-| Preset | Scenarios | Detail |
-| :--- | :--- | :--- |
-| `full` | all scenarios | detailed |
-| `short` | core, channels, planets, centers, fear, sexuality, love | compact |
-| `summary` | core | compact |
-| `business` | core, business, channels, planets, circuits | detailed |
-| `relationships` | core, centers, fear, sexuality, love | detailed |
-| `variables` | core, variables | detailed |
-| `genekeys` | core, planets, genekeys | detailed |
-| `venus` | core, venus | detailed |
+| Topic | Description | Scenarios | Detail |
+| :--- | :--- | :--- | :--- |
+| `full` | All blocks with descriptions (default output) | all scenarios | detailed |
+| `core` | Identity and bodygraph mechanics | core, centers, channels, planets, circuits | detailed |
+| `career` | Core plus business gates (work, money) | core, centers, channels, planets, circuits, business | detailed |
+| `psyche` | Core plus relationships (fear, sexuality, love) and centers | core, centers, relationships | detailed |
+| `genekeys` | Core plus planets, Gene Keys, channels and circuits | core, channels, planets, genekeys, circuits | detailed |
+| `venus` | The Gene Keys set plus the Venus Sequence | core, channels, planets, genekeys, venus, circuits | detailed |
+| `variables` | Core plus variables (motivation, vision, environment, diet) | core, variables | detailed |
 
 JSON and YAML output always contain the full chart; scenarios affect only the table.
 
 ### RAG queries
 
-`astro-hd ask` answers questions using a local knowledge base (books, notes, methodology docs) plus the chart calculated by the CLI. Retrieval runs on in-process [fastembed](https://github.com/Anush008/fastembed-rs) embeddings, generation runs on [llama.cpp](https://github.com/ggml-org/llama.cpp): the CLI downloads a prebuilt `llama-server`, starts it on a free local port for the duration of one request and stops it afterwards. Nothing has to be compiled or installed — everything works offline after the first download.
+`astro-hd ask` answers questions using a local knowledge base (books, notes, methodology docs) plus the chart calculated by the CLI. Retrieval runs on in-process [fastembed](https://github.com/Anush008/fastembed-rs) embeddings, generation runs on [llama.cpp](https://github.com/ggml-org/llama.cpp): the CLI downloads a prebuilt `llama-server` and a background runtime keeps it warm across calls — the first `ask` starts the server, every later CLI call extends its lease, and once no call arrives within `rag.keep_alive_secs` (30 minutes by default) the runtime stops the server and exits. Nothing has to be compiled or installed — everything works offline after the first download.
 
 ```bash
 cargo build --release        # RAG is included by default
 
-astro-hd ask -d 1990-05-15 -t 14:30 -u +3 \
-  --query-scenario business \
-  "Как мои каналы проявляются в работе и деньгах?"
+astro-hd ask -d 1986-05-19 -t 12:00 -u +6 \
+  --query-scenario career \
+  "How do my channels show up in work and money?"
 ```
 
 The first call downloads the embedding model, the Qwen3-4B GGUF checkpoint and the llama.cpp build (all SHA-256 verified), so later runs are offline. All of it is managed by the binary:
@@ -130,6 +125,7 @@ The first call downloads the embedding model, the Qwen3-4B GGUF checkpoint and t
 ```bash
 astro-hd models install    # download everything `ask` needs
 astro-hd models status     # what is installed, how much space it takes, where
+astro-hd models stop       # stop the background runtime and its llama.cpp server
 astro-hd models remove     # delete the models and llama.cpp builds
 ```
 
@@ -143,21 +139,20 @@ cargo build --release --no-default-features
 
 Documents are not copied: `kb add` registers each file by its absolute path, and the indexer reads it in place. Chunks are embedded once and cached in the platform data directory, so subsequent runs only embed new or changed files.
 
-Query scenarios compose a question with a chart preset:
+Query scenarios compose a question with a chart topic:
 
 | Scenario | Chart blocks |
 | :--- | :--- |
-| `reading` | core, channels, planets, centers, fear, sexuality, love (compact) |
-| `business` | core, channels, planets, business, circuits |
-| `relationships` | core, centers, fear, sexuality, love |
-| `genekeys` | core, planets, genekeys |
-| `venus` | core, venus |
+| `reading` | core, channels, planets, centers, relationships (compact) |
+| `career` | core, business, channels, planets, centers, circuits |
+| `psyche` | core, centers, relationships |
+| `genekeys` | core, channels, planets, genekeys, circuits |
 
 ```bash
 astro-hd ask --index                       # (re)index and exit
-astro-hd ask -d 1990-05-15 -t 14:30 -u +3 --query-scenario venus
-astro-hd ask -d 1990-05-15 -t 14:30 -u +3 --answer-format json "Что говорит карта об отношениях?"
-astro-hd ask -d 1990-05-15 -t 14:30 -u +3 --preset business "..."   # override the chart preset
+astro-hd ask -d 1986-05-19 -t 12:00 -u +6 --query-scenario genekeys
+astro-hd ask -d 1986-05-19 -t 12:00 -u +6 --answer-format json "What does the chart say about relationships?"
+astro-hd ask -d 1986-05-19 -t 12:00 -u +6 --topic career "..."   # override the chart topic
 ```
 
 RAG settings live in `config.json`:
@@ -173,6 +168,7 @@ RAG settings live in `config.json`:
     "max_chart_chars": 16000,
     "num_ctx": 16384,
     "auto_pull_models": true,
+    "keep_alive_secs": 1800,
     "query_scenarios": {
       "my_reading": {
         "default_question": "What should I focus on this year?",
@@ -185,14 +181,42 @@ RAG settings live in `config.json`:
 
 `rag.cache_dir` overrides the data folder that holds the registry, the index and converted documents.
 
+### Background runtime (keep-alive)
+
+Loading the model takes seconds, so `astro-hd` keeps `llama-server` warm across calls instead of starting and stopping it every time. The first call that needs inference starts a small detached process — the same binary running the hidden `__runtime` command — which owns the server and a lease:
+
+- every CLI call (not just `ask`) extends the runtime lease by `rag.keep_alive_secs`;
+- when no call arrives within that window, the runtime stops the server and exits, removing its state files;
+- plain chart calculations never start the runtime — they only keep a running one alive;
+- `ask --index`, `kb reindex` and `kb search` never start it, because indexing and retrieval use fastembed only.
+
+```bash
+astro-hd models status     # runtime state, llama.cpp port and backend
+astro-hd models stop       # stop the runtime and its server immediately
+```
+
+With a runtime up, `models status` adds a block like:
+
+```
+Runtime: running (pid 12345, up 42s, idle timeout 1800s, expires in 1758s)
+  llama.cpp: not started
+```
+
+| Key | Default | Description |
+| :--- | :--- | :--- |
+| `keep_alive_secs` | `1800` | How long the runtime (and its llama.cpp server) stays alive after the last CLI call. `0` disables the runtime and starts a one-shot server per `ask`. |
+
+The server is restarted automatically when a setting that affects it changes (device, `num_ctx`, or the model file), and a crashed or upgraded runtime is replaced on the next call. If the runtime cannot be started, `ask` falls back to a one-shot server for that request.
+
 ### Local models and GPU
 
 Nothing RAG-related is compiled or downloaded at build time: `ask` installs what it needs on the first run, and the same artifacts can be managed explicitly.
 
 ```bash
 astro-hd models install    # embedding model + GGUF checkpoint + llama.cpp build
-astro-hd models status
-astro-hd models remove
+astro-hd models status     # what is installed, where, and the runtime state
+astro-hd models stop       # stop the background runtime and its server
+astro-hd models remove     # delete the models and llama.cpp builds
 ```
 
 ```
@@ -200,9 +224,12 @@ Component   Details                  State             Size  Path
 Embeddings  multilingual-e5-small    installed     464.8 MB  <data>/rag/fastembed
 Chat model  qwen3-4b-q4-k-m          installed       2.3 GB  <data>/rag/models/qwen3-4b-q4-k-m
 llama.cpp   cuda                     installed     721.8 MB  <data>/rag/llama
+
+Runtime: running (pid 12345, up 42s, idle timeout 1800s, expires in 1758s)
+  llama.cpp: port 51234 (cuda)
 ```
 
-`models remove` deletes the three folders above and prints the freed space. The vector index is kept — it stays valid when the same embedding model is installed again; use `kb reindex` to rebuild it from scratch.
+`models remove` stops the running runtime first, then deletes the three folders above and prints the freed space. The vector index is kept — it stays valid when the same embedding model is installed again; use `kb reindex` to rebuild it from scratch.
 
 | Artifact | Size | Purpose |
 | :--- | :--- | :--- |
@@ -248,7 +275,7 @@ astro-hd kb remove venus.md              # remove by id, path or unique suffix
 astro-hd kb verify                       # check that files exist and are unchanged
 astro-hd kb reindex                      # rebuild the embedding index
 astro-hd kb reindex --force              # ignore the cache and re-embed everything
-astro-hd kb search "профиль 1/3"         # retrieval preview without generation
+astro-hd kb search "profile 1/3"         # retrieval preview without generation
 ```
 
 Registry and index live in the platform data directory (Windows: `%APPDATA%\nimblemo\astro-hd\data\rag`, Linux: `~/.local/share/astro-hd/rag`, macOS: `~/Library/Application Support/com.nimblemo.astro-hd/rag`); `rag.cache_dir` overrides it.
@@ -303,12 +330,12 @@ Defaults are stored in `config.json`:
 
 ```json
 {
-  "language": "ru",
+  "language": "en",
   "output": {
     "detail": "detailed",
     "scenarios": ["core", "channels", "planets", "centers"]
   },
-  "presets": {
+  "topics": {
     "my_reading": {
       "detail": "compact",
       "scenarios": ["core", "centers"]
@@ -317,64 +344,64 @@ Defaults are stored in `config.json`:
 }
 ```
 
-An empty `scenarios` list means all scenarios. User-defined presets take precedence over built-in ones.
+An empty `scenarios` list means all scenarios. User-defined topics take precedence over built-in ones.
 
 ```bash
-astro-hd presets list                        # list presets with descriptions
+astro-hd topics list                         # list topics with descriptions
 astro-hd config                              # show current defaults
-astro-hd config --list-scenarios             # list scenarios and presets
-astro-hd config --set-lang en                # change default language
+astro-hd config --list-scenarios             # list scenarios and topics
+astro-hd config --set-lang ru                # change default language
 astro-hd config --set-scenarios core,centers # set default scenarios
 astro-hd config --set-detail compact         # set default detail level
-astro-hd config --set-preset short           # apply a preset as default
+astro-hd config --set-topic career           # apply a topic as default
 astro-hd config --set-device auto            # inference device (auto | gpu | cpu)
 astro-hd config --set-ocr-key fc-...         # store the Firecrawl key for PDF → Markdown
 ```
 
-Priority: CLI flags (`--scenarios` / `--preset` / `--detail`) > config file > built-in defaults.
+Priority: CLI flags (`--scenarios` / `--topic` / `--detail`) > config file > built-in defaults.
 
 ### Examples
 
 **Concise table output:**
 
 ```bash
-astro-hd -d 1986-05-19 -t 12:00 -u +5 --short
+astro-hd -d 1986-05-19 -t 12:00 -u +6 --topic core
 ```
 
 **Export to JSON:**
 
 ```bash
-astro-hd -d 1990-05-15 -t 14:30 -u +3 --format json > chart.json
+astro-hd -d 1986-05-19 -t 12:00 -u +6 --format json > chart.json
 ```
 
 **Save to a file:**
 
 ```bash
-astro-hd -d 1990-05-15 -t 14:30 -u +3 --save my_chart.txt
+astro-hd -d 1986-05-19 -t 12:00 -u +6 --save my_chart.txt
 ```
 
-**English output:**
+**Another language (English is the default):**
 
 ```bash
-astro-hd -d 1990-05-15 -t 14:30 -u +3 --lang en
+astro-hd -d 1986-05-19 -t 12:00 -u +6 --lang ru
 ```
 
 **Selected scenarios:**
 
 ```bash
-astro-hd -d 1990-05-15 -t 14:30 -u +3 --scenarios core,channels,centers --detail compact
+astro-hd -d 1986-05-19 -t 12:00 -u +6 --scenarios core,channels,centers --detail compact
 ```
 
-**Preset:**
+**Topic:**
 
 ```bash
-astro-hd -d 1990-05-15 -t 14:30 -u +3 --preset business
+astro-hd -d 1986-05-19 -t 12:00 -u +6 --topic career
 ```
 
 **Venus Sequence:**
 
 ```bash
-astro-hd -d 1990-05-15 -t 14:30 -u +3 --preset venus
+astro-hd -d 1986-05-19 -t 12:00 -u +6 --topic venus
 ```
 
 ## Prebuilt binaries
@@ -397,7 +424,7 @@ Release binaries include RAG support. Chart calculation works fully offline; `as
 ### Linux / macOS
 
 ```bash
-VERSION=0.4.0
+VERSION=0.5.0
 TARGET=x86_64-unknown-linux-gnu   # see the table above for other platforms
 BIN="astro-hd-v${VERSION}-${TARGET}"
 BASE="https://github.com/nimblemo/astro-hd/releases/download/v${VERSION}"
@@ -413,7 +440,7 @@ sudo install -m 755 "${BIN}" /usr/local/bin/astro-hd
 ### Windows (PowerShell)
 
 ```powershell
-$Version = "0.4.0"
+$Version = "0.5.0"
 $Bin = "astro-hd-v$Version-x86_64-pc-windows-msvc.exe"
 $Base = "https://github.com/nimblemo/astro-hd/releases/download/v$Version"
 
@@ -432,7 +459,7 @@ $env:Path += ";$env:LOCALAPPDATA\astro-hd"   # add permanently via System Proper
 ## From the Git repository
 
 ```bash
-cargo install --git https://github.com/nimblemo/astro-hd --tag v0.4.0
+cargo install --git https://github.com/nimblemo/astro-hd --tag v0.5.0
 ```
 
 ## From source
@@ -457,12 +484,13 @@ cargo build --release
 - `src/cli.rs`: CLI argument parsing and terminal output formatting.
 - `src/calc.rs`: core Human Design logic and chart assembly.
 - `src/astro_calc.rs`: astronomical calculations wrapper.
-- `src/scenario.rs`: display scenarios, detail levels and presets.
-- `src/query.rs`: RAG query scenarios composed with chart presets.
+- `src/scenario.rs`: display scenarios, detail levels and topics.
+- `src/query.rs`: RAG query scenarios composed with chart topics.
 - `src/rag.rs`: Rig-based retrieval, embedding cache and answer generation (included by default).
 - `src/library.rs`: document registry (`registry.json`), `kb add/list/remove/verify`.
 - `src/ocr.rs`: PDF/DOCX/EPUB → Markdown conversion via Firecrawl.
 - `src/llama.rs`: llama.cpp supervision — binary download, server startup and shutdown.
+- `src/runtime.rs`: background runtime that keeps llama.cpp warm between CLI calls (lease, `models status/stop`).
 - `src/local.rs`: model cache — GGUF checkpoint downloads and fastembed embeddings.
 - `src/venus.rs`: Venus Sequence map (steps 11–23) assembled from existing positions.
 - `src/config.rs`: user configuration and config path resolution.
@@ -513,8 +541,8 @@ Releases are automated by GitHub Actions:
 2. In this repository, bump `version` in `Cargo.toml`, refresh `Cargo.lock` (`cargo update -p astro-rust`), commit, and push a matching tag:
 
    ```bash
-   git tag v0.4.0
-   git push origin v0.4.0
+   git tag v0.5.0
+   git push origin v0.5.0
    ```
 
 3. The `Release` workflow then:

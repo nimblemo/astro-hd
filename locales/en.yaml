@@ -37,30 +37,26 @@ error:
 
 scenario:
   core: "Core"
-  incarnation: "Incarnation"
+  incarnation: "Incarnation Cross"
   business: "Business"
   channels: "Channels"
   planets: "Planets"
-  gates: "Gates & Lines"
   genekeys: "Gene Keys"
   venus: "Venus Sequence"
   centers: "Centers"
-  fear: "Fears"
-  sexuality: "Sexuality"
-  love: "Love"
+  relationships: "Relationships"
   variables: "Variables"
   circuits: "Circuits"
 
-preset:
+topic:
   full: "Full report: all blocks with descriptions (default output)"
-  short: "Concise report without long descriptions"
-  summary: "Core data only: type, profile, authority, strategy, cross"
-  business: "Business keys, circuits and chart without long descriptions"
-  relationships: "Relationships: centers, fears, sexuality, love"
-  variables: "Variables: motivation, vision, environment, diet"
-  genekeys: "Gene Keys: shadow, gift and siddhi of active gates"
-  venus: "Venus Sequence: six spheres and steps 11–23"
-  custom: "User-defined preset from the configuration"
+  core: "Core: identity and bodygraph mechanics (centers, channels, planets, circuits)"
+  career: "Career: core plus business gates (work, money)"
+  psyche: "Psyche: core plus relationships (fear, sexuality, love) and centers"
+  genekeys: "Gene Keys: core plus planets, Gene Keys, channels and circuits"
+  venus: "Venus Sequence: the Gene Keys set plus the Venus Sequence"
+  variables: "Variables: core plus motivation, vision, environment, diet"
+  custom: "User-defined topic from the configuration"
 
 cli:
   header: "HUMAN DESIGN — BIRTH CHART"
@@ -77,6 +73,9 @@ cli:
     circuits: "CIRCUITS"
     genekeys: "GENE KEYS"
     venus: "VENUS SEQUENCE"
+    fear: "FEARS"
+    sexuality: "SEXUALITY"
+    love: "LOVE"
   label:
     date: "Date:"
     type: "Type:"
@@ -154,10 +153,9 @@ query:
   question:
     default: "Give me a reading of my chart: strengths, strategy and growth areas."
     reading: "Give me a holistic reading: type, authority, profile, channels and centers — what does it mean in practice?"
-    business: "How do my gates, channels and circuits show up in work, money and business? Give practical recommendations."
-    relationships: "What does my chart say about relationships: centers, fears, sexuality and love?"
+    career: "How do my gates, channels and circuits show up in work, money and business? Give practical recommendations."
+    psyche: "What does my chart say about relationships: centers, fears, sexuality and love?"
     genekeys: "Unfold the Gene Keys of my active gates: shadow, gift and siddhi — how do I work with them?"
-    venus: "How do I read my Venus Sequence: spheres, passages and steps 11–23?"
   sources: "Knowledge sources:"
   indexed: "Indexed: %{files} files, %{chunks} chunks"
   index_ready: "Index is up to date: %{files} files, %{chunks} chunks"

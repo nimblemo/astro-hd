@@ -1,15 +1,14 @@
-/// Query scenarios: named question presets composed with CLI chart data.
+/// Query scenarios: named question sets composed with CLI chart data.
 ///
 /// A query scenario decides which chart blocks are attached to the RAG context
 /// and provides a default question. The chart itself is always produced by the
 /// CLI calculation, so answers are grounded in computed values.
 use crate::config::Config;
-use crate::scenario::{builtin_preset, DetailLevel, Scenario, ScenarioSet};
+use crate::scenario::{builtin_topic, DetailLevel, Scenario, ScenarioSet};
 use serde::{Deserialize, Serialize};
 
 /// Query scenarios available without configuration.
-pub const BUILTIN_QUERY_SCENARIOS: &[&str] =
-    &["reading", "business", "relationships", "genekeys", "venus"];
+pub const BUILTIN_QUERY_SCENARIOS: &[&str] = &["reading", "career", "psyche", "genekeys"];
 
 /// User-defined query scenario from `config.json` (`rag.query_scenarios`).
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -86,26 +85,33 @@ pub fn available_query_scenarios(config: &Config) -> Vec<String> {
     names
 }
 
-/// Built-in query scenarios reuse the output presets for chart composition.
+/// Built-in query scenarios reuse the output topics for chart composition.
 fn builtin_chart(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
-    let preset = match name {
-        "reading" => "short",
-        "business" => "business",
-        "relationships" => "relationships",
-        "genekeys" => "genekeys",
-        "venus" => "venus",
+    let chart = match name {
+        "reading" => (
+            DetailLevel::Compact,
+            ScenarioSet::new([
+                Scenario::Core,
+                Scenario::Centers,
+                Scenario::Channels,
+                Scenario::Planets,
+                Scenario::Relationships,
+            ]),
+        ),
+        "career" => builtin_topic("career")?,
+        "psyche" => builtin_topic("psyche")?,
+        "genekeys" => builtin_topic("genekeys")?,
         _ => return None,
     };
-    builtin_preset(preset)
+    Some(chart)
 }
 
 fn builtin_question_key(name: &str) -> Option<&'static str> {
     match name {
         "reading" => Some("query.question.reading"),
-        "business" => Some("query.question.business"),
-        "relationships" => Some("query.question.relationships"),
+        "career" => Some("query.question.career"),
+        "psyche" => Some("query.question.psyche"),
         "genekeys" => Some("query.question.genekeys"),
-        "venus" => Some("query.question.venus"),
         _ => None,
     }
 }
@@ -115,10 +121,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn business_scenario_uses_business_preset() {
+    fn career_scenario_uses_career_topic() {
         let config = Config::default();
-        let spec = resolve_query_scenario(&config, "business").unwrap();
-        let (detail, scenarios) = builtin_preset("business").unwrap();
+        let spec = resolve_query_scenario(&config, "career").unwrap();
+        let (detail, scenarios) = builtin_topic("career").unwrap();
         assert_eq!(spec.detail, detail);
         assert_eq!(spec.scenarios.ids(), scenarios.ids());
     }
@@ -133,7 +139,7 @@ mod tests {
     fn custom_scenario_overrides_builtin() {
         let mut config = Config::default();
         config.rag.query_scenarios.insert(
-            "business".into(),
+            "career".into(),
             QueryScenarioConfig {
                 default_question: Some("Custom question".into()),
                 scenarios: vec![Scenario::Core, Scenario::Centers],
@@ -141,7 +147,7 @@ mod tests {
             },
         );
 
-        let spec = resolve_query_scenario(&config, "business").unwrap();
+        let spec = resolve_query_scenario(&config, "career").unwrap();
         assert_eq!(spec.scenarios.ids(), vec!["core", "centers"]);
         assert_eq!(spec.default_question.as_deref(), Some("Custom question"));
     }
@@ -152,10 +158,10 @@ mod tests {
         config
             .rag
             .query_scenarios
-            .insert("venus".into(), QueryScenarioConfig::default());
+            .insert("genekeys".into(), QueryScenarioConfig::default());
 
-        let spec = resolve_query_scenario(&config, "venus").unwrap();
-        let (_, expected) = builtin_preset("venus").unwrap();
+        let spec = resolve_query_scenario(&config, "genekeys").unwrap();
+        let (_, expected) = builtin_topic("genekeys").unwrap();
         assert_eq!(spec.scenarios.ids(), expected.ids());
     }
 }
