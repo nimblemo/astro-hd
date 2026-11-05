@@ -142,3 +142,23 @@ cross:
 
 pager:
   prompt: "-- Mostrado %{percent}% · Enter: línea · Espacio: página · q: salir --"
+
+query:
+  system: |
+    Eres un analista de Diseño Humano. Recibes dos fuentes de contexto:
+    1) fragmentos de la base de conocimientos;
+    2) datos JSON de la carta calculada por la CLI.
+    No inventes puertas, canales, valores ni textos que no estén en los datos de la carta.
+    Si faltan datos o conocimientos, dilo directamente.
+    Responde de forma estructurada y práctica; cita puertas, canales y centros concretos de la carta.
+  question:
+    default: "Haz una lectura de mi carta: fortalezas, estrategia y áreas de crecimiento."
+    reading: "Haz una lectura integral: tipo, autoridad, perfil, canales y centros — ¿qué significa en la práctica?"
+    business: "¿Cómo se manifiestan mis puertas, canales y circuitos en el trabajo, el dinero y los negocios? Da recomendaciones prácticas."
+    relationships: "¿Qué dice mi carta sobre las relaciones: centros, miedos, sexualidad y amor?"
+    genekeys: "Desarrolla las Claves Genéticas de mis puertas activas: sombra, don y sidhi — ¿cómo trabajar con ellas?"
+    venus: "¿Cómo leer mi Secuencia de Venus: esferas, pasajes y pasos 11–23?"
+  sources: "Fuentes de conocimiento:"
+  indexed: "Indexado: %{files} archivos, %{chunks} fragmentos"
+  index_ready: "El índice está al día: %{files} archivos, %{chunks} fragmentos"
+  rag_disabled: "RAG está desactivado en esta compilación. Recompila con: cargo build --features rag"

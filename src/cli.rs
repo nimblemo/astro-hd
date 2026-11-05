@@ -40,6 +40,14 @@ pub enum Commands {
         #[arg(long)]
         set_preset: Option<String>,
 
+        /// Set the inference device (auto, gpu, cpu)
+        #[arg(long)]
+        set_device: Option<String>,
+
+        /// Set the Firecrawl API key used to convert PDF/DOCX/EPUB to Markdown
+        #[arg(long)]
+        set_ocr_key: Option<String>,
+
         /// List available scenarios and presets
         #[arg(long)]
         list_scenarios: bool,
@@ -51,6 +59,114 @@ pub enum Commands {
         #[command(subcommand)]
         action: Option<PresetAction>,
     },
+
+    /// Ask a question about the chart using RAG over the knowledge base
+    Ask {
+        /// Question in natural language (defaults to the query scenario question)
+        question: Option<String>,
+
+        /// Query scenario: reading, business, relationships, genekeys, venus, or a custom one
+        #[arg(long, default_value = "reading")]
+        query_scenario: String,
+
+        /// Reindex the knowledge base and exit
+        #[arg(long)]
+        index: bool,
+
+        /// Ignore the embedding cache when reindexing
+        #[arg(long)]
+        force: bool,
+
+        /// Number of retrieved fragments
+        #[arg(long)]
+        top_k: Option<usize>,
+
+        /// Answer format
+        #[arg(long, value_enum, default_value_t = AnswerFormat::Text)]
+        answer_format: AnswerFormat,
+    },
+
+    /// Manage the RAG document registry
+    #[command(alias = "library")]
+    Kb {
+        /// Action to perform
+        #[command(subcommand)]
+        action: KbAction,
+    },
+
+    /// Install, inspect or remove the models used by `ask`
+    Models {
+        /// Action to perform (default: install)
+        #[command(subcommand)]
+        action: Option<ModelsAction>,
+    },
+}
+
+/// Knowledge base registry commands.
+#[derive(Subcommand, Debug, Clone)]
+pub enum KbAction {
+    /// Register and index a file or directory; documents stay where they are
+    Add {
+        /// Source file or directory
+        path: String,
+
+        /// Re-convert and refresh the registration
+        #[arg(long)]
+        force: bool,
+    },
+
+    /// List registered documents with their state
+    List,
+
+    /// Remove a document from the registry and the index (by id or path)
+    Remove {
+        /// Document id, absolute path or unique path suffix
+        name: String,
+    },
+
+    /// Rebuild the embedding index
+    Reindex {
+        /// Ignore the cache and embed every chunk again
+        #[arg(long)]
+        force: bool,
+    },
+
+    /// Show retrieval results without generating an answer
+    Search {
+        /// Query text
+        query: String,
+
+        /// Number of fragments
+        #[arg(long)]
+        top_k: Option<usize>,
+    },
+
+    /// Check that registered documents are reachable and unchanged
+    Verify,
+
+    /// Print the registry and index folder
+    Path,
+}
+
+/// Model provisioning commands.
+#[derive(Subcommand, Debug, Clone)]
+pub enum ModelsAction {
+    /// Download the embedding model, GGUF checkpoint and llama.cpp build
+    #[command(alias = "pull")]
+    Install,
+    /// Show which RAG artifacts are installed and how much space they take
+    Status,
+    /// Delete every downloaded RAG artifact
+    Remove,
+}
+
+/// Output format of the RAG answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum AnswerFormat {
+    /// Plain text with a sources list
+    Text,
+    /// JSON with the answer and sources
+    Json,
 }
 
 #[derive(Subcommand, Debug, Clone)]
@@ -76,15 +192,15 @@ pub struct Cli {
     pub command: Option<Commands>,
 
     /// Date of birth in YYYY-MM-DD format (e.g. 1990-05-15)
-    #[arg(short = 'd', long)]
+    #[arg(short = 'd', long, global = true)]
     pub date: Option<String>,
 
     /// Time of birth in HH:MM format (e.g. 14:30)
-    #[arg(short = 't', long)]
+    #[arg(short = 't', long, global = true)]
     pub time: Option<String>,
 
     /// Time zone as UTC offset (e.g. +3, -5, +5.5)
-    #[arg(short = 'u', long)]
+    #[arg(short = 'u', long, global = true)]
     pub utc: Option<String>,
 
     /// Output format: table (default), json, yaml
@@ -93,15 +209,15 @@ pub struct Cli {
 
     /// Display scenarios (comma-separated): core, business, channels, planets,
     /// gates, centers, fear, sexuality, love, variables, circuits
-    #[arg(long, value_delimiter = ',', value_enum)]
+    #[arg(long, value_delimiter = ',', value_enum, global = true)]
     pub scenarios: Option<Vec<Scenario>>,
 
     /// Output preset: full, short, summary, business, relationships, variables
-    #[arg(long, conflicts_with = "scenarios")]
+    #[arg(long, conflicts_with = "scenarios", global = true)]
     pub preset: Option<String>,
 
     /// Detail level: detailed (default), compact
-    #[arg(long, value_enum)]
+    #[arg(long, value_enum, global = true)]
     pub detail: Option<DetailLevel>,
 
     /// Short output (alias for --preset short)
@@ -109,7 +225,7 @@ pub struct Cli {
     pub short: bool,
 
     /// Description language (default: ru). Determines data file gates_database_{lang}.json
-    #[arg(short = 'l', long)]
+    #[arg(short = 'l', long, global = true)]
     pub lang: Option<String>,
 
     /// Save output to file. If filename is not specified, it will be generated automatically.

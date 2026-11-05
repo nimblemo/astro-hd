@@ -1,3 +1,4 @@
+use crate::query::QueryScenarioConfig;
 use crate::scenario::{builtin_preset, DetailLevel, Scenario, ScenarioSet, BUILTIN_PRESETS};
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
@@ -62,6 +63,156 @@ pub struct Config {
     pub output: OutputConfig,
     #[serde(default)]
     pub presets: BTreeMap<String, PresetConfig>,
+    #[serde(default)]
+    pub rag: RagConfig,
+}
+
+/// RAG settings used by the `ask` subcommand (fastembed embeddings + llama.cpp).
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct RagConfig {
+    /// Embedding cache folder. Defaults to the platform data directory.
+    #[serde(default)]
+    pub cache_dir: Option<String>,
+    /// Download missing models and llama.cpp binaries on the first `ask` call.
+    #[serde(default = "default_rag_auto_pull")]
+    pub auto_pull_models: bool,
+    /// Number of retrieved fragments.
+    #[serde(default = "default_rag_top_k")]
+    pub top_k: usize,
+    /// Target chunk size in characters.
+    #[serde(default = "default_rag_chunk_chars")]
+    pub chunk_chars: usize,
+    /// Chunk overlap in characters.
+    #[serde(default = "default_rag_chunk_overlap")]
+    pub chunk_overlap: usize,
+    /// Maximum size of the chart JSON attached to the prompt.
+    #[serde(default = "default_rag_max_chart_chars")]
+    pub max_chart_chars: usize,
+    /// Context window passed to llama.cpp as `--ctx-size`.
+    #[serde(default = "default_rag_num_ctx")]
+    pub num_ctx: usize,
+    /// User-defined query scenarios (composed with chart data).
+    #[serde(default)]
+    pub query_scenarios: BTreeMap<String, QueryScenarioConfig>,
+    /// PDF/EPUB/DOCX → Markdown conversion used by `kb add`.
+    #[serde(default)]
+    pub ocr: OcrConfig,
+    /// Device used by llama.cpp: `auto` (GPU when detected), `gpu` or `cpu`.
+    #[serde(default = "default_device")]
+    pub device: String,
+    /// Fastembed model used for retrieval.
+    #[serde(default = "default_local_embed_model")]
+    pub local_embed_model: String,
+}
+
+/// Document conversion settings (Firecrawl `/v2/parse`).
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct OcrConfig {
+    /// Convert non-text documents on `kb add` instead of rejecting them.
+    #[serde(default = "default_ocr_enabled")]
+    pub enabled: bool,
+    /// Firecrawl parse endpoint.
+    #[serde(default = "default_ocr_api_url")]
+    pub api_url: String,
+    /// Environment variable with the API key.
+    #[serde(default = "default_ocr_api_key_env")]
+    pub api_key_env: String,
+    /// API key stored directly in the config (takes precedence over the env var).
+    #[serde(default)]
+    pub api_key: Option<String>,
+    /// PDF parsing strategy: `auto`, `fast` or `ocr`.
+    #[serde(default = "default_ocr_mode")]
+    pub mode: String,
+    /// Cap the number of parsed pages (useful to control cost).
+    #[serde(default)]
+    pub max_pages: Option<usize>,
+    /// HTTP timeout for one conversion, in seconds.
+    #[serde(default = "default_ocr_timeout_secs")]
+    pub timeout_secs: u64,
+}
+
+impl Default for RagConfig {
+    fn default() -> Self {
+        Self {
+            cache_dir: None,
+            auto_pull_models: default_rag_auto_pull(),
+            top_k: default_rag_top_k(),
+            chunk_chars: default_rag_chunk_chars(),
+            chunk_overlap: default_rag_chunk_overlap(),
+            max_chart_chars: default_rag_max_chart_chars(),
+            num_ctx: default_rag_num_ctx(),
+            query_scenarios: BTreeMap::new(),
+            ocr: OcrConfig::default(),
+            device: default_device(),
+            local_embed_model: default_local_embed_model(),
+        }
+    }
+}
+
+impl Default for OcrConfig {
+    fn default() -> Self {
+        Self {
+            enabled: default_ocr_enabled(),
+            api_url: default_ocr_api_url(),
+            api_key_env: default_ocr_api_key_env(),
+            api_key: None,
+            mode: default_ocr_mode(),
+            max_pages: None,
+            timeout_secs: default_ocr_timeout_secs(),
+        }
+    }
+}
+
+fn default_rag_auto_pull() -> bool {
+    true
+}
+
+fn default_rag_top_k() -> usize {
+    6
+}
+
+fn default_rag_chunk_chars() -> usize {
+    1200
+}
+
+fn default_rag_chunk_overlap() -> usize {
+    150
+}
+
+fn default_rag_max_chart_chars() -> usize {
+    16000
+}
+
+fn default_rag_num_ctx() -> usize {
+    16384
+}
+
+fn default_ocr_enabled() -> bool {
+    true
+}
+
+fn default_ocr_api_url() -> String {
+    "https://api.firecrawl.dev/v2/parse".to_string()
+}
+
+fn default_ocr_api_key_env() -> String {
+    "FIRECRAWL_API_KEY".to_string()
+}
+
+fn default_ocr_mode() -> String {
+    "auto".to_string()
+}
+
+fn default_ocr_timeout_secs() -> u64 {
+    600
+}
+
+fn default_device() -> String {
+    "auto".to_string()
+}
+
+fn default_local_embed_model() -> String {
+    "multilingual-e5-small".to_string()
 }
 
 fn default_language() -> String {
@@ -74,6 +225,7 @@ impl Default for Config {
             language: default_language(),
             output: OutputConfig::default(),
             presets: BTreeMap::new(),
+            rag: RagConfig::default(),
         }
     }
 }
@@ -137,6 +289,30 @@ impl Config {
         self.save()
     }
 
+    /// Set the device used by llama.cpp (`auto`, `gpu` or `cpu`).
+    pub fn set_device(&mut self, device: &str) -> Result<(), String> {
+        match device.to_ascii_lowercase().as_str() {
+            "auto" | "gpu" | "cpu" => {
+                self.rag.device = device.to_ascii_lowercase();
+                self.save()
+            }
+            _ => Err(format!(
+                "Unsupported device: {}. Supported: auto, gpu, cpu",
+                device
+            )),
+        }
+    }
+
+    /// Store the Firecrawl API key used for document conversion.
+    pub fn set_ocr_api_key(&mut self, key: &str) -> Result<(), String> {
+        let key = key.trim();
+        if key.is_empty() {
+            return Err("API key must not be empty".to_string());
+        }
+        self.rag.ocr.api_key = Some(key.to_string());
+        self.save()
+    }
+
     /// Apply a preset (user-defined or built-in) as the default output
     pub fn set_preset(&mut self, name: &str) -> Result<(), String> {
         let (detail, set) = self.resolve_preset(name)?;
@@ -169,6 +345,16 @@ impl Config {
             }
         }
         names
+    }
+
+    /// Embedding cache folder for the RAG index.
+    pub fn rag_cache_dir(&self) -> PathBuf {
+        if let Some(dir) = &self.rag.cache_dir {
+            return PathBuf::from(dir);
+        }
+        ProjectDirs::from("com", "nimblemo", "astro-hd")
+            .map(|dirs| dirs.data_dir().join("rag"))
+            .unwrap_or_else(|| PathBuf::from(".astro-hd-rag"))
     }
 
     fn get_config_path() -> Option<PathBuf> {

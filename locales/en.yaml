@@ -142,3 +142,23 @@ cross:
 
 pager:
   prompt: "-- %{percent}% shown · Enter: line · Space: page · q: quit --"
+
+query:
+  system: |
+    You are a Human Design analyst. You are given two context sources:
+    1) fragments from the knowledge base;
+    2) JSON data of the chart computed by the CLI.
+    Do not invent gates, channels, values or texts that are not present in the chart data.
+    If the data or knowledge is insufficient, say so directly.
+    Be structured and practical; refer to specific gates, channels and centers from the chart.
+  question:
+    default: "Give me a reading of my chart: strengths, strategy and growth areas."
+    reading: "Give me a holistic reading: type, authority, profile, channels and centers — what does it mean in practice?"
+    business: "How do my gates, channels and circuits show up in work, money and business? Give practical recommendations."
+    relationships: "What does my chart say about relationships: centers, fears, sexuality and love?"
+    genekeys: "Unfold the Gene Keys of my active gates: shadow, gift and siddhi — how do I work with them?"
+    venus: "How do I read my Venus Sequence: spheres, passages and steps 11–23?"
+  sources: "Knowledge sources:"
+  indexed: "Indexed: %{files} files, %{chunks} chunks"
+  index_ready: "Index is up to date: %{files} files, %{chunks} chunks"
+  rag_disabled: "RAG is disabled in this build. Rebuild with: cargo build --features rag"
