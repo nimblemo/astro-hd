@@ -4,6 +4,7 @@ pub mod circuit_score;
 pub mod cli;
 pub mod config;
 pub mod data;
+#[cfg(feature = "rag")]
 pub mod library;
 #[cfg(feature = "rag")]
 pub mod llama;
@@ -13,6 +14,7 @@ pub mod models;
 #[cfg(feature = "rag")]
 pub mod ocr;
 pub mod pager;
+#[cfg(feature = "rag")]
 pub mod query;
 #[cfg(feature = "rag")]
 pub mod rag;

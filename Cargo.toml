@@ -12,7 +12,9 @@ keywords = ["human-design", "astrology", "cli", "astronomy", "chart"]
 categories = ["command-line-utilities", "science"]
 
 [features]
-default = ["rag"]
+# The chart CLI works out of the box; the local RAG assistant (`ask`, `kb`,
+# `models`) is an opt-in feature: build with `--features rag`.
+default = []
 rag = [
     "dep:rig",
     "dep:rig-fastembed",

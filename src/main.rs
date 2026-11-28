@@ -1,13 +1,15 @@
 use astro_hd::calc;
-use astro_hd::cli::{
-    self, AnswerFormat, Cli, Commands, KbAction, ModelsAction, OutputFormat, TopicAction,
-};
+use astro_hd::cli::{self, Cli, Commands, OutputFormat, TopicAction};
+#[cfg(feature = "rag")]
+use astro_hd::cli::{AnswerFormat, KbAction, ModelsAction};
 use astro_hd::config::Config;
+#[cfg(feature = "rag")]
 use astro_hd::library;
 use astro_hd::scenario::{
     builtin_topic_description_key, ContentNeeds, DetailLevel, RenderOptions, Scenario, ScenarioSet,
 };
 use clap::Parser;
+#[cfg(feature = "rag")]
 use std::path::Path;
 
 // Init translations
@@ -47,10 +49,13 @@ fn main() {
                 set_scenarios,
                 set_detail,
                 set_topic,
+                #[cfg(feature = "rag")]
                 set_device,
+                #[cfg(feature = "rag")]
                 set_ocr_key,
                 list_scenarios,
             } => {
+                #[cfg(feature = "rag")]
                 handle_config_command(
                     &mut config,
                     set_lang,
@@ -59,6 +64,15 @@ fn main() {
                     set_topic,
                     set_device,
                     set_ocr_key,
+                    list_scenarios,
+                );
+                #[cfg(not(feature = "rag"))]
+                handle_config_command(
+                    &mut config,
+                    set_lang,
+                    set_scenarios,
+                    set_detail,
+                    set_topic,
                     list_scenarios,
                 );
                 return; // Exit after handling config
@@ -70,6 +84,7 @@ fn main() {
                 }
                 return;
             }
+            #[cfg(feature = "rag")]
             Commands::Ask {
                 question,
                 query_scenario,
@@ -91,10 +106,12 @@ fn main() {
                 );
                 return;
             }
+            #[cfg(feature = "rag")]
             Commands::Kb { action } => {
                 handle_kb(&config, action);
                 return;
             }
+            #[cfg(feature = "rag")]
             Commands::Models { action } => {
                 match action {
                     // `models` without a subcommand installs as well.
@@ -359,23 +376,6 @@ fn handle_ask(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-#[cfg(not(feature = "rag"))]
-fn handle_ask(
-    _args: &Cli,
-    _config: &Config,
-    _lang: &str,
-    _question: Option<String>,
-    _query_scenario: String,
-    _index: bool,
-    _force: bool,
-    _top_k: Option<usize>,
-    _answer_format: AnswerFormat,
-) {
-    eprintln!("{}", rust_i18n::t!("query.rag_disabled"));
-    std::process::exit(1);
-}
-
 #[cfg(feature = "rag")]
 fn print_index_report(report: astro_hd::rag::IndexReport) {
     let key = if report.reused {
@@ -389,101 +389,84 @@ fn print_index_report(report: astro_hd::rag::IndexReport) {
     );
 }
 
+#[cfg(feature = "rag")]
 fn handle_models_install(config: &Config) {
-    #[cfg(feature = "rag")]
     if let Err(e) = astro_hd::rag::install(config) {
         eprintln!("Error: {:#}", e);
         std::process::exit(1);
     }
-    #[cfg(not(feature = "rag"))]
-    rag_disabled(config);
 }
 
+#[cfg(feature = "rag")]
 fn handle_models_status(config: &Config) {
-    #[cfg(feature = "rag")]
-    {
+    println!(
+        "{:<12}{:<28}{:<12}{:>10}  Path",
+        "Component", "Details", "State", "Size"
+    );
+    for component in astro_hd::rag::components(config) {
         println!(
-            "{:<12}{:<28}{:<12}{:>10}  Path",
-            "Component", "Details", "State", "Size"
+            "{:<12}{:<28}{:<12}{:>10}  {}",
+            component.name,
+            component.detail,
+            if component.installed {
+                "installed"
+            } else {
+                "missing"
+            },
+            if component.installed {
+                astro_hd::rag::human_size(component.bytes)
+            } else {
+                "-".to_string()
+            },
+            component.path.display()
         );
-        for component in astro_hd::rag::components(config) {
-            println!(
-                "{:<12}{:<28}{:<12}{:>10}  {}",
-                component.name,
-                component.detail,
-                if component.installed {
-                    "installed"
-                } else {
-                    "missing"
-                },
-                if component.installed {
-                    astro_hd::rag::human_size(component.bytes)
-                } else {
-                    "-".to_string()
-                },
-                component.path.display()
-            );
-        }
-
-        println!();
-        match astro_hd::runtime::status(config) {
-            Some(status) => {
-                println!(
-                    "Runtime: running (pid {}, up {}s, idle timeout {}s, expires in {}s)",
-                    status.pid, status.uptime_secs, status.keep_alive_secs, status.expires_in_secs
-                );
-                match (status.llama_port, status.llama_backend) {
-                    (Some(port), Some(backend)) => {
-                        println!("  llama.cpp: 127.0.0.1:{port} ({backend})")
-                    }
-                    _ => println!("  llama.cpp: not started"),
-                }
-            }
-            None => println!("Runtime: not running"),
-        }
     }
-    #[cfg(not(feature = "rag"))]
-    rag_disabled(config);
+
+    println!();
+    match astro_hd::runtime::status(config) {
+        Some(status) => {
+            println!(
+                "Runtime: running (pid {}, up {}s, idle timeout {}s, expires in {}s)",
+                status.pid, status.uptime_secs, status.keep_alive_secs, status.expires_in_secs
+            );
+            match (status.llama_port, status.llama_backend) {
+                (Some(port), Some(backend)) => {
+                    println!("  llama.cpp: 127.0.0.1:{port} ({backend})")
+                }
+                _ => println!("  llama.cpp: not started"),
+            }
+        }
+        None => println!("Runtime: not running"),
+    }
 }
 
+#[cfg(feature = "rag")]
 fn handle_models_stop(config: &Config) {
-    #[cfg(feature = "rag")]
     if astro_hd::runtime::stop(config) {
         println!("Runtime stopped.");
     } else {
         println!("Runtime is not running.");
     }
-    #[cfg(not(feature = "rag"))]
-    rag_disabled(config);
 }
 
+#[cfg(feature = "rag")]
 fn handle_models_remove(config: &Config) {
-    #[cfg(feature = "rag")]
-    {
-        // The runtime holds a lock on the binaries; stop it before deleting.
-        astro_hd::runtime::stop(config);
-        match astro_hd::rag::remove(config) {
-            Ok(0) => println!("Nothing to remove."),
-            Ok(freed) => println!(
-                "Removed RAG artifacts ({})",
-                astro_hd::rag::human_size(freed)
-            ),
-            Err(e) => {
-                eprintln!("Error: {:#}", e);
-                std::process::exit(1);
-            }
+    // The runtime holds a lock on the binaries; stop it before deleting.
+    astro_hd::runtime::stop(config);
+    match astro_hd::rag::remove(config) {
+        Ok(0) => println!("Nothing to remove."),
+        Ok(freed) => println!(
+            "Removed RAG artifacts ({})",
+            astro_hd::rag::human_size(freed)
+        ),
+        Err(e) => {
+            eprintln!("Error: {:#}", e);
+            std::process::exit(1);
         }
     }
-    #[cfg(not(feature = "rag"))]
-    rag_disabled(config);
 }
 
-#[cfg(not(feature = "rag"))]
-fn rag_disabled(config: &Config) {
-    let _ = config;
-    println!("{}", rust_i18n::t!("query.rag_disabled"));
-}
-
+#[cfg(feature = "rag")]
 fn handle_kb(config: &Config, action: KbAction) {
     match action {
         KbAction::Path => {
@@ -532,7 +515,6 @@ fn handle_kb(config: &Config, action: KbAction) {
                 for document in &report.updated {
                     println!("updated     {}", document.path);
                 }
-                #[cfg(feature = "rag")]
                 match astro_hd::rag::index(config, false) {
                     Ok(index_report) => print_index_report(index_report),
                     Err(e) => {
@@ -543,8 +525,6 @@ fn handle_kb(config: &Config, action: KbAction) {
                         std::process::exit(1);
                     }
                 }
-                #[cfg(not(feature = "rag"))]
-                println!("{}", rust_i18n::t!("query.rag_disabled"));
             }
             Err(e) => {
                 eprintln!("Error: {}", e);
@@ -590,55 +570,34 @@ fn handle_kb(config: &Config, action: KbAction) {
             }
         },
 
-        KbAction::Reindex { force } => {
-            #[cfg(feature = "rag")]
-            {
-                match astro_hd::rag::index(config, force) {
-                    Ok(report) => print_index_report(report),
-                    Err(e) => {
-                        eprintln!("Error: {:#}", e);
-                        std::process::exit(1);
-                    }
-                }
-            }
-            #[cfg(not(feature = "rag"))]
-            {
-                let _ = force;
-                eprintln!("{}", rust_i18n::t!("query.rag_disabled"));
+        KbAction::Reindex { force } => match astro_hd::rag::index(config, force) {
+            Ok(report) => print_index_report(report),
+            Err(e) => {
+                eprintln!("Error: {:#}", e);
                 std::process::exit(1);
             }
-        }
+        },
 
-        KbAction::Search { query, top_k } => {
-            #[cfg(feature = "rag")]
-            {
-                match astro_hd::rag::search(config, &query, top_k) {
-                    Ok(hits) => {
-                        if hits.is_empty() {
-                            println!("No matches.");
-                        }
-                        for hit in hits {
-                            let snippet: String = hit.text.chars().take(240).collect();
-                            println!("{:.3}  {}", hit.score, hit.source);
-                            println!("    {}", snippet.replace('\n', " "));
-                        }
-                    }
-                    Err(e) => {
-                        eprintln!("Error: {:#}", e);
-                        std::process::exit(1);
-                    }
+        KbAction::Search { query, top_k } => match astro_hd::rag::search(config, &query, top_k) {
+            Ok(hits) => {
+                if hits.is_empty() {
+                    println!("No matches.");
+                }
+                for hit in hits {
+                    let snippet: String = hit.text.chars().take(240).collect();
+                    println!("{:.3}  {}", hit.score, hit.source);
+                    println!("    {}", snippet.replace('\n', " "));
                 }
             }
-            #[cfg(not(feature = "rag"))]
-            {
-                let _ = (query, top_k);
-                eprintln!("{}", rust_i18n::t!("query.rag_disabled"));
+            Err(e) => {
+                eprintln!("Error: {:#}", e);
                 std::process::exit(1);
             }
-        }
+        },
     }
 }
 
+#[cfg(feature = "rag")]
 fn format_size(bytes: u64) -> String {
     const KB: f64 = 1024.0;
     if bytes < 1024 {
@@ -650,6 +609,7 @@ fn format_size(bytes: u64) -> String {
     }
 }
 
+#[cfg(feature = "rag")]
 fn format_unix(secs: u64) -> String {
     chrono::DateTime::from_timestamp(secs as i64, 0)
         .map(|time| {
@@ -667,8 +627,8 @@ fn handle_config_command(
     set_scenarios: Option<Vec<Scenario>>,
     set_detail: Option<DetailLevel>,
     set_topic: Option<String>,
-    set_device: Option<String>,
-    set_ocr_key: Option<String>,
+    #[cfg(feature = "rag")] set_device: Option<String>,
+    #[cfg(feature = "rag")] set_ocr_key: Option<String>,
     list_scenarios: bool,
 ) {
     if list_scenarios {
@@ -727,6 +687,7 @@ fn handle_config_command(
         }
     }
 
+    #[cfg(feature = "rag")]
     if let Some(device) = set_device {
         match config.set_device(&device) {
             Ok(_) => {
@@ -737,6 +698,7 @@ fn handle_config_command(
         }
     }
 
+    #[cfg(feature = "rag")]
     if let Some(key) = set_ocr_key {
         match config.set_ocr_api_key(&key) {
             Ok(_) => {
@@ -760,18 +722,19 @@ fn handle_config_command(
                 .map(|backend| backend.label().to_string())
                 .unwrap_or_else(|_| "none detected".to_string());
             println!("Inference device: {} ({})", config.rag.device, resolved);
-        }
-        match config.rag.ocr.api_key.as_deref() {
-            Some(key) => println!("Firecrawl API key: set ({})", mask_secret(key)),
-            None => println!(
-                "Firecrawl API key: not set (env: {})",
-                config.rag.ocr.api_key_env
-            ),
+            match config.rag.ocr.api_key.as_deref() {
+                Some(key) => println!("Firecrawl API key: set ({})", mask_secret(key)),
+                None => println!(
+                    "Firecrawl API key: not set (env: {})",
+                    config.rag.ocr.api_key_env
+                ),
+            }
         }
     }
 }
 
 /// Show only the last four characters of a secret.
+#[cfg(feature = "rag")]
 fn mask_secret(secret: &str) -> String {
     let chars: Vec<char> = secret.chars().collect();
     if chars.len() <= 4 {

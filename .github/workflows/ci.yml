@@ -51,3 +51,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --all-targets --locked
+
+  # The optional RAG assistant (`ask`, `kb`, `models`) lives behind this feature.
+  rag:
+    name: rag feature
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: rag
+      - run: cargo clippy --all-targets --locked --features rag -- -D warnings
+      - run: cargo test --all-targets --locked --features rag

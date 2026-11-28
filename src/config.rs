@@ -1,3 +1,4 @@
+#[cfg(feature = "rag")]
 use crate::query::QueryScenarioConfig;
 use crate::scenario::{builtin_topic, DetailLevel, Scenario, ScenarioSet, BUILTIN_TOPICS};
 use directories::ProjectDirs;
@@ -63,11 +64,14 @@ pub struct Config {
     pub output: OutputConfig,
     #[serde(default)]
     pub topics: BTreeMap<String, TopicConfig>,
+    #[cfg(feature = "rag")]
     #[serde(default)]
     pub rag: RagConfig,
 }
 
 /// RAG settings used by the `ask` subcommand (fastembed embeddings + llama.cpp).
+/// Compiled only with the `rag` feature.
+#[cfg(feature = "rag")]
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct RagConfig {
     /// Embedding cache folder. Defaults to the platform data directory.
@@ -111,6 +115,7 @@ pub struct RagConfig {
 }
 
 /// Document conversion settings (Firecrawl `/v2/parse`).
+#[cfg(feature = "rag")]
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct OcrConfig {
     /// Convert non-text documents on `kb add` instead of rejecting them.
@@ -136,6 +141,7 @@ pub struct OcrConfig {
     pub timeout_secs: u64,
 }
 
+#[cfg(feature = "rag")]
 impl Default for RagConfig {
     fn default() -> Self {
         Self {
@@ -155,6 +161,7 @@ impl Default for RagConfig {
     }
 }
 
+#[cfg(feature = "rag")]
 impl Default for OcrConfig {
     fn default() -> Self {
         Self {
@@ -169,58 +176,72 @@ impl Default for OcrConfig {
     }
 }
 
+#[cfg(feature = "rag")]
 fn default_rag_auto_pull() -> bool {
     true
 }
 
+#[cfg(feature = "rag")]
 fn default_rag_top_k() -> usize {
     6
 }
 
+#[cfg(feature = "rag")]
 fn default_rag_chunk_chars() -> usize {
     1200
 }
 
+#[cfg(feature = "rag")]
 fn default_rag_chunk_overlap() -> usize {
     150
 }
 
+#[cfg(feature = "rag")]
 fn default_rag_max_chart_chars() -> usize {
     16000
 }
 
+#[cfg(feature = "rag")]
 fn default_rag_num_ctx() -> usize {
     16384
 }
 
+#[cfg(feature = "rag")]
 fn default_rag_keep_alive_secs() -> u64 {
     1800
 }
 
+#[cfg(feature = "rag")]
 fn default_ocr_enabled() -> bool {
     true
 }
 
+#[cfg(feature = "rag")]
 fn default_ocr_api_url() -> String {
     "https://api.firecrawl.dev/v2/parse".to_string()
 }
 
+#[cfg(feature = "rag")]
 fn default_ocr_api_key_env() -> String {
     "FIRECRAWL_API_KEY".to_string()
 }
 
+#[cfg(feature = "rag")]
 fn default_ocr_mode() -> String {
     "auto".to_string()
 }
 
+#[cfg(feature = "rag")]
 fn default_ocr_timeout_secs() -> u64 {
     600
 }
 
+#[cfg(feature = "rag")]
 fn default_device() -> String {
     "auto".to_string()
 }
 
+#[cfg(feature = "rag")]
 fn default_local_embed_model() -> String {
     "multilingual-e5-small".to_string()
 }
@@ -235,6 +256,7 @@ impl Default for Config {
             language: default_language(),
             output: OutputConfig::default(),
             topics: BTreeMap::new(),
+            #[cfg(feature = "rag")]
             rag: RagConfig::default(),
         }
     }
@@ -300,6 +322,7 @@ impl Config {
     }
 
     /// Set the device used by llama.cpp (`auto`, `gpu` or `cpu`).
+    #[cfg(feature = "rag")]
     pub fn set_device(&mut self, device: &str) -> Result<(), String> {
         match device.to_ascii_lowercase().as_str() {
             "auto" | "gpu" | "cpu" => {
@@ -314,6 +337,7 @@ impl Config {
     }
 
     /// Store the Firecrawl API key used for document conversion.
+    #[cfg(feature = "rag")]
     pub fn set_ocr_api_key(&mut self, key: &str) -> Result<(), String> {
         let key = key.trim();
         if key.is_empty() {
@@ -358,6 +382,7 @@ impl Config {
     }
 
     /// Embedding cache folder for the RAG index.
+    #[cfg(feature = "rag")]
     pub fn rag_cache_dir(&self) -> PathBuf {
         if let Some(dir) = &self.rag.cache_dir {
             return PathBuf::from(dir);

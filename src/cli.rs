@@ -41,10 +41,12 @@ pub enum Commands {
         set_topic: Option<String>,
 
         /// Set the inference device (auto, gpu, cpu)
+        #[cfg(feature = "rag")]
         #[arg(long)]
         set_device: Option<String>,
 
         /// Set the Firecrawl API key used to convert PDF/DOCX/EPUB to Markdown
+        #[cfg(feature = "rag")]
         #[arg(long)]
         set_ocr_key: Option<String>,
 
@@ -61,6 +63,7 @@ pub enum Commands {
     },
 
     /// Ask a question about the chart using RAG over the knowledge base
+    #[cfg(feature = "rag")]
     Ask {
         /// Question in natural language (defaults to the query scenario question)
         question: Option<String>,
@@ -87,6 +90,7 @@ pub enum Commands {
     },
 
     /// Manage the RAG document registry
+    #[cfg(feature = "rag")]
     Kb {
         /// Action to perform
         #[command(subcommand)]
@@ -94,6 +98,7 @@ pub enum Commands {
     },
 
     /// Install, inspect or remove the models used by `ask`
+    #[cfg(feature = "rag")]
     Models {
         /// Action to perform (default: install)
         #[command(subcommand)]
@@ -111,6 +116,7 @@ pub enum Commands {
 }
 
 /// Knowledge base registry commands.
+#[cfg(feature = "rag")]
 #[derive(Subcommand, Debug, Clone)]
 pub enum KbAction {
     /// Register and index a file or directory; documents stay where they are
@@ -157,6 +163,7 @@ pub enum KbAction {
 }
 
 /// Model provisioning commands.
+#[cfg(feature = "rag")]
 #[derive(Subcommand, Debug, Clone)]
 pub enum ModelsAction {
     /// Download the embedding model, GGUF checkpoint and llama.cpp build
@@ -170,6 +177,7 @@ pub enum ModelsAction {
 }
 
 /// Output format of the RAG answer.
+#[cfg(feature = "rag")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum AnswerFormat {
     /// Plain text with a sources list
