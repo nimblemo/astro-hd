@@ -11,11 +11,22 @@
 
 ## Installation
 
+Prebuilt binaries are the easiest way to install `astro-hd` — no Rust toolchain required.
+
+### Linux / macOS
+
 ```bash
-cargo install astro-hd
+curl -fsSL https://raw.githubusercontent.com/nimblemo/astro-hd/main/scripts/install.sh | sh
 ```
 
-The binary is installed as `astro-hd` (usually into `~/.cargo/bin`). This is the chart-only build: the optional local RAG assistant (`ask`, `kb`, `models`) is not included. See [Optional: local RAG assistant](#optional-local-rag-assistant) to enable it.
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/nimblemo/astro-hd/main/scripts/install.ps1 | iex
+```
+
+
+The scripts detect your platform, download the matching release, verify its SHA-256 checksum and put `astro-hd` on your `PATH`. Re-running a script updates an existing installation in place and does nothing if that version is already installed. Supported platforms and asset names are listed in [Prebuilt binaries](#prebuilt-binaries); building from source is described in [Building from source](#building-from-source).
 
 ## Quick Start
 
@@ -185,57 +196,7 @@ No Rust toolchain required — every release ships ready-to-run binaries for:
 
 Release binaries are chart-only and need no network access.
 
-Files are named `astro-hd-v<VERSION>-<TARGET>` (`astro-hd-v<VERSION>-<TARGET>.exe` on Windows), and each binary has a `.sha256` checksum next to it. Browse them on the [releases page](https://github.com/nimblemo/astro-hd/releases/latest).
-
-### Linux / macOS
-
-```bash
-VERSION=0.6.0
-TARGET=x86_64-unknown-linux-gnu   # see the table above for other platforms
-BIN="astro-hd-v${VERSION}-${TARGET}"
-BASE="https://github.com/nimblemo/astro-hd/releases/download/v${VERSION}"
-
-curl -fLO "${BASE}/${BIN}"
-curl -fLO "${BASE}/${BIN}.sha256"
-sha256sum -c "${BIN}.sha256"        # macOS: shasum -a 256 -c "${BIN}.sha256"
-
-chmod +x "${BIN}"
-sudo install -m 755 "${BIN}" /usr/local/bin/astro-hd
-```
-
-### Windows (PowerShell)
-
-```powershell
-$Version = "0.6.0"
-$Bin = "astro-hd-v$Version-x86_64-pc-windows-msvc.exe"
-$Base = "https://github.com/nimblemo/astro-hd/releases/download/v$Version"
-
-Invoke-WebRequest "$Base/$Bin" -OutFile $Bin
-Invoke-WebRequest "$Base/$Bin.sha256" -OutFile "$Bin.sha256"
-
-$expected = (Get-Content "$Bin.sha256").Split(' ')[0].Trim().ToUpper()
-$actual = (Get-FileHash $Bin -Algorithm SHA256).Hash
-if ($actual -ne $expected) { throw "Checksum mismatch" }
-
-New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\astro-hd" | Out-Null
-Move-Item $Bin "$env:LOCALAPPDATA\astro-hd\astro-hd.exe" -Force
-$env:Path += ";$env:LOCALAPPDATA\astro-hd"   # add permanently via System Properties → Environment Variables
-```
-
-## From the Git repository
-
-```bash
-cargo install --git https://github.com/nimblemo/astro-hd --tag v0.6.0
-```
-
-## From source
-
-```bash
-git clone https://github.com/nimblemo/astro-hd.git
-cd astro-hd
-cargo build --release
-# binary: ./target/release/astro-hd
-```
+Files are named `astro-hd-v<VERSION>-<TARGET>` (`astro-hd-v<VERSION>-<TARGET>.exe` on Windows), and each binary has a `.sha256` checksum next to it. Browse them on the [releases page](https://github.com/nimblemo/astro-hd/releases/latest). The [install scripts](#installation) pick the right asset automatically.
 
 ## Optional: local RAG assistant
 
@@ -334,6 +295,31 @@ immediately.
 - `src/data/`: data models and the embedded gates database.
 - `data/`: gate database and Venus Sequence JSON files bundled into the binary at build time.
 - `locales/`: translations (`en`, `ru`, `es`).
+
+## Building from source
+
+### From crates.io
+
+```bash
+cargo install astro-hd
+```
+
+The binary is installed as `astro-hd` (usually into `~/.cargo/bin`). This is the chart-only build: the optional local RAG assistant (`ask`, `kb`, `models`) is not included. See [Optional: local RAG assistant](#optional-local-rag-assistant) to enable it.
+
+### From the Git repository
+
+```bash
+cargo install --git https://github.com/nimblemo/astro-hd --tag v0.6.0
+```
+
+### From source
+
+```bash
+git clone https://github.com/nimblemo/astro-hd.git
+cd astro-hd
+cargo build --release
+# binary: ./target/release/astro-hd
+```
 
 ## Development
 
