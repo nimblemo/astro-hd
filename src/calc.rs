@@ -406,7 +406,13 @@ pub fn build_chart(
     };
 
     let venus = if needs.venus {
-        crate::venus::build_venus_sequence(&pers_gates, &des_gates, db, needs.venus_descriptions)
+        crate::venus::build_venus_sequence(
+            &pers_gates,
+            &des_gates,
+            db,
+            lang,
+            needs.venus_descriptions,
+        )
     } else {
         None
     };

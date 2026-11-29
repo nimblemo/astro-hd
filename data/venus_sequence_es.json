@@ -1,0 +1,300 @@
+{
+  "source": "R. Rudd, Gene Keys: El Camino Dorado. La Secuencia de Venus (Gene Keys Publishing, 2016)",
+  "spheres": {
+    "purpose": {
+      "name": "Propósito",
+      "step_title": "La Esfera del Propósito",
+      "planet": "Earth",
+      "side": "personality",
+      "moment": "nacimiento",
+      "question": "¿Cómo sirven mis relaciones a mi dharma?",
+      "description": "La Clave del Propósito es el siddhi de aquello que la persona vino a encarnar. En Venus se lee de forma distinta que en la Secuencia de Activación: no «quién soy», sino cómo respondo a mi propio dharma. La respuesta al dharma cotidiano fija la frecuencia resonante de todas las demás esferas. Si el dharma se percibe como un enemigo, no se aprende de él sino de la resistencia. La sombra es reaccionar al destino como a un obstáculo; el don es la entrega: en lo que respecta al dharma, solo cabe rendirse.",
+      "lines": {
+        "1": {
+          "name": "Solitario / Ancla",
+          "shadow": "Solitario",
+          "gift": "Ancla",
+          "description": "Aleja el corazón de las relaciones: «sin relaciones es más seguro». La represión es no defenderse; la reacción, la autoridad y la intimidación. El don es ser un punto de apoyo para los demás."
+        },
+        "2": {
+          "name": "Acusador / Naturalidad",
+          "shadow": "Acusador",
+          "gift": "Naturalidad",
+          "description": "La acusación en lugar del contacto: la represión es esconder la cabeza; la reacción, los arrebatos de ira. No ve su propia influencia. El don es la naturalidad y la soltura."
+        },
+        "3": {
+          "name": "Escapista / Aventurero",
+          "shadow": "Escapista",
+          "gift": "Aventurero",
+          "description": "Evitar todo lo que resulta incómodo: la represión es la distracción; la reacción, el drama emocional. El don es el espíritu de aventura."
+        },
+        "4": {
+          "name": "Político / Educador",
+          "shadow": "Político",
+          "gift": "Educador",
+          "description": "Deja de respirar con el vientre en la juventud; la respiración se vuelve superficial y las emociones se embotan. La represión es el entumecimiento; la reacción, cortar bruscamente a los demás. El don es el educador."
+        },
+        "5": {
+          "name": "Víctima / Líder",
+          "shadow": "Víctima",
+          "gift": "Líder",
+          "description": "La autocompasión como forma de retener a los demás: la represión es perderse en la lástima; la reacción, convertir a otros en víctimas. El don es el liderazgo."
+        },
+        "6": {
+          "name": "Juez / Vidente",
+          "shadow": "Juez",
+          "gift": "Vidente",
+          "description": "El distanciamiento y el juicio desde arriba: la represión es el desinterés; la reacción, el dominio mediante el intelecto. El don es el vidente."
+        }
+      }
+    },
+    "attraction": {
+      "name": "Atracción",
+      "step_title": "La Esfera de la Atracción",
+      "planet": "Moon",
+      "side": "design",
+      "moment": "3.er trimestre, ~3 meses antes de nacer",
+      "question": "¿Qué me atrae y qué me repele?",
+      "description": "La Luna tres meses antes del nacimiento confiere la frecuencia magnética del aura: la atracción y la repulsión funcionan como la respiración, creciendo y decreciendo. Es simétrico: si atraes a una persona, ella te atrae a ti; el dharma une las auras. Opera no solo en la pareja, sino en la amistad, los maestros, los enemigos, las alianzas de negocios y los encuentros «casuales». La sombra es la esterilidad (el vacío) en cualquier ámbito: espiritual, financiero, social, emocional, sexual; el agotamiento y la depresión son un signo típico. El don es la fertilidad: la sexualidad como fuente de poder creativo y de buena fortuna.",
+      "lines": {
+        "1": {
+          "name": "Esterilidad / Fertilidad",
+          "shadow": "Esterilidad",
+          "gift": "Fertilidad",
+          "description": "La esterilidad como pregunta básica «¿esto funciona?»; llenar el vacío mediante el sexo. El don es la fertilidad y la plenitud."
+        },
+        "2": {
+          "name": "Lujuria / Pasión",
+          "shadow": "Lujuria",
+          "gift": "Pasión",
+          "description": "La lujuria nacida del sentimiento de insuficiencia: «falta algo dentro, así que necesito a alguien más». El don es la pasión y la libertad."
+        },
+        "3": {
+          "name": "Desenfreno / Jocosidad",
+          "shadow": "Desenfreno",
+          "gift": "Jocosidad",
+          "description": "Falta de discernimiento o cerrazón; drama en lugar de aventura. El don es la jocosidad y el espíritu de aventura."
+        },
+        "4": {
+          "name": "Frigidez / Romanticismo",
+          "shadow": "Frigidez",
+          "gift": "Romanticismo",
+          "description": "La frigidez y el distanciamiento emocional: un «mundo congelado» donde la intimidad se sustituye por la fantasía. El don es el romanticismo y la intimidad."
+        },
+        "5": {
+          "name": "Provocación / Sensualidad",
+          "shadow": "Provocación",
+          "gift": "Sensualidad",
+          "description": "La sexualidad como herramienta de control y poder; la trampa de la seducción. El don es la sensualidad y la maestría."
+        },
+        "6": {
+          "name": "Desengaño / Inocencia",
+          "shadow": "Desengaño",
+          "gift": "Inocencia",
+          "description": "El desengaño: se quema en la juventud y se retira al distanciamiento. El don es la inocencia y el asombro."
+        }
+      }
+    },
+    "iq": {
+      "name": "IQ",
+      "step_title": "La Esfera del IQ",
+      "planet": "Venus",
+      "side": "personality",
+      "moment": "14–21 (mental)",
+      "question": "¿Dónde le pone la zancadilla mi mente a mis relaciones?",
+      "description": "La mente que observa su propia mecánica. Los patrones aquí son una reacción al condicionamiento emocional de la juventud, fijada a los 21 años. La sombra es defender una postura; el don es una mente capaz de ver los patrones ajenos sin conocer el perfil de la persona, de ahí «compasión en lugar de juicio». Las seis líneas son seis estilos de pensamiento. El IQ es psicología: una imagen del mundo.",
+      "lines": {
+        "1": {
+          "name": "Mente contemplativa (reservada)",
+          "description": ""
+        },
+        "2": {
+          "name": "Mente brillante (provocativa)",
+          "description": ""
+        },
+        "3": {
+          "name": "Mente flexible (escurridiza)",
+          "description": ""
+        },
+        "4": {
+          "name": "Mente influyente (rígida)",
+          "description": ""
+        },
+        "5": {
+          "name": "Mente práctica (defensiva)",
+          "description": ""
+        },
+        "6": {
+          "name": "Mente objetiva (ausente)",
+          "description": ""
+        }
+      }
+    },
+    "eq": {
+      "name": "EQ",
+      "step_title": "La Esfera del EQ",
+      "planet": "Mars",
+      "side": "personality",
+      "moment": "7–14 (emocional)",
+      "question": "¿Dónde me cierro y cómo se ve desde fuera?",
+      "description": "Las estrategias emocionales de defensa y los límites. Se imprime antes que el IQ, por lo que es más profunda y menos consciente. El EQ es ideología: el enfoque emocional básico a partir del cual se construye la conducta. Las seis líneas son una escalera de la autoestima a la reverencia. La línea 2 contiene más ira que las demás y sale de inmediato; la línea 4 usa la crueldad como defensa, a menudo a espaldas de otro; la línea 6 es el cenit o el destierro.",
+      "lines": {
+        "1": {
+          "name": "Autorrespeto / Autosabotaje",
+          "description": ""
+        },
+        "2": {
+          "name": "Cortesía / Agresividad",
+          "description": ""
+        },
+        "3": {
+          "name": "Compasión / Apatía",
+          "description": ""
+        },
+        "4": {
+          "name": "Bondad / Crueldad",
+          "description": ""
+        },
+        "5": {
+          "name": "Respeto / Falta de respeto",
+          "description": ""
+        },
+        "6": {
+          "name": "Reverencia / Alienación",
+          "description": ""
+        }
+      }
+    },
+    "sq": {
+      "name": "SQ",
+      "step_title": "La Esfera del SQ",
+      "planet": "Venus",
+      "side": "design",
+      "moment": "inicio del 3.er trimestre / 0–7 (físico)",
+      "question": "¿Cuál es la calidad de mi amor?",
+      "description": "Seis cualidades que le faltaron al niño; se buscan toda la vida y por ellas se eligen los modelos a seguir. Es el factor espiritual: el centro de toda la secuencia. La línea 5 conlleva el potencial de influencia global, por lo que el niño necesita maestros auténticos. La línea 6 es un «iceberg»: la mayor parte está bajo la superficie, de ahí el tema del tiempo.",
+      "lines": {
+        "1": {
+          "name": "Seguridad (ritmo, rutina)",
+          "description": ""
+        },
+        "2": {
+          "name": "Libertad (desenfreno, límites)",
+          "description": ""
+        },
+        "3": {
+          "name": "Placer (aventura, comprensión)",
+          "description": ""
+        },
+        "4": {
+          "name": "Pertenencia (parentesco, comunidad)",
+          "description": ""
+        },
+        "5": {
+          "name": "Tutoría (un modelo de rol íntegro)",
+          "description": ""
+        },
+        "6": {
+          "name": "Paciencia (tiempo y espacio)",
+          "description": ""
+        }
+      }
+    },
+    "core": {
+      "name": "Núcleo",
+      "step_title": "La Esfera del Núcleo",
+      "planet": "Mars",
+      "side": "design",
+      "moment": "concepción",
+      "question": "¿A qué se parecería la vida sin sufrimiento?",
+      "description": "La raíz de la herida, el nivel más impersonal. Aquí no es «mi historia», sino un arquetipo que la persona lleva en nombre de todos. Tres escalas de una misma herida: personal (las seis líneas), tribal y racial (terror, rabia, pánico, odio, extravío, indiferencia) y planetaria (enfermedad, violencia, codicia, pobreza, guerra, desgana). El Núcleo está directamente ligado al Propósito: toda la Secuencia de Venus se pliega en el Núcleo, y el Núcleo es la puerta de entrada a la Secuencia de la Perla.",
+      "lines": {
+        "1": {
+          "name": "Supresión / Sinceridad",
+          "shadow": "Supresión",
+          "gift": "Sinceridad",
+          "description": ""
+        },
+        "2": {
+          "name": "Negación / Ligereza",
+          "shadow": "Negación",
+          "gift": "Ligereza",
+          "description": ""
+        },
+        "3": {
+          "name": "Vergüenza / Humor",
+          "shadow": "Vergüenza",
+          "gift": "Humor",
+          "description": ""
+        },
+        "4": {
+          "name": "Rechazo / Dulzura",
+          "shadow": "Rechazo",
+          "gift": "Dulzura",
+          "description": ""
+        },
+        "5": {
+          "name": "Culpa / Perdón",
+          "shadow": "Culpa",
+          "gift": "Perdón",
+          "description": ""
+        },
+        "6": {
+          "name": "Separación / Cuidado",
+          "shadow": "Separación",
+          "gift": "Cuidado",
+          "description": ""
+        }
+      }
+    }
+  },
+  "passages": {
+    "11": {
+      "title": "Introducción",
+      "kind": "introduction",
+      "gates": [13],
+      "description": "La afinación de la escucha: el camino de la discordia a la empatía. El estancamiento es la sordera a la buena nueva y el pesimismo como telón de fondo."
+    },
+    "12": {
+      "title": "El Paso del Dharma",
+      "kind": "dharma",
+      "gates": [22],
+      "description": "El puente del plano físico al astral; aquí el destino entra en la vida. El don de la 22 — Gratitud: funciona en cualquier situación. El estancamiento es el cinismo y la negativa a reconocer que lo que ocurre es propio."
+    },
+    "15": {
+      "title": "El Paso del Karma",
+      "kind": "karma",
+      "gates": [47],
+      "description": "El karma es el combustible de la transformación. Cada unión lleva su propio paquete kármico; la esencia de una unión no es la unión, sino lo que enseña. El estancamiento es romper antes de completar: el mismo karma llegará en la siguiente alianza, bajo otra forma."
+    },
+    "17": {
+      "title": "El Paso de la Mente",
+      "kind": "mind",
+      "gates": [6, 63],
+      "description": "La frontera entre la mente y las emociones; la sensatez es el equilibrio de Marte y Venus. La puerta 6 trata de la defensa: la libertad final es un estado de indefensión. El estancamiento es una mente que retiene las emociones y defiende una postura en lugar de entrar en contacto."
+    },
+    "19": {
+      "title": "El Paso del Amor",
+      "kind": "love",
+      "gates": [2, 37],
+      "description": "El camino del amor en lugar del camino de la meditación: las relaciones como combustible, no como obstáculo. La puerta 2 es el arquetipo de la receptividad femenina; la 37, el equilibrio interno de lo masculino y lo femenino. El estancamiento es intentar resolver mediante las relaciones lo que se resuelve con la entrega."
+    },
+    "21": {
+      "title": "El Paso de la Realización",
+      "kind": "realization",
+      "gates": [25, 60],
+      "description": "El regreso al punto único (en lo profundo del vientre), soltando estructuras, significados e identidad. El estancamiento es aferrarse a la personalidad; la «muerte mística» se posterga."
+    },
+    "23": {
+      "title": "Integración",
+      "kind": "integration",
+      "gates": [64],
+      "description": "El ensamblaje: cómo vivir con el corazón abierto en la vida cotidiana. El estancamiento es quedarse en el nivel de las revelaciones sin cambios en la conducta."
+    }
+  },
+  "practice": {
+    "phases": "Desafío → Avance → Estabilización",
+    "phases_description": "La misma tríada opera en cada transición. El estancamiento es quedarse en el desafío sin atravesar el avance; entonces la siguiente esfera se sobrecarga.",
+    "description": "El orden de los pasos no es obligatorio: se puede ir hacia atrás y regresar. El primer cambio requiere desde nueve meses de trabajo; reescribir el patrón prenatal lleva siete años; los ciclos de siete años son una metáfora de las etapas, no un calendario. El Anillo de la Materia: 57 (concepción/útero), 46 (0–7), 18 (7–14), 48 (14–21)."
+  }
+}

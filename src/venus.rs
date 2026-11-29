@@ -2,7 +2,7 @@
 //!
 //! Six spheres are read from positions that the chart already calculates;
 //! passages between them are universal constants. All explanatory texts live in
-//! `data/venus_sequence_ru.json`.
+//! `data/venus_sequence_{ru,en,es}.json`.
 
 use crate::astro_calc::HdPlanet;
 use crate::data::database::{self, HdDatabase};
@@ -35,9 +35,10 @@ pub fn build_venus_sequence(
     pers_gates: &[(HdPlanet, GatePosition)],
     des_gates: &[(HdPlanet, GatePosition)],
     db: &HdDatabase,
+    lang: &str,
     with_descriptions: bool,
 ) -> Option<VenusSequence> {
-    let data = database::get_venus_sequence();
+    let data = database::get_venus_sequence(lang);
     let mut spheres = Vec::with_capacity(SPHERES.len());
 
     for (key, planet, side) in SPHERES {
@@ -180,24 +181,26 @@ mod tests {
 
     #[test]
     fn reference_data_covers_every_sphere_and_step() {
-        let data = database::get_venus_sequence();
-        for (key, _, _) in SPHERES {
-            let sphere = data
-                .spheres
-                .get(key)
-                .unwrap_or_else(|| panic!("missing sphere data: {key}"));
-            assert_eq!(sphere.lines.len(), 6, "sphere {key} must have 6 lines");
-            assert!(!sphere.question.is_empty());
-            assert!(!sphere.description.is_empty());
-        }
-        for n in 11..=23u8 {
-            let is_sphere = STEP_SPHERES.iter().any(|(step, _)| *step == n);
-            if !is_sphere {
-                let passage = data
-                    .passages
-                    .get(&n.to_string())
-                    .unwrap_or_else(|| panic!("missing passage data: {n}"));
-                assert!(!passage.gates.is_empty());
+        for lang in ["ru", "en", "es"] {
+            let data = database::get_venus_sequence(lang);
+            for (key, _, _) in SPHERES {
+                let sphere = data
+                    .spheres
+                    .get(key)
+                    .unwrap_or_else(|| panic!("missing sphere data: {lang}/{key}"));
+                assert_eq!(sphere.lines.len(), 6, "sphere {lang}/{key} must have 6 lines");
+                assert!(!sphere.question.is_empty());
+                assert!(!sphere.description.is_empty());
+            }
+            for n in 11..=23u8 {
+                let is_sphere = STEP_SPHERES.iter().any(|(step, _)| *step == n);
+                if !is_sphere {
+                    let passage = data
+                        .passages
+                        .get(&n.to_string())
+                        .unwrap_or_else(|| panic!("missing passage data: {lang}/{n}"));
+                    assert!(!passage.gates.is_empty());
+                }
             }
         }
     }

@@ -214,6 +214,8 @@ const DB_JSON_RU: &str = include_str!("../../data/gates_database_ru.json");
 const DB_JSON_EN: &str = include_str!("../../data/gates_database_en.json");
 const DB_JSON_ES: &str = include_str!("../../data/gates_database_es.json");
 const VENUS_JSON_RU: &str = include_str!("../../data/venus_sequence_ru.json");
+const VENUS_JSON_EN: &str = include_str!("../../data/venus_sequence_en.json");
+const VENUS_JSON_ES: &str = include_str!("../../data/venus_sequence_es.json");
 
 static DB_RU: Lazy<HdDatabase> = Lazy::new(|| {
     serde_json::from_str(DB_JSON_RU).expect("Failed to parse embedded gates_database_ru.json")
@@ -237,11 +239,18 @@ pub fn get_database(lang: &str) -> &'static HdDatabase {
 static VENUS_RU: Lazy<VenusSequenceData> = Lazy::new(|| {
     serde_json::from_str(VENUS_JSON_RU).expect("Failed to parse embedded venus_sequence_ru.json")
 });
+static VENUS_EN: Lazy<VenusSequenceData> = Lazy::new(|| {
+    serde_json::from_str(VENUS_JSON_EN).expect("Failed to parse embedded venus_sequence_en.json")
+});
+static VENUS_ES: Lazy<VenusSequenceData> = Lazy::new(|| {
+    serde_json::from_str(VENUS_JSON_ES).expect("Failed to parse embedded venus_sequence_es.json")
+});
 
-/// Venus Sequence reference data.
-///
-/// Only the Russian source is available so far; it is used for every
-/// language until translated data files are added.
-pub fn get_venus_sequence() -> &'static VenusSequenceData {
-    &VENUS_RU
+/// Venus Sequence reference data for the given language code.
+pub fn get_venus_sequence(lang: &str) -> &'static VenusSequenceData {
+    match lang {
+        "en" => &VENUS_EN,
+        "es" => &VENUS_ES,
+        _ => &VENUS_RU,
+    }
 }

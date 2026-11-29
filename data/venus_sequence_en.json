@@ -1,0 +1,300 @@
+{
+  "source": "R. Rudd, Gene Keys: The Golden Path. The Venus Sequence (Gene Keys Publishing, 2016)",
+  "spheres": {
+    "purpose": {
+      "name": "Purpose",
+      "step_title": "The Sphere of Purpose",
+      "planet": "Earth",
+      "side": "personality",
+      "moment": "birth",
+      "question": "How do my relationships serve my dharma?",
+      "description": "The Purpose Key is the siddhi of what a person came to embody. In Venus it reads differently than in the Activation Sequence: not «who am I», but how I respond to my own dharma. The response to everyday dharma sets the resonant frequency of all the other spheres. If dharma is perceived as an enemy, one learns not from it but from resistance. The shadow is reacting to fate as an obstacle; the gift is surrender: where dharma is concerned, one can only surrender.",
+      "lines": {
+        "1": {
+          "name": "Loner / Anchor",
+          "shadow": "Loner",
+          "gift": "Anchor",
+          "description": "It draws the heart out of relationships: «it is safer without relationships». Repression — failing to stand up for oneself; reaction — authoritarianism and intimidation. The gift — a point of support for others."
+        },
+        "2": {
+          "name": "Accuser / Naturalness",
+          "shadow": "Accuser",
+          "gift": "Naturalness",
+          "description": "Blame instead of contact: repression — burying one's head in the sand; reaction — outbursts of anger. It does not see its own influence. The gift — naturalness and ease."
+        },
+        "3": {
+          "name": "Escapist / Adventurer",
+          "shadow": "Escapist",
+          "gift": "Adventurer",
+          "description": "Avoiding everything uncomfortable: repression — distraction; reaction — emotional drama. The gift — the spirit of adventure."
+        },
+        "4": {
+          "name": "Politician / Educator",
+          "shadow": "Politician",
+          "gift": "Educator",
+          "description": "One stops breathing from the belly in youth; the breath becomes shallow and the emotions dull. Repression — numbness; reaction — rudely cutting others off. The gift — the educator."
+        },
+        "5": {
+          "name": "Victim / Leader",
+          "shadow": "Victim",
+          "gift": "Leader",
+          "description": "Self-pity as a way of holding on to others: repression — being lost in pity; reaction — making victims of others. The gift — leadership."
+        },
+        "6": {
+          "name": "Judge / Seer",
+          "shadow": "Judge",
+          "gift": "Seer",
+          "description": "Detachment and judging from above: repression — disinterest; reaction — dominating through the intellect. The gift — the seer."
+        }
+      }
+    },
+    "attraction": {
+      "name": "Attraction",
+      "step_title": "The Sphere of Attraction",
+      "planet": "Moon",
+      "side": "design",
+      "moment": "3rd trimester, ~3 months before birth",
+      "question": "What magnetizes me and what repels me?",
+      "description": "The Moon three months before birth gives the auric magnetic frequency: attraction and repulsion work like breathing, waxing and waning. It is symmetrical: if you attract a person, they attract you; dharma brings auras together. It works not only in a couple — in friendship, teachers, enemies, business alliances, «chance» encounters. The shadow is sterility (emptiness) in any area: spiritual, financial, social, emotional, sexual; exhaustion and depression are a typical sign. The gift is fertility: sexuality as a source of creative power and good fortune.",
+      "lines": {
+        "1": {
+          "name": "Sterility / Fertility",
+          "shadow": "Sterility",
+          "gift": "Fertility",
+          "description": "Sterility as the basic question «does this work?»; filling the emptiness through sex. The gift — fertility, fullness."
+        },
+        "2": {
+          "name": "Lust / Passion",
+          "shadow": "Lust",
+          "gift": "Passion",
+          "description": "Lust born of a sense of inadequacy: «something is missing inside, so I need someone else». The gift — passion and freedom."
+        },
+        "3": {
+          "name": "Licentiousness / Playfulness",
+          "shadow": "Licentiousness",
+          "gift": "Playfulness",
+          "description": "Promiscuity or closedness; drama instead of adventure. The gift — playfulness and the spirit of adventure."
+        },
+        "4": {
+          "name": "Frigidity / Romance",
+          "shadow": "Frigidity",
+          "gift": "Romance",
+          "description": "Frigidity and emotional detachment: a «frozen world» in which intimacy is replaced by fantasy. The gift — romance and intimacy."
+        },
+        "5": {
+          "name": "Provocation / Sensuality",
+          "shadow": "Provocation",
+          "gift": "Sensuality",
+          "description": "Sexuality as a tool of control and power; the trap of seduction. The gift — sensuality and mastery."
+        },
+        "6": {
+          "name": "Disillusionment / Innocence",
+          "shadow": "Disillusionment",
+          "gift": "Innocence",
+          "description": "Disillusionment: burned in youth, one withdraws into detachment. The gift — innocence and wonder."
+        }
+      }
+    },
+    "iq": {
+      "name": "IQ",
+      "step_title": "The Sphere of IQ",
+      "planet": "Venus",
+      "side": "personality",
+      "moment": "14–21 (mental)",
+      "question": "Where does my mind trip up my relationships?",
+      "description": "The mind looking at its own mechanics. The patterns here are a reaction to the emotional conditioning of youth, fixed by the age of 21. The shadow is defending a position; the gift is a mind able to see other people's patterns without knowing their profile — hence «compassion instead of judgment». The six lines are six styles of thinking. IQ is psychology: a picture of the world.",
+      "lines": {
+        "1": {
+          "name": "Contemplative mind (secretive)",
+          "description": ""
+        },
+        "2": {
+          "name": "Brilliant mind (provocative)",
+          "description": ""
+        },
+        "3": {
+          "name": "Flexible mind (elusive)",
+          "description": ""
+        },
+        "4": {
+          "name": "Influential mind (rigid)",
+          "description": ""
+        },
+        "5": {
+          "name": "Practical mind (defensive)",
+          "description": ""
+        },
+        "6": {
+          "name": "Objective mind (absent)",
+          "description": ""
+        }
+      }
+    },
+    "eq": {
+      "name": "EQ",
+      "step_title": "The Sphere of EQ",
+      "planet": "Mars",
+      "side": "personality",
+      "moment": "7–14 (emotional)",
+      "question": "Where do I close down, and how does it look from the outside?",
+      "description": "Emotional strategies of defence and boundaries. It is imprinted earlier than IQ, and is therefore deeper and less conscious. EQ is ideology: the basic emotional approach from which behaviour is built. The six lines are a ladder from self-esteem to reverence. Line 2 holds more anger than the others, and it comes out instantly; line 4 uses cruelty as defence, often behind someone's back; line 6 is either the zenith or exile.",
+      "lines": {
+        "1": {
+          "name": "Self-respect / Self-sabotage",
+          "description": ""
+        },
+        "2": {
+          "name": "Politeness / Aggression",
+          "description": ""
+        },
+        "3": {
+          "name": "Compassion / Apathy",
+          "description": ""
+        },
+        "4": {
+          "name": "Kindness / Cruelty",
+          "description": ""
+        },
+        "5": {
+          "name": "Respect / Disrespect",
+          "description": ""
+        },
+        "6": {
+          "name": "Reverence / Alienation",
+          "description": ""
+        }
+      }
+    },
+    "sq": {
+      "name": "SQ",
+      "step_title": "The Sphere of SQ",
+      "planet": "Venus",
+      "side": "design",
+      "moment": "beginning of the 3rd trimester / 0–7 (physical)",
+      "question": "What is the quality of my love?",
+      "description": "Six qualities the child lacked; they are sought for a lifetime, and role models are chosen by them. This is the spiritual factor — the centre of the whole sequence. Line 5 carries the potential for global influence, which is why the child needs true teachers. Line 6 is an «iceberg»: most of it lies beneath the surface, hence the theme of time.",
+      "lines": {
+        "1": {
+          "name": "Safety (rhythm, routine)",
+          "description": ""
+        },
+        "2": {
+          "name": "Freedom (wildness, boundaries)",
+          "description": ""
+        },
+        "3": {
+          "name": "Pleasure (adventure, understanding)",
+          "description": ""
+        },
+        "4": {
+          "name": "Belonging (kinship, community)",
+          "description": ""
+        },
+        "5": {
+          "name": "Mentorship (a whole role model)",
+          "description": ""
+        },
+        "6": {
+          "name": "Patience (time and space)",
+          "description": ""
+        }
+      }
+    },
+    "core": {
+      "name": "Core",
+      "step_title": "The Sphere of the Core",
+      "planet": "Mars",
+      "side": "design",
+      "moment": "conception",
+      "question": "What would life be like without suffering?",
+      "description": "The root of the wound, the most impersonal level. Here it is not «my story» but an archetype that the person carries on behalf of everyone. Three scales of a single wound: personal (the six lines), tribal and racial (terror, rage, panic, hatred, delusion, indifference) and planetary (disease, violence, greed, poverty, war, apathy). The Core is directly linked to Purpose: the whole Venus Sequence is folded into the Core, and the Core is the gateway into the Pearl Sequence.",
+      "lines": {
+        "1": {
+          "name": "Suppression / Sincerity",
+          "shadow": "Suppression",
+          "gift": "Sincerity",
+          "description": ""
+        },
+        "2": {
+          "name": "Denial / Lightness",
+          "shadow": "Denial",
+          "gift": "Lightness",
+          "description": ""
+        },
+        "3": {
+          "name": "Shame / Humour",
+          "shadow": "Shame",
+          "gift": "Humour",
+          "description": ""
+        },
+        "4": {
+          "name": "Rejection / Gentleness",
+          "shadow": "Rejection",
+          "gift": "Gentleness",
+          "description": ""
+        },
+        "5": {
+          "name": "Guilt / Forgiveness",
+          "shadow": "Guilt",
+          "gift": "Forgiveness",
+          "description": ""
+        },
+        "6": {
+          "name": "Separation / Care",
+          "shadow": "Separation",
+          "gift": "Care",
+          "description": ""
+        }
+      }
+    }
+  },
+  "passages": {
+    "11": {
+      "title": "Introduction",
+      "kind": "introduction",
+      "gates": [13],
+      "description": "Tuning the ear: the path from discord to empathy. Getting stuck — deafness to good news, pessimism as a background tone."
+    },
+    "12": {
+      "title": "The Dharma Passage",
+      "kind": "dharma",
+      "gates": [22],
+      "description": "The bridge from the physical plane to the astral; here fate enters life. The gift of the 22nd — Gratitude: it works in any situation. Getting stuck — cynicism, refusing to acknowledge that what happens is one's own."
+    },
+    "15": {
+      "title": "The Karma Passage",
+      "kind": "karma",
+      "gates": [47],
+      "description": "Karma is the fuel of transformation. Every union carries its own karmic package; the essence of a union is not the union but what it teaches. Getting stuck — breaking before completion: the same karma will return in the next alliance, in another form."
+    },
+    "17": {
+      "title": "The Mind Passage",
+      "kind": "mind",
+      "gates": [6, 63],
+      "description": "The boundary between mind and emotions; reasonableness is the balance of Mars and Venus. Gate 6 is about defence: final freedom is a state of defenselessness. Getting stuck — a mind that holds back emotions; defending a position instead of making contact."
+    },
+    "19": {
+      "title": "The Love Passage",
+      "kind": "love",
+      "gates": [2, 37],
+      "description": "The path of love instead of the path of meditation: relationships as fuel, not as an obstacle. Gate 2 is the archetype of feminine receptivity, gate 37 the inner balance of masculine and feminine. Getting stuck — trying to solve through relationships what is solved by surrender."
+    },
+    "21": {
+      "title": "The Realization Passage",
+      "kind": "realization",
+      "gates": [25, 60],
+      "description": "Returning to the single point (deep in the belly), releasing structures, meanings and identity. Getting stuck — clinging to the personality; the «mystical death» is postponed."
+    },
+    "23": {
+      "title": "Integration",
+      "kind": "integration",
+      "gates": [64],
+      "description": "Assembly: how to live with an open heart in ordinary life. Getting stuck — remaining at the level of insights without changes in behaviour."
+    }
+  },
+  "practice": {
+    "phases": "Challenge → Breakthrough → Stabilization",
+    "phases_description": "The same triad operates at every transition. Getting stuck — remaining in the challenge without passing through the breakthrough; then the next sphere is loaded more heavily.",
+    "description": "The order of the steps is not mandatory: one can go backwards and return. The first shift takes from nine months of work; rewriting the prenatal pattern takes seven years; the seven-year cycles are a metaphor for stages, not a calendar. The Ring of Matter: 57 (conception/womb), 46 (0–7), 18 (7–14), 48 (14–21)."
+  }
+}
