@@ -33,10 +33,16 @@ $Repo = "nimblemo/astro-hd"
 $App = "astro-hd"
 $Headers = @{ "User-Agent" = "astro-hd-install" }
 
-if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne "X64") {
-    throw "No prebuilt binary for $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture); only x86_64-pc-windows-msvc is published."
+$Arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+if (-not $Arch) {
+    try { $Arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() } catch { $Arch = "unknown" }
 }
-$Target = "x86_64-pc-windows-msvc"
+
+switch ($Arch.ToUpperInvariant()) {
+    "AMD64" { $Target = "x86_64-pc-windows-msvc" }
+    "X64" { $Target = "x86_64-pc-windows-msvc" }
+    default { throw "No prebuilt binary for architecture '$Arch'; only x86_64-pc-windows-msvc is published." }
+}
 
 if (-not $PSBoundParameters.ContainsKey("InstallDir")) {
     # Re-running the script updates the binary in place.
