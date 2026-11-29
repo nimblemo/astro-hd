@@ -67,49 +67,49 @@ if (Test-Path $Dest) {
 
 if ($CurrentVersion -eq $Version.TrimStart("v")) {
     Write-Host "$App $Version is already installed at $Dest"
-    return
-}
-
-if ($CurrentVersion) {
-    Write-Host "updating $App $CurrentVersion -> $Version at $Dest"
 }
 else {
-    Write-Host "installing $App $Version to $Dest"
-}
+    if ($CurrentVersion) {
+        Write-Host "updating $App $CurrentVersion -> $Version at $Dest"
+    }
+    else {
+        Write-Host "installing $App $Version to $Dest"
+    }
 
-$Name = "$App-$Version-$Target.exe"
-$Base = "https://github.com/$Repo/releases/download/$Version"
-$TmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("astro-hd-install-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $TmpDir | Out-Null
+    $Name = "$App-$Version-$Target.exe"
+    $Base = "https://github.com/$Repo/releases/download/$Version"
+    $TmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("astro-hd-install-" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $TmpDir | Out-Null
 
-try {
-    $Binary = Join-Path $TmpDir $Name
-    $Checksum = Join-Path $TmpDir "$Name.sha256"
-
-    Invoke-WebRequest -Uri "$Base/$Name" -OutFile $Binary -UseBasicParsing
-    Invoke-WebRequest -Uri "$Base/$Name.sha256" -OutFile $Checksum -UseBasicParsing
-
-    $Expected = ((Get-Content $Checksum -Raw).Trim() -split '\s+')[0].ToUpperInvariant()
-    $Actual = (Get-FileHash -Path $Binary -Algorithm SHA256).Hash.ToUpperInvariant()
-    if ($Actual -ne $Expected) { throw "Checksum mismatch for $Name" }
-
-    New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     try {
-        Move-Item -Path $Binary -Destination $Dest -Force
-    }
-    catch {
-        throw "Could not replace $Dest - close any running astro-hd process and retry."
-    }
-}
-finally {
-    Remove-Item -Path $TmpDir -Recurse -Force -ErrorAction SilentlyContinue
-}
+        $Binary = Join-Path $TmpDir $Name
+        $Checksum = Join-Path $TmpDir "$Name.sha256"
 
-if ($CurrentVersion) {
-    Write-Host "updated $App $CurrentVersion -> $Version at $Dest"
-}
-else {
-    Write-Host "installed $App $Version at $Dest"
+        Invoke-WebRequest -Uri "$Base/$Name" -OutFile $Binary -UseBasicParsing
+        Invoke-WebRequest -Uri "$Base/$Name.sha256" -OutFile $Checksum -UseBasicParsing
+
+        $Expected = ((Get-Content $Checksum -Raw).Trim() -split '\s+')[0].ToUpperInvariant()
+        $Actual = (Get-FileHash -Path $Binary -Algorithm SHA256).Hash.ToUpperInvariant()
+        if ($Actual -ne $Expected) { throw "Checksum mismatch for $Name" }
+
+        New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+        try {
+            Move-Item -Path $Binary -Destination $Dest -Force
+        }
+        catch {
+            throw "Could not replace $Dest - close any running astro-hd process and retry."
+        }
+    }
+    finally {
+        Remove-Item -Path $TmpDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    if ($CurrentVersion) {
+        Write-Host "updated $App $CurrentVersion -> $Version at $Dest"
+    }
+    else {
+        Write-Host "installed $App $Version at $Dest"
+    }
 }
 
 if (-not $NoPathUpdate) {
