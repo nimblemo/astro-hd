@@ -190,7 +190,7 @@ Files are named `astro-hd-v<VERSION>-<TARGET>` (`astro-hd-v<VERSION>-<TARGET>.ex
 ### Linux / macOS
 
 ```bash
-VERSION=0.5.0
+VERSION=0.6.0
 TARGET=x86_64-unknown-linux-gnu   # see the table above for other platforms
 BIN="astro-hd-v${VERSION}-${TARGET}"
 BASE="https://github.com/nimblemo/astro-hd/releases/download/v${VERSION}"
@@ -206,7 +206,7 @@ sudo install -m 755 "${BIN}" /usr/local/bin/astro-hd
 ### Windows (PowerShell)
 
 ```powershell
-$Version = "0.5.0"
+$Version = "0.6.0"
 $Bin = "astro-hd-v$Version-x86_64-pc-windows-msvc.exe"
 $Base = "https://github.com/nimblemo/astro-hd/releases/download/v$Version"
 
@@ -225,7 +225,7 @@ $env:Path += ";$env:LOCALAPPDATA\astro-hd"   # add permanently via System Proper
 ## From the Git repository
 
 ```bash
-cargo install --git https://github.com/nimblemo/astro-hd --tag v0.5.0
+cargo install --git https://github.com/nimblemo/astro-hd --tag v0.6.0
 ```
 
 ## From source
@@ -381,8 +381,8 @@ Releases are automated by GitHub Actions:
 2. In this repository, bump `version` in `Cargo.toml`, refresh `Cargo.lock` (`cargo update -p astro-rust`), commit, and push a matching tag:
 
    ```bash
-   git tag v0.5.0
-   git push origin v0.5.0
+   git tag v0.6.0
+   git push origin v0.6.0
    ```
 
 3. The `Release` workflow then:
