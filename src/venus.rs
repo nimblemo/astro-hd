@@ -188,7 +188,11 @@ mod tests {
                     .spheres
                     .get(key)
                     .unwrap_or_else(|| panic!("missing sphere data: {lang}/{key}"));
-                assert_eq!(sphere.lines.len(), 6, "sphere {lang}/{key} must have 6 lines");
+                assert_eq!(
+                    sphere.lines.len(),
+                    6,
+                    "sphere {lang}/{key} must have 6 lines"
+                );
                 assert!(!sphere.question.is_empty());
                 assert!(!sphere.description.is_empty());
             }
