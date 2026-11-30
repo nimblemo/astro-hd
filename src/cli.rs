@@ -1025,6 +1025,11 @@ fn write_gene_keys(out: &mut String, chart: &HdChart, plain: bool, detail: Detai
                 true,
             ),
             add_style(
+                Cell::new(rust_i18n::t!("cli.label.planet").as_ref()),
+                tc_coral,
+                true,
+            ),
+            add_style(
                 Cell::new(rust_i18n::t!("cli.label.shadow").as_ref()),
                 tc_coral,
                 true,
@@ -1058,10 +1063,15 @@ fn write_gene_keys(out: &mut String, chart: &HdChart, plain: bool, detail: Detai
             .as_ref()
             .map(|a| a.name.clone())
             .unwrap_or_else(|| placeholder.clone());
+        let planet = match (&gk.planet_symbol, &gk.planet) {
+            (Some(symbol), Some(name)) => format!("{} {}", symbol, name),
+            _ => placeholder.clone(),
+        };
 
         table.add_row(vec![
             add_style(Cell::new(gk.key.to_string()), tc_gold, true),
             add_style(Cell::new(&gk.name), tc_teal, false),
+            add_style(Cell::new(&planet), tc_teal, false),
             add_style(Cell::new(&shadow), tc_beige, false),
             add_style(Cell::new(&gift), tc_beige, false),
             add_style(Cell::new(&siddhi), tc_beige, false),
@@ -1107,6 +1117,13 @@ fn write_gene_keys(out: &mut String, chart: &HdChart, plain: bool, detail: Detai
                 rust_i18n::t!("cli.label.partner"),
                 partner
             ));
+        }
+        if let Some(planet) = &gk.planet {
+            let planet_label = match &gk.planet_symbol {
+                Some(symbol) => format!("{} {}", symbol, planet),
+                None => planet.clone(),
+            };
+            title.push_str(&format!(" · {}", planet_label));
         }
         writeln!(out, "\n  {}", title.color(gold).bold()).unwrap();
 
@@ -1885,16 +1902,17 @@ fn write_venus(out: &mut String, chart: &HdChart, plain: bool, detail: DetailLev
     }
 }
 
-/// Key column for a Venus step: "48.6" for spheres, "6 + 63" for passages.
+/// Key column for a Venus step: "⊕ 48.6" for spheres, "6 + 63" for passages.
 fn step_key_label(step: &crate::models::VenusStep, venus: &crate::models::VenusSequence) -> String {
     if let Some(sphere) = step
         .sphere
         .as_ref()
         .and_then(|key| venus.spheres.iter().find(|s| &s.key == key))
     {
+        let key = format!("{} {}", sphere.planet_symbol, sphere.key_line);
         match sphere.gate_name.as_deref() {
-            Some(name) if !name.is_empty() => format!("{} {}", sphere.key_line, name),
-            _ => sphere.key_line.clone(),
+            Some(name) if !name.is_empty() => format!("{} {}", key, name),
+            _ => key,
         }
     } else {
         step.gates

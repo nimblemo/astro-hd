@@ -80,7 +80,7 @@ The report is assembled from independent blocks (scenarios), always rendered in 
 | `variables` | Motivation, Vision, Environment, Diet |
 | `relationships` | Fears, sexuality and love by gate |
 | `business` | Business keys for active gates |
-| `genekeys` | Gene Keys of active gates: shadow, gift and siddhi, ordered by planet significance |
+| `genekeys` | Gene Keys of active gates with their activating planet: shadow, gift and siddhi, ordered by planet significance |
 | `venus` | Venus Sequence: six spheres and steps 11–23 |
 
 `--detail compact` drops the optional descriptions (core, incarnation, channels, planets, genekeys, venus, centers, circuits).

@@ -230,6 +230,11 @@ pub struct GeneKeyInfo {
     pub gate: u8,
     pub key: u8,
     pub name: String,
+    /// Most significant planet activating the gate.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub planet: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub planet_symbol: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub partner: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]

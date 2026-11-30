@@ -576,15 +576,21 @@ fn build_gene_keys(
     // Order gates by the significance of the planet that activates them
     // (the same HD planet order as in the main planets table).
     let planet_order = HdPlanet::all();
+    // The most significant planet activating a gate, if it is in the chart.
+    let activating_planet = |gate_id: u8| -> Option<HdPlanet> {
+        planet_order.iter().copied().find(|planet| {
+            pers_gates
+                .iter()
+                .chain(des_gates.iter())
+                .any(|(p, gp)| p == planet && gp.gate == gate_id)
+        })
+    };
+
     let mut gates_with_rank: Vec<(usize, u8)> = active_gates
         .iter()
         .map(|gate_id| {
-            let rank = pers_gates
-                .iter()
-                .chain(des_gates.iter())
-                .filter(|(_, gp)| gp.gate == *gate_id)
-                .filter_map(|(planet, _)| planet_order.iter().position(|p| p == planet))
-                .min()
+            let rank = activating_planet(*gate_id)
+                .and_then(|planet| planet_order.iter().position(|p| *p == planet))
                 .unwrap_or(usize::MAX);
             (rank, *gate_id)
         })
@@ -593,7 +599,14 @@ fn build_gene_keys(
 
     gates_with_rank
         .into_iter()
-        .filter_map(|(_, gate_id)| build_gene_key(gate_id, db, with_descriptions))
+        .filter_map(|(_, gate_id)| {
+            let mut gene_key = build_gene_key(gate_id, db, with_descriptions)?;
+            if let Some(planet) = activating_planet(gate_id) {
+                gene_key.planet = Some(planet.name());
+                gene_key.planet_symbol = Some(planet.symbol());
+            }
+            Some(gene_key)
+        })
         .collect()
 }
 
@@ -607,6 +620,8 @@ fn build_gene_key(gate_id: u8, db: &HdDatabase, with_descriptions: bool) -> Opti
         gate: gate_id,
         key: gate_id,
         name: gene_key.name.clone().unwrap_or_default(),
+        planet: None,
+        planet_symbol: None,
         partner: gene_key.partner,
         shadow: gene_key.shadow.as_ref().map(|shadow| GeneKeyShadow {
             name: shadow.name.clone().unwrap_or_default(),
