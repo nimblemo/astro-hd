@@ -5,7 +5,6 @@ edition = "2021"
 description = "Human Design CLI — calculate a Human Design chart from birth date, time and UTC offset"
 license = "MIT"
 repository = "https://github.com/nimblemo/astro-hd"
-homepage = "https://github.com/nimblemo/astro-hd"
 documentation = "https://docs.rs/astro-hd"
 readme = "README.md"
 keywords = ["human-design", "astrology", "cli", "astronomy", "chart"]

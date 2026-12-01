@@ -313,11 +313,7 @@ pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
         ),
         "variables" => (
             DetailLevel::Detailed,
-            ScenarioSet::new([
-                Scenario::Core,
-                Scenario::Definition,
-                Scenario::Variables,
-            ]),
+            ScenarioSet::new([Scenario::Core, Scenario::Definition, Scenario::Variables]),
         ),
         _ => return None,
     };

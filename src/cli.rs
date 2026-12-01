@@ -575,7 +575,12 @@ fn write_main_info(out: &mut String, chart: &HdChart) {
             } else {
                 rust_i18n::t!("cli.label.design_side")
             };
-            let mut text = format!("{} {} ({})", rust_i18n::t!("cli.label.line"), line.line, side);
+            let mut text = format!(
+                "{} {} ({})",
+                rust_i18n::t!("cli.label.line"),
+                line.line,
+                side
+            );
             if !line.name.is_empty() {
                 text.push_str(&format!(": {}", line.name));
             }
@@ -710,7 +715,12 @@ fn write_definition(out: &mut String, chart: &HdChart) {
 
     if !definition.bridges.is_empty() {
         writeln!(out).unwrap();
-        writeln!(out, "  {}", label_color(&rust_i18n::t!("cli.label.bridges"))).unwrap();
+        writeln!(
+            out,
+            "  {}",
+            label_color(&rust_i18n::t!("cli.label.bridges"))
+        )
+        .unwrap();
         for bridge in &definition.bridges {
             let mut line = format!(
                 "    {} ({}) ↔ {} ({}): {} {}",
@@ -1037,7 +1047,7 @@ fn write_centers(out: &mut String, chart: &HdChart, plain: bool) {
                 parts.push(dist.clone());
             }
             row.push(add_style(
-                Cell::new(&parts.join("\n\n")),
+                Cell::new(parts.join("\n\n")),
                 description_color,
                 false,
             ));
@@ -1219,10 +1229,7 @@ fn write_planet_descriptions(out: &mut String, chart: &HdChart) {
         return;
     }
 
-    let has_planet_meanings = chart
-        .personality
-        .iter()
-        .any(|p| p.planet_meaning.is_some());
+    let has_planet_meanings = chart.personality.iter().any(|p| p.planet_meaning.is_some());
     if has_planet_meanings {
         writeln!(
             out,

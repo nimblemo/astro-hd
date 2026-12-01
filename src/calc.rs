@@ -930,7 +930,12 @@ fn zodiac_symbol_from_key(key: &str) -> String {
 
 /// Connected areas of defined centers: one area per definition group.
 fn connected_centers(defined: &HashSet<Center>, channels: &[ChannelDef]) -> Vec<Vec<Center>> {
-    let order = |c: &Center| Center::all().iter().position(|x| x == c).unwrap_or(usize::MAX);
+    let order = |c: &Center| {
+        Center::all()
+            .iter()
+            .position(|x| x == c)
+            .unwrap_or(usize::MAX)
+    };
     let mut seen: HashSet<Center> = HashSet::new();
     let mut groups: Vec<Vec<Center>> = Vec::new();
 
@@ -995,7 +1000,7 @@ fn build_definition(
         .map(|(index, group_centers)| {
             let mut gates: Vec<u8> = group_centers
                 .iter()
-                .flat_map(|c| centers::gates_for_center(c))
+                .flat_map(centers::gates_for_center)
                 .filter(|g| active_gates.contains(g))
                 .collect();
             gates.sort_unstable();
@@ -1008,10 +1013,7 @@ fn build_definition(
 
             DefinitionGroup {
                 index,
-                centers: group_centers
-                    .iter()
-                    .map(|c| center_name(db, *c))
-                    .collect(),
+                centers: group_centers.iter().map(|c| center_name(db, *c)).collect(),
                 gates,
                 channels,
             }
@@ -1088,11 +1090,7 @@ fn gate_name(db: &HdDatabase, gate: u8) -> String {
         .unwrap_or_else(|| gate.to_string())
 }
 
-fn channel_data<'a>(
-    db: &'a HdDatabase,
-    gate_a: u8,
-    gate_b: u8,
-) -> Option<&'a database::ChannelData> {
+fn channel_data(db: &HdDatabase, gate_a: u8, gate_b: u8) -> Option<&database::ChannelData> {
     let (min, max) = if gate_a < gate_b {
         (gate_a, gate_b)
     } else {
