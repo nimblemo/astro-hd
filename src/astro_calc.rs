@@ -39,6 +39,25 @@ pub enum HdPlanet {
 }
 
 impl HdPlanet {
+    /// Stable English key used by the reference database.
+    pub fn key(&self) -> &'static str {
+        match self {
+            HdPlanet::Sun => "Sun",
+            HdPlanet::Earth => "Earth",
+            HdPlanet::Moon => "Moon",
+            HdPlanet::NorthNode => "NorthNode",
+            HdPlanet::SouthNode => "SouthNode",
+            HdPlanet::Mercury => "Mercury",
+            HdPlanet::Venus => "Venus",
+            HdPlanet::Mars => "Mars",
+            HdPlanet::Jupiter => "Jupiter",
+            HdPlanet::Saturn => "Saturn",
+            HdPlanet::Uranus => "Uranus",
+            HdPlanet::Neptune => "Neptune",
+            HdPlanet::Pluto => "Pluto",
+        }
+    }
+
     pub fn symbol(&self) -> String {
         match self {
             HdPlanet::Sun => "☉",

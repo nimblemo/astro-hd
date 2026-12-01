@@ -72,9 +72,10 @@ The report is assembled from independent blocks (scenarios), always rendered in 
 | Scenario | Content |
 | :--- | :--- |
 | `core` | Date, Type, Profile, Authority, Strategy |
+| `definition` | Definition type (none, single, split, triple or quadruple) with its groups, centers, gates, channels, bridges between groups and hanging gates |
 | `incarnation` | Incarnation Cross with its four gates; `--detail detailed` adds the cross and gate descriptions |
-| `centers` | Centers with normal/distorted behavior |
-| `channels` | Active channels |
+| `centers` | Centers with their role, active gates, channels and normal/distorted behavior |
+| `channels` | Active channels with centers and circuit |
 | `planets` | Combined Design/Personality planet table; `--detail detailed` adds gate/line descriptions |
 | `circuits` | Circuit scores |
 | `variables` | Motivation, Vision, Environment, Diet |
@@ -90,12 +91,12 @@ Built-in topics:
 | Topic | Description | Scenarios | Detail |
 | :--- | :--- | :--- | :--- |
 | `full` | All blocks with descriptions (default output) | all scenarios | detailed |
-| `core` | Identity and bodygraph mechanics | core, centers, channels, planets, circuits | detailed |
-| `career` | Core plus business gates (work, money) | core, centers, channels, planets, circuits, business | detailed |
-| `psyche` | Core plus relationships (fear, sexuality, love) and centers | core, centers, relationships | detailed |
-| `genekeys` | Core plus planets, Gene Keys, channels and circuits | core, channels, planets, genekeys, circuits | detailed |
-| `venus` | The Gene Keys set plus the Venus Sequence | core, channels, planets, genekeys, venus, circuits | detailed |
-| `variables` | Core plus variables (motivation, vision, environment, diet) | core, variables | detailed |
+| `core` | Identity and bodygraph mechanics | core, definition, centers, channels, planets, circuits | detailed |
+| `career` | Core plus business gates (work, money) | core, definition, centers, channels, planets, circuits, business | detailed |
+| `psyche` | Core plus relationships (fear, sexuality, love) and centers | core, definition, centers, relationships | detailed |
+| `genekeys` | Core plus planets, Gene Keys, channels and circuits | core, definition, channels, planets, genekeys, circuits | detailed |
+| `venus` | The Gene Keys set plus the Venus Sequence | core, definition, channels, planets, genekeys, venus, circuits | detailed |
+| `variables` | Core plus variables (motivation, vision, environment, diet) | core, definition, variables | detailed |
 
 JSON and YAML output always contain the full chart; scenarios affect only the table.
 

@@ -408,6 +408,7 @@ fn build_table_string(chart: &HdChart, plain: bool, options: &RenderOptions) -> 
     for scenario in options.scenarios.iter() {
         match scenario {
             Scenario::Core => write_main_info(&mut out, chart),
+            Scenario::Definition => write_definition(&mut out, chart),
             Scenario::Incarnation => write_incarnation(&mut out, chart, plain, options.detail),
             Scenario::Business => {
                 if let Some(ref biz) = chart.business {
@@ -519,6 +520,42 @@ fn write_main_info(out: &mut String, chart: &HdChart) {
     if let Some(ref desc) = chart.type_description {
         write_wrapped(out, desc, 4, Some(desc_color), false);
     }
+    if let Some(ref signature) = chart.type_signature {
+        writeln!(
+            out,
+            "    {} {}",
+            label_color(&rust_i18n::t!("cli.label.signature")),
+            signature
+        )
+        .unwrap();
+    }
+    if let Some(ref not_self) = chart.type_not_self {
+        writeln!(
+            out,
+            "    {} {}",
+            label_color(&rust_i18n::t!("cli.label.not_self")),
+            not_self
+        )
+        .unwrap();
+    }
+    if let Some(ref aura) = chart.type_aura {
+        writeln!(
+            out,
+            "    {} {}",
+            label_color(&rust_i18n::t!("cli.label.aura")),
+            aura
+        )
+        .unwrap();
+    }
+    if let Some(ref share) = chart.type_population {
+        writeln!(
+            out,
+            "    {} {}",
+            label_color(&rust_i18n::t!("cli.label.population")),
+            share
+        )
+        .unwrap();
+    }
     writeln!(out).unwrap(); // Empty line after item
 
     writeln!(
@@ -531,6 +568,23 @@ fn write_main_info(out: &mut String, chart: &HdChart) {
     if let Some(ref desc) = chart.profile_description {
         write_wrapped(out, desc, 4, Some(desc_color), false);
     }
+    if let Some(ref lines) = chart.profile_lines {
+        for line in lines {
+            let side = if line.side == "personality" {
+                rust_i18n::t!("cli.label.personality_side")
+            } else {
+                rust_i18n::t!("cli.label.design_side")
+            };
+            let mut text = format!("{} {} ({})", rust_i18n::t!("cli.label.line"), line.line, side);
+            if !line.name.is_empty() {
+                text.push_str(&format!(": {}", line.name));
+            }
+            if let Some(ref theme) = line.theme {
+                text.push_str(&format!(" — {}", theme));
+            }
+            writeln!(out, "    {}", text).unwrap();
+        }
+    }
     writeln!(out).unwrap(); // Empty line after item
 
     writeln!(
@@ -542,6 +596,35 @@ fn write_main_info(out: &mut String, chart: &HdChart) {
     .unwrap();
     if let Some(ref desc) = chart.authority_description {
         write_wrapped(out, desc, 4, Some(desc_color), false);
+    }
+    if let Some(ref timeframe) = chart.authority_timeframe {
+        writeln!(
+            out,
+            "    {} {}",
+            label_color(&rust_i18n::t!("cli.label.timeframe")),
+            timeframe
+        )
+        .unwrap();
+    }
+    if let Some(ref questions) = chart.authority_questions {
+        for question in questions {
+            writeln!(
+                out,
+                "    {}: {}",
+                label_color(&rust_i18n::t!("cli.label.question")),
+                question
+            )
+            .unwrap();
+        }
+    }
+    if let Some(ref avoid) = chart.authority_avoid {
+        writeln!(
+            out,
+            "    {} {}",
+            label_color(&rust_i18n::t!("cli.label.avoid")),
+            avoid
+        )
+        .unwrap();
     }
     writeln!(out).unwrap(); // Empty line after item
 
@@ -556,6 +639,135 @@ fn write_main_info(out: &mut String, chart: &HdChart) {
         write_wrapped(out, desc, 4, Some(desc_color), false);
     }
     writeln!(out).unwrap(); // Empty line after item
+}
+
+fn write_definition(out: &mut String, chart: &HdChart) {
+    let Some(definition) = chart.definition.as_ref() else {
+        return;
+    };
+
+    writeln!(
+        out,
+        "\n{}",
+        rust_i18n::t!("cli.section.definition")
+            .truecolor(95, 158, 160)
+            .bold()
+    )
+    .unwrap();
+    writeln!(out).unwrap();
+
+    let label_color = |s: &str| s.truecolor(255, 160, 122);
+    let value_color = |s: &str| s.truecolor(255, 215, 0);
+    let desc_color = colored::Color::TrueColor {
+        r: 230,
+        g: 228,
+        b: 208,
+    };
+
+    writeln!(
+        out,
+        "  {} {}",
+        label_color(&rust_i18n::t!("cli.label.definition")),
+        value_color(&definition.name).bold()
+    )
+    .unwrap();
+    if let Some(ref desc) = definition.description {
+        write_wrapped(out, desc, 4, Some(desc_color), false);
+    }
+
+    if !definition.groups.is_empty() {
+        writeln!(out).unwrap();
+        writeln!(out, "  {}", label_color(&rust_i18n::t!("cli.label.groups"))).unwrap();
+        for group in &definition.groups {
+            writeln!(
+                out,
+                "    {} #{}: {}",
+                rust_i18n::t!("cli.label.group"),
+                group.index + 1,
+                value_color(&group.centers.join(", "))
+            )
+            .unwrap();
+            if !group.gates.is_empty() {
+                writeln!(
+                    out,
+                    "        {}: {}",
+                    rust_i18n::t!("cli.label.gates"),
+                    join_gates(&group.gates)
+                )
+                .unwrap();
+            }
+            if !group.channels.is_empty() {
+                writeln!(
+                    out,
+                    "        {}: {}",
+                    rust_i18n::t!("cli.label.channels"),
+                    group.channels.join(", ")
+                )
+                .unwrap();
+            }
+        }
+    }
+
+    if !definition.bridges.is_empty() {
+        writeln!(out).unwrap();
+        writeln!(out, "  {}", label_color(&rust_i18n::t!("cli.label.bridges"))).unwrap();
+        for bridge in &definition.bridges {
+            let mut line = format!(
+                "    {} ({}) ↔ {} ({}): {} {}",
+                bridge.gate,
+                bridge.center,
+                bridge.partner_gate,
+                bridge.partner_center,
+                rust_i18n::t!("cli.label.channel"),
+                bridge.channel
+            );
+            if bridge.channel_name != bridge.channel {
+                line.push_str(&format!(" «{}»", bridge.channel_name));
+            }
+            if let Some((a, b)) = bridge.connects_groups {
+                line.push_str(&format!(
+                    " — {} #{} ↔ #{}",
+                    rust_i18n::t!("cli.label.connects_groups"),
+                    a + 1,
+                    b + 1
+                ));
+            }
+            writeln!(out, "{}", line).unwrap();
+        }
+    }
+
+    if !definition.hanging_gates.is_empty() {
+        writeln!(out).unwrap();
+        writeln!(
+            out,
+            "  {}",
+            label_color(&rust_i18n::t!("cli.label.electromagnetic"))
+        )
+        .unwrap();
+        for hanging in &definition.hanging_gates {
+            let mut line = format!(
+                "    {} ({}) ↔ {} ({}): {} {}",
+                hanging.gate,
+                hanging.center,
+                hanging.partner_gate,
+                hanging.partner_center,
+                rust_i18n::t!("cli.label.channel"),
+                hanging.channel
+            );
+            if hanging.channel_name != hanging.channel {
+                line.push_str(&format!(" «{}»", hanging.channel_name));
+            }
+            writeln!(out, "{}", line).unwrap();
+        }
+    }
+}
+
+fn join_gates(gates: &[u8]) -> String {
+    gates
+        .iter()
+        .map(|gate| gate.to_string())
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn write_channels(out: &mut String, chart: &HdChart, plain: bool) {
@@ -593,40 +805,37 @@ fn write_channels(out: &mut String, chart: &HdChart, plain: bool) {
         .set_content_arrangement(ContentArrangement::Dynamic)
         .set_width(output_width());
 
-    let mut headers = vec![
+    let header_style = |label: &str| {
         add_style(
-            Cell::new(&rust_i18n::t!("cli.label.channel")),
+            Cell::new(label),
             TableColor::Rgb {
                 r: 255,
                 g: 160,
                 b: 122,
             },
             true,
-        ), // Coral
-        add_style(
-            Cell::new(&rust_i18n::t!("cli.label.name")),
-            TableColor::Rgb {
-                r: 255,
-                g: 215,
-                b: 0,
-            },
-            true,
-        ), // Gold
+        )
+    };
+
+    let mut headers = vec![
+        header_style(&rust_i18n::t!("cli.label.channel")),
+        header_style(&rust_i18n::t!("cli.label.name")),
+        header_style(&rust_i18n::t!("cli.label.centers")),
+        header_style(&rust_i18n::t!("cli.label.circuit")),
     ];
     if has_descriptions {
-        headers.push(add_style(
-            Cell::new(&rust_i18n::t!("cli.label.description")),
-            TableColor::Rgb {
-                r: 255,
-                g: 160,
-                b: 122,
-            },
-            true,
-        )); // Coral
+        headers.push(header_style(&rust_i18n::t!("cli.label.description")));
     }
     table.set_header(headers);
 
     for ch in &chart.channels {
+        let centers = format!("{} → {}", ch.center_a, ch.center_b);
+        let circuit = match (ch.circuit.as_deref(), ch.sub_circuit.as_deref()) {
+            (Some(circuit), Some(sub)) => format!("{} / {}", circuit, sub),
+            (Some(circuit), None) => circuit.to_string(),
+            _ => "—".to_string(),
+        };
+
         let mut row = vec![
             add_style(
                 Cell::new(&ch.key),
@@ -646,6 +855,24 @@ fn write_channels(out: &mut String, chart: &HdChart, plain: bool) {
                 },
                 true,
             ), // Gold
+            add_style(
+                Cell::new(&centers),
+                TableColor::Rgb {
+                    r: 230,
+                    g: 228,
+                    b: 208,
+                },
+                false,
+            ),
+            add_style(
+                Cell::new(&circuit),
+                TableColor::Rgb {
+                    r: 230,
+                    g: 228,
+                    b: 208,
+                },
+                false,
+            ),
         ];
         if has_descriptions {
             let desc = ch.description.clone().unwrap_or_default();
@@ -693,33 +920,44 @@ fn write_centers(out: &mut String, chart: &HdChart, plain: bool) {
         .set_content_arrangement(ContentArrangement::Dynamic)
         .set_width(output_width());
 
-    table.set_header(vec![
+    let has_descriptions = chart
+        .centers
+        .iter()
+        .any(|c| c.description.is_some() || c.behavior_normal.is_some());
+
+    let header_style = |label: &str| {
         add_style(
-            Cell::new(&rust_i18n::t!("cli.label.center")),
+            Cell::new(label),
             TableColor::Rgb {
                 r: 255,
                 g: 160,
                 b: 122,
             },
             true,
-        ),
-        add_style(
-            Cell::new(&rust_i18n::t!("cli.label.status")),
-            TableColor::Rgb {
-                r: 255,
-                g: 160,
-                b: 122,
-            },
-            true,
-        ),
-    ]);
+        )
+    };
+
+    let mut headers = vec![
+        header_style(&rust_i18n::t!("cli.label.center")),
+        header_style(&rust_i18n::t!("cli.label.status")),
+        header_style(&rust_i18n::t!("cli.label.gates")),
+        header_style(&rust_i18n::t!("cli.label.channels")),
+    ];
+    if has_descriptions {
+        headers.push(header_style(&rust_i18n::t!("cli.label.description")));
+    }
+    table.set_header(headers);
+
     for center in &chart.centers {
-        let status = if center.defined {
+        let mut status = if center.defined {
             format!("● {}", rust_i18n::t!("cli.label.defined"))
         } else {
             format!("○ {}", rust_i18n::t!("cli.label.open"))
         };
-        let height_color = if center.defined {
+        if let Some(group) = center.definition_group {
+            status.push_str(&format!(" · #{}", group + 1));
+        }
+        let color = if center.defined {
             TableColor::Rgb {
                 r: 255,
                 g: 215,
@@ -728,36 +966,84 @@ fn write_centers(out: &mut String, chart: &HdChart, plain: bool) {
         } else {
             TableColor::DarkGrey
         }; // Gold for defined
-        let color = height_color;
 
-        // Combine behavior descriptions if available
-        let content = if let (Some(ref norm), Some(ref dist)) =
-            (&center.behavior_normal, &center.behavior_distorted)
-        {
-            format!("{}\n\n{}", norm, dist)
-        } else if let Some(ref beh) = center
-            .behavior_normal
-            .as_ref()
-            .or(center.behavior_distorted.as_ref())
-        {
-            // Fallback if only one exists (unlikely given calc.rs logic)
-            beh.to_string()
+        let description_color = TableColor::Rgb {
+            r: 230,
+            g: 228,
+            b: 208,
+        };
+        let gates = if center.gates.is_empty() {
+            "—".to_string()
         } else {
-            status.to_string()
+            join_gates(&center.gates)
+        };
+        let channels = if center.channels.is_empty() {
+            "—".to_string()
+        } else {
+            center.channels.join(", ")
         };
 
-        table.add_row(vec![
+        let mut row = vec![
             add_style(Cell::new(&center.name), color, true),
-            add_style(
-                Cell::new(&content),
-                TableColor::Rgb {
-                    r: 230,
-                    g: 228,
-                    b: 208,
-                },
+            add_style(Cell::new(&status), color, false),
+            add_style(Cell::new(&gates), description_color, false),
+            add_style(Cell::new(&channels), description_color, false),
+        ];
+
+        if has_descriptions {
+            let mut parts = Vec::new();
+            if let Some(ref desc) = center.description {
+                parts.push(desc.clone());
+            }
+
+            let mut meta = Vec::new();
+            if let Some(ref center_type) = center.center_type {
+                meta.push(format!(
+                    "{}: {}",
+                    rust_i18n::t!("cli.label.center_type"),
+                    center_type
+                ));
+            }
+            if let Some(ref biology) = center.biology {
+                meta.push(format!(
+                    "{}: {}",
+                    rust_i18n::t!("cli.label.biology"),
+                    biology
+                ));
+            }
+            if !meta.is_empty() {
+                parts.push(meta.join(" · "));
+            }
+
+            let meaning = if center.defined {
+                center.defined_meaning.as_ref()
+            } else {
+                center.open_meaning.as_ref()
+            };
+            if let Some(meaning) = meaning {
+                parts.push(meaning.clone());
+            }
+            if let Some(ref not_self) = center.not_self {
+                parts.push(format!(
+                    "{}: {}",
+                    rust_i18n::t!("cli.label.not_self"),
+                    not_self
+                ));
+            }
+            if let Some(ref norm) = center.behavior_normal {
+                parts.push(norm.clone());
+            }
+            if let Some(ref dist) = center.behavior_distorted {
+                parts.push(dist.clone());
+            }
+            row.push(add_style(
+                Cell::new(&parts.join("\n\n")),
+                description_color,
                 false,
-            ),
-        ]);
+            ));
+        }
+
+        table.add_row(row);
     }
     writeln!(out, "{}", table).unwrap();
 }
@@ -931,6 +1217,32 @@ fn write_planet_descriptions(out: &mut String, chart: &HdChart) {
 
     if !has_descriptions {
         return;
+    }
+
+    let has_planet_meanings = chart
+        .personality
+        .iter()
+        .any(|p| p.planet_meaning.is_some());
+    if has_planet_meanings {
+        writeln!(
+            out,
+            "\n{}",
+            rust_i18n::t!("cli.section.planet_roles")
+                .truecolor(95, 158, 160)
+                .bold()
+        )
+        .unwrap();
+        writeln!(out).unwrap();
+        for position in &chart.personality {
+            if let Some(ref meaning) = position.planet_meaning {
+                writeln!(
+                    out,
+                    "  {} {} — {}",
+                    position.planet_symbol, position.planet, meaning
+                )
+                .unwrap();
+            }
+        }
     }
 
     let term_width = output_width() as usize;

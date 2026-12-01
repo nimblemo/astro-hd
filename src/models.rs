@@ -31,12 +31,23 @@ pub struct PlanetPosition {
     pub gate_name: Option<String>,
     pub gate_description: Option<String>,
     pub line_description: Option<String>,
+    /// What this planet means inside an activation.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub planet_meaning: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ChannelInfo {
     pub key: String,
     pub name: String,
+    /// Center on the first end of the channel.
+    pub center_a: String,
+    /// Center on the second end of the channel.
+    pub center_b: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub circuit: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sub_circuit: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
 }
@@ -122,11 +133,94 @@ pub struct VenusSequence {
 #[derive(Debug, Clone, Serialize)]
 pub struct CenterInfo {
     pub name: String,
+    /// Center key, e.g. "sacral".
+    pub key: String,
     pub defined: bool,
+    /// What the center is responsible for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// How the center works when defined.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub defined_meaning: Option<String>,
+    /// How the center works when open.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub open_meaning: Option<String>,
+    /// Not-self theme of the open center.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_self: Option<String>,
+    /// Biological correlation.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub biology: Option<String>,
+    /// Pressure / awareness / motor / expression.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub center_type: Option<String>,
+    /// Active gates that belong to this center.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gates: Vec<u8>,
+    /// Active channels attached to this center.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub channels: Vec<String>,
+    /// Zero-based index of the definition area this center belongs to.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub definition_group: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub behavior_normal: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub behavior_distorted: Option<String>,
+}
+
+/// One connected area of defined centers (a definition group).
+#[derive(Debug, Clone, Serialize)]
+pub struct DefinitionGroup {
+    /// Zero-based group index.
+    pub index: usize,
+    pub centers: Vec<String>,
+    pub gates: Vec<u8>,
+    pub channels: Vec<String>,
+}
+
+/// A hanging gate and the channel it could complete with another person's activation.
+#[derive(Debug, Clone, Serialize)]
+pub struct HangingGateInfo {
+    pub gate: u8,
+    pub gate_name: String,
+    pub center: String,
+    /// The gate that is missing to complete the channel.
+    pub partner_gate: u8,
+    pub partner_center: String,
+    pub channel: String,
+    pub channel_name: String,
+    /// For bridges: the two definition groups the channel would connect.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub connects_groups: Option<(usize, usize)>,
+}
+
+/// Split definition, its groups and the gaps between them.
+#[derive(Debug, Clone, Serialize)]
+pub struct DefinitionInfo {
+    /// none, single, split, triple_split or quadruple_split.
+    pub kind: String,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    pub groups: Vec<DefinitionGroup>,
+    /// Hanging gates that would connect two different groups.
+    pub bridges: Vec<HangingGateInfo>,
+    /// Other hanging gates (potential electromagnetic channels with an open center).
+    pub hanging_gates: Vec<HangingGateInfo>,
+}
+
+/// One line of the profile: conscious (personality) or unconscious (design).
+#[derive(Debug, Clone, Serialize)]
+pub struct ProfileLineInfo {
+    /// "personality" or "design".
+    pub side: String,
+    pub line: u8,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub theme: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_self: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -139,12 +233,28 @@ pub struct HdChart {
     pub hd_type: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub type_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub type_signature: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub type_not_self: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub type_aura: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub type_population: Option<String>,
     pub profile: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub profile_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profile_lines: Option<Vec<ProfileLineInfo>>,
     pub authority: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub authority_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub authority_timeframe: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub authority_questions: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub authority_avoid: Option<String>,
     pub strategy: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub strategy_description: Option<String>,
@@ -157,6 +267,8 @@ pub struct HdChart {
     pub design: Vec<PlanetPosition>,
     pub channels: Vec<ChannelInfo>,
     pub centers: Vec<CenterInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub definition: Option<DefinitionInfo>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub business: Option<Vec<InfoItem>>,
     #[serde(skip_serializing_if = "Option::is_none")]

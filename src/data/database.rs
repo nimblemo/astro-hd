@@ -81,11 +81,78 @@ pub struct ChannelData {
     pub sub_circuit: Option<String>,
 }
 
-/// Meta-object (for types, profiles, etc.)
+/// Meta-object (profiles, crosses, etc.)
 #[derive(Debug, Deserialize, Clone)]
 pub struct MetaObject {
     pub name: String,
     pub description: String,
+}
+
+/// Type reference: mechanics plus the behavioral markers used in a reading.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct TypeData {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub signature: String,
+    #[serde(default)]
+    pub not_self: String,
+    #[serde(default)]
+    pub aura: String,
+    #[serde(default)]
+    pub strategy_short: String,
+    #[serde(default)]
+    pub population_share: String,
+}
+
+/// Generic line archetype (1–6) reused by profiles and gate lines.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct LineData {
+    pub name: String,
+    #[serde(default)]
+    pub theme: String,
+    #[serde(default)]
+    pub not_self: String,
+}
+
+/// Authority reference with the practical decision frame.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct AuthorityData {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub timeframe: String,
+    #[serde(default)]
+    pub questions: Vec<String>,
+    #[serde(default)]
+    pub avoid: String,
+}
+
+/// Meaning of a planet inside an activation.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct PlanetData {
+    pub name: String,
+    #[serde(default)]
+    pub meaning: String,
+}
+
+/// One incarnation cross: name, four gates, angle and quarter.
+#[derive(Debug, Deserialize, Clone, Default)]
+pub struct CrossData {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub gates: Vec<u8>,
+    #[serde(default)]
+    pub angle: String,
+    #[serde(default)]
+    pub quarter: String,
+    /// Where the cross geometry was taken from.
+    #[serde(default)]
+    pub source: String,
 }
 
 #[derive(Debug, Deserialize, Clone, Default)]
@@ -110,6 +177,18 @@ pub struct CenterData {
     pub name: String,
     #[serde(default)]
     pub description: String,
+    #[serde(default)]
+    pub defined_meaning: String,
+    #[serde(default)]
+    pub open_meaning: String,
+    #[serde(default)]
+    pub not_self: String,
+    #[serde(default)]
+    pub biology: String,
+    #[serde(default)]
+    pub center_type: String,
+    #[serde(default)]
+    pub gates: Vec<u8>,
     pub normal: String,
     pub distorted: String,
 }
@@ -129,11 +208,15 @@ pub struct HdDatabase {
     pub gates: HashMap<String, GateData>,
     pub channels: HashMap<String, ChannelData>,
     pub centers: HashMap<String, CenterData>,
-    pub types: HashMap<String, MetaObject>,
+    pub types: HashMap<String, TypeData>,
     pub profiles: HashMap<String, MetaObject>,
     #[serde(default)]
+    pub lines: HashMap<String, LineData>,
+    #[serde(default)]
     pub strategies: HashMap<String, String>,
-    pub authorities: HashMap<String, MetaObject>,
+    pub authorities: HashMap<String, AuthorityData>,
+    #[serde(default)]
+    pub planets: HashMap<String, PlanetData>,
     #[serde(default)]
     pub fears: HashMap<String, String>,
     #[serde(default)]
@@ -145,9 +228,12 @@ pub struct HdDatabase {
     #[serde(default)]
     pub vision: Option<PhsBlock>,
     #[serde(default)]
-    pub crosses: HashMap<String, MetaObject>,
+    pub crosses: HashMap<String, CrossData>,
     #[serde(default)]
     pub circuits: HashMap<String, CircuitMeta>,
+    /// Definition types: none, single, split, triple_split, quadruple_split.
+    #[serde(default)]
+    pub definitions: HashMap<String, MetaObject>,
 }
 
 /// Line text of a Venus Sequence sphere (1–6).

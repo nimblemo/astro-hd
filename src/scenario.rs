@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "snake_case")]
 pub enum Scenario {
     Core,
+    Definition,
     Incarnation,
     Centers,
     Channels,
@@ -27,8 +28,9 @@ pub enum Scenario {
 
 impl Scenario {
     /// Canonical render order (matches the original output layout).
-    pub const ALL: [Scenario; 11] = [
+    pub const ALL: [Scenario; 12] = [
         Scenario::Core,
+        Scenario::Definition,
         Scenario::Incarnation,
         Scenario::Business,
         Scenario::Channels,
@@ -44,6 +46,7 @@ impl Scenario {
     pub fn id(&self) -> &'static str {
         match self {
             Scenario::Core => "core",
+            Scenario::Definition => "definition",
             Scenario::Incarnation => "incarnation",
             Scenario::Centers => "centers",
             Scenario::Channels => "channels",
@@ -60,6 +63,7 @@ impl Scenario {
     pub fn title_key(&self) -> &'static str {
         match self {
             Scenario::Core => "scenario.core",
+            Scenario::Definition => "scenario.definition",
             Scenario::Incarnation => "scenario.incarnation",
             Scenario::Centers => "scenario.centers",
             Scenario::Channels => "scenario.channels",
@@ -154,6 +158,8 @@ impl Default for RenderOptions {
 #[derive(Debug, Clone, Copy)]
 pub struct ContentNeeds {
     pub core_descriptions: bool,
+    pub definition: bool,
+    pub definition_descriptions: bool,
     pub incarnation: bool,
     pub incarnation_descriptions: bool,
     pub channel_descriptions: bool,
@@ -176,6 +182,8 @@ impl ContentNeeds {
     pub fn full() -> Self {
         Self {
             core_descriptions: true,
+            definition: true,
+            definition_descriptions: true,
             incarnation: true,
             incarnation_descriptions: true,
             channel_descriptions: true,
@@ -198,6 +206,8 @@ impl ContentNeeds {
         let detailed = detail == DetailLevel::Detailed;
         Self {
             core_descriptions: detailed && scenarios.contains(Scenario::Core),
+            definition: scenarios.contains(Scenario::Definition),
+            definition_descriptions: detailed && scenarios.contains(Scenario::Definition),
             incarnation: scenarios.contains(Scenario::Incarnation),
             incarnation_descriptions: detailed && scenarios.contains(Scenario::Incarnation),
             channel_descriptions: detailed && scenarios.contains(Scenario::Channels),
@@ -250,6 +260,7 @@ pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
             DetailLevel::Detailed,
             ScenarioSet::new([
                 Scenario::Core,
+                Scenario::Definition,
                 Scenario::Centers,
                 Scenario::Channels,
                 Scenario::Planets,
@@ -260,6 +271,7 @@ pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
             DetailLevel::Detailed,
             ScenarioSet::new([
                 Scenario::Core,
+                Scenario::Definition,
                 Scenario::Centers,
                 Scenario::Channels,
                 Scenario::Planets,
@@ -269,12 +281,18 @@ pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
         ),
         "psyche" => (
             DetailLevel::Detailed,
-            ScenarioSet::new([Scenario::Core, Scenario::Centers, Scenario::Relationships]),
+            ScenarioSet::new([
+                Scenario::Core,
+                Scenario::Definition,
+                Scenario::Centers,
+                Scenario::Relationships,
+            ]),
         ),
         "genekeys" => (
             DetailLevel::Detailed,
             ScenarioSet::new([
                 Scenario::Core,
+                Scenario::Definition,
                 Scenario::Planets,
                 Scenario::GeneKeys,
                 Scenario::Channels,
@@ -285,6 +303,7 @@ pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
             DetailLevel::Detailed,
             ScenarioSet::new([
                 Scenario::Core,
+                Scenario::Definition,
                 Scenario::Planets,
                 Scenario::GeneKeys,
                 Scenario::Channels,
@@ -294,7 +313,11 @@ pub fn builtin_topic(name: &str) -> Option<(DetailLevel, ScenarioSet)> {
         ),
         "variables" => (
             DetailLevel::Detailed,
-            ScenarioSet::new([Scenario::Core, Scenario::Variables]),
+            ScenarioSet::new([
+                Scenario::Core,
+                Scenario::Definition,
+                Scenario::Variables,
+            ]),
         ),
         _ => return None,
     };
@@ -322,7 +345,14 @@ mod tests {
         assert_eq!(detail, DetailLevel::Detailed);
         assert_eq!(
             set.ids(),
-            vec!["core", "channels", "planets", "genekeys", "circuits"]
+            vec![
+                "core",
+                "definition",
+                "channels",
+                "planets",
+                "genekeys",
+                "circuits"
+            ]
         );
         let needs = ContentNeeds::for_output(&set, detail);
         assert!(needs.gene_keys);
@@ -332,7 +362,15 @@ mod tests {
         assert_eq!(detail, DetailLevel::Detailed);
         assert_eq!(
             set.ids(),
-            vec!["core", "channels", "planets", "genekeys", "venus", "circuits"]
+            vec![
+                "core",
+                "definition",
+                "channels",
+                "planets",
+                "genekeys",
+                "venus",
+                "circuits"
+            ]
         );
         let needs = ContentNeeds::for_output(&set, detail);
         assert!(needs.gene_keys);
@@ -343,7 +381,7 @@ mod tests {
     fn variables_topic_includes_core_and_variables() {
         let (detail, set) = builtin_topic("variables").unwrap();
         assert_eq!(detail, DetailLevel::Detailed);
-        assert_eq!(set.ids(), vec!["core", "variables"]);
+        assert_eq!(set.ids(), vec!["core", "definition", "variables"]);
     }
 
     #[test]

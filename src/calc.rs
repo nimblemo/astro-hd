@@ -1,12 +1,12 @@
 use crate::astro_calc::{self, HdPlanet};
 use crate::circuit_score;
-use crate::data::centers::Center;
+use crate::data::centers::{self, Center};
 use crate::data::channels::{self, ChannelDef};
 use crate::data::database::{self, HdDatabase};
 use crate::data::gates;
 use crate::models::*;
 use crate::scenario::ContentNeeds;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[allow(clippy::too_many_arguments)]
 pub fn build_chart(
@@ -55,6 +55,24 @@ pub fn build_chart(
     let active_channels = channels::unique_channels(active_channels);
 
     let defined_centers = find_defined_centers(&active_channels);
+    let definition_groups = connected_centers(&defined_centers, &active_channels);
+    let group_of: HashMap<Center, usize> = definition_groups
+        .iter()
+        .enumerate()
+        .flat_map(|(index, centers)| centers.iter().map(move |c| (*c, index)))
+        .collect();
+    let definition = if needs.definition {
+        Some(build_definition(
+            db,
+            &all_active_gates,
+            &active_channels,
+            &definition_groups,
+            &group_of,
+            needs.definition_descriptions,
+        ))
+    } else {
+        None
+    };
     let type_key = determine_type(&defined_centers, &active_channels);
     let type_meta = db.types.get(&type_key);
     let hd_type = type_meta
@@ -62,6 +80,32 @@ pub fn build_chart(
         .unwrap_or_else(|| type_key.clone());
     let type_description = if needs.core_descriptions {
         type_meta.map(|m| m.description.clone())
+    } else {
+        None
+    };
+    let type_signature = if needs.core_descriptions {
+        type_meta
+            .map(|m| m.signature.clone())
+            .filter(|s| !s.is_empty())
+    } else {
+        None
+    };
+    let type_not_self = if needs.core_descriptions {
+        type_meta
+            .map(|m| m.not_self.clone())
+            .filter(|s| !s.is_empty())
+    } else {
+        None
+    };
+    let type_aura = if needs.core_descriptions {
+        type_meta.map(|m| m.aura.clone()).filter(|s| !s.is_empty())
+    } else {
+        None
+    };
+    let type_population = if needs.core_descriptions {
+        type_meta
+            .map(|m| m.population_share.clone())
+            .filter(|s| !s.is_empty())
     } else {
         None
     };
@@ -73,6 +117,27 @@ pub fn build_chart(
         .unwrap_or_else(|| authority_key.clone());
     let authority_description = if needs.core_descriptions {
         authority_meta.map(|m| m.description.clone())
+    } else {
+        None
+    };
+    let authority_timeframe = if needs.core_descriptions {
+        authority_meta
+            .map(|m| m.timeframe.clone())
+            .filter(|s| !s.is_empty())
+    } else {
+        None
+    };
+    let authority_questions = if needs.core_descriptions {
+        authority_meta
+            .map(|m| m.questions.clone())
+            .filter(|q| !q.is_empty())
+    } else {
+        None
+    };
+    let authority_avoid = if needs.core_descriptions {
+        authority_meta
+            .map(|m| m.avoid.clone())
+            .filter(|s| !s.is_empty())
     } else {
         None
     };
@@ -96,6 +161,31 @@ pub fn build_chart(
         .unwrap_or_else(|| profile_key.clone());
     let profile_description = if needs.core_descriptions {
         profile_meta.map(|m| m.description.clone())
+    } else {
+        None
+    };
+    let profile_lines = if needs.core_descriptions {
+        let build = |side: &str, line: u8| {
+            db.lines.get(&line.to_string()).map(|l| ProfileLineInfo {
+                side: side.to_string(),
+                line,
+                name: l.name.clone(),
+                theme: Some(l.theme.clone()).filter(|s| !s.is_empty()),
+                not_self: Some(l.not_self.clone()).filter(|s| !s.is_empty()),
+            })
+        };
+        let lines: Vec<ProfileLineInfo> = [
+            build("personality", pers_sun_gp.1.line),
+            build("design", des_sun_gp.1.line),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        if lines.is_empty() {
+            None
+        } else {
+            Some(lines)
+        }
     } else {
         None
     };
@@ -124,6 +214,7 @@ pub fn build_chart(
             meta.map(|m| m.name.clone()),
             if needs.incarnation_descriptions {
                 meta.map(|m| m.description.clone())
+                    .filter(|d| !d.is_empty())
             } else {
                 None
             },
@@ -433,11 +524,21 @@ pub fn build_chart(
                 .get(&key_min_max)
                 .or_else(|| db.channels.get(&key_max_min));
 
+            let (circuit, sub_circuit) = channel_circuit_names(
+                db,
+                ch_data.and_then(|c| c.circuit.as_deref()),
+                ch_data.and_then(|c| c.sub_circuit.as_deref()),
+            );
+
             ChannelInfo {
                 key: key_min_max.clone(),
                 name: ch_data
                     .and_then(|c| c.name.clone())
                     .unwrap_or_else(|| key_min_max.clone()),
+                center_a: center_name(db, ch.center_a),
+                center_b: center_name(db, ch.center_b),
+                circuit,
+                sub_circuit,
                 description: if needs.channel_descriptions {
                     ch_data.map(|c| c.description.clone())
                 } else {
@@ -458,19 +559,57 @@ pub fn build_chart(
                 .map(|d| d.name.clone())
                 .unwrap_or_else(|| center_key.to_string());
 
-            let (behavior_normal, behavior_distorted) = if needs.center_behavior {
+            let (
+                description,
+                defined_meaning,
+                open_meaning,
+                not_self,
+                biology,
+                center_type,
+                behavior_normal,
+                behavior_distorted,
+            ) = if needs.center_behavior {
                 if let Some(cb) = center_data_opt {
-                    (Some(cb.normal.clone()), Some(cb.distorted.clone()))
+                    (
+                        Some(cb.description.clone()).filter(|d| !d.is_empty()),
+                        Some(cb.defined_meaning.clone()).filter(|d| !d.is_empty()),
+                        Some(cb.open_meaning.clone()).filter(|d| !d.is_empty()),
+                        Some(cb.not_self.clone()).filter(|d| !d.is_empty()),
+                        Some(cb.biology.clone()).filter(|d| !d.is_empty()),
+                        Some(cb.center_type.clone()).filter(|d| !d.is_empty()),
+                        Some(cb.normal.clone()),
+                        Some(cb.distorted.clone()),
+                    )
                 } else {
-                    (None, None)
+                    (None, None, None, None, None, None, None, None)
                 }
             } else {
-                (None, None)
+                (None, None, None, None, None, None, None, None)
             };
+
+            let gates = centers::gates_for_center(c)
+                .into_iter()
+                .filter(|g| all_active_gates.contains(g))
+                .collect();
+            let channels = active_channels
+                .iter()
+                .filter(|ch| ch.center_a == *c || ch.center_b == *c)
+                .map(|ch| ch.key())
+                .collect();
 
             CenterInfo {
                 name,
+                key: center_key.to_string(),
                 defined,
+                description,
+                defined_meaning,
+                open_meaning,
+                not_self,
+                biology,
+                center_type,
+                gates,
+                channels,
+                definition_group: group_of.get(c).copied(),
                 behavior_normal,
                 behavior_distorted,
             }
@@ -539,10 +678,18 @@ pub fn build_chart(
         utc_offset,
         hd_type,
         type_description,
+        type_signature,
+        type_not_self,
+        type_aura,
+        type_population,
         profile,
         profile_description,
+        profile_lines,
         authority,
         authority_description,
+        authority_timeframe,
+        authority_questions,
+        authority_avoid,
         strategy,
         strategy_description,
         incarnation_cross,
@@ -552,6 +699,7 @@ pub fn build_chart(
         design,
         channels: channel_infos,
         centers: center_infos,
+        definition,
         business,
         motivation,
         environment,
@@ -748,6 +896,14 @@ fn build_planet_positions(
                 gate_name,
                 gate_description,
                 line_description,
+                planet_meaning: if with_descriptions {
+                    db.planets
+                        .get(planet.key())
+                        .map(|p| p.meaning.clone())
+                        .filter(|m| !m.is_empty())
+                } else {
+                    None
+                },
             }
         })
         .collect()
@@ -770,6 +926,202 @@ fn zodiac_symbol_from_key(key: &str) -> String {
         _ => "",
     }
     .to_string()
+}
+
+/// Connected areas of defined centers: one area per definition group.
+fn connected_centers(defined: &HashSet<Center>, channels: &[ChannelDef]) -> Vec<Vec<Center>> {
+    let order = |c: &Center| Center::all().iter().position(|x| x == c).unwrap_or(usize::MAX);
+    let mut seen: HashSet<Center> = HashSet::new();
+    let mut groups: Vec<Vec<Center>> = Vec::new();
+
+    for center in Center::all() {
+        if !defined.contains(center) || seen.contains(center) {
+            continue;
+        }
+
+        let mut stack = vec![*center];
+        let mut group = Vec::new();
+        while let Some(current) = stack.pop() {
+            if !seen.insert(current) {
+                continue;
+            }
+            group.push(current);
+            for ch in channels {
+                if ch.center_a == current && defined.contains(&ch.center_b) {
+                    stack.push(ch.center_b);
+                }
+                if ch.center_b == current && defined.contains(&ch.center_a) {
+                    stack.push(ch.center_a);
+                }
+            }
+        }
+
+        group.sort_by_key(order);
+        groups.push(group);
+    }
+
+    groups
+}
+
+/// Definition type, its groups, bridges between them and hanging gates.
+fn build_definition(
+    db: &HdDatabase,
+    active_gates: &[u8],
+    active_channels: &[ChannelDef],
+    groups: &[Vec<Center>],
+    group_of: &HashMap<Center, usize>,
+    with_description: bool,
+) -> DefinitionInfo {
+    let kind = match groups.len() {
+        0 => "none",
+        1 => "single",
+        2 => "split",
+        3 => "triple_split",
+        _ => "quadruple_split",
+    };
+    let meta = db.definitions.get(kind);
+    let name = meta
+        .map(|m| m.name.clone())
+        .unwrap_or_else(|| kind.to_string());
+    let description = if with_description {
+        meta.map(|m| m.description.clone())
+    } else {
+        None
+    };
+
+    let definition_groups: Vec<DefinitionGroup> = groups
+        .iter()
+        .enumerate()
+        .map(|(index, group_centers)| {
+            let mut gates: Vec<u8> = group_centers
+                .iter()
+                .flat_map(|c| centers::gates_for_center(c))
+                .filter(|g| active_gates.contains(g))
+                .collect();
+            gates.sort_unstable();
+
+            let channels = active_channels
+                .iter()
+                .filter(|ch| group_of.get(&ch.center_a) == Some(&index))
+                .map(|ch| ch.key())
+                .collect();
+
+            DefinitionGroup {
+                index,
+                centers: group_centers
+                    .iter()
+                    .map(|c| center_name(db, *c))
+                    .collect(),
+                gates,
+                channels,
+            }
+        })
+        .collect();
+
+    let unique_channels = channels::unique_channels(channels::all_channels());
+    let mut bridges = Vec::new();
+    let mut hanging_gates = Vec::new();
+
+    for gate in active_gates {
+        for ch in &unique_channels {
+            let (own_center, partner_gate, partner_center) = if ch.gate_a == *gate {
+                (ch.center_a, ch.gate_b, ch.center_b)
+            } else if ch.gate_b == *gate {
+                (ch.center_b, ch.gate_a, ch.center_a)
+            } else {
+                continue;
+            };
+            if active_gates.contains(&partner_gate) {
+                continue;
+            }
+
+            let channel_key = ch.key();
+            let channel_name = channel_data(db, ch.gate_a, ch.gate_b)
+                .and_then(|d| d.name.clone())
+                .unwrap_or_else(|| channel_key.clone());
+            let connects_groups = match (group_of.get(&own_center), group_of.get(&partner_center)) {
+                (Some(a), Some(b)) if a != b => Some((*a, *b)),
+                _ => None,
+            };
+            let info = HangingGateInfo {
+                gate: *gate,
+                gate_name: gate_name(db, *gate),
+                center: center_name(db, own_center),
+                partner_gate,
+                partner_center: center_name(db, partner_center),
+                channel: channel_key,
+                channel_name,
+                connects_groups,
+            };
+
+            if connects_groups.is_some() {
+                bridges.push(info);
+            } else {
+                hanging_gates.push(info);
+            }
+        }
+    }
+    bridges.sort_by(|a, b| a.channel.cmp(&b.channel));
+    hanging_gates.sort_by_key(|h| (h.gate, h.channel.clone()));
+
+    DefinitionInfo {
+        kind: kind.to_string(),
+        name,
+        description,
+        groups: definition_groups,
+        bridges,
+        hanging_gates,
+    }
+}
+
+fn center_name(db: &HdDatabase, center: Center) -> String {
+    db.centers
+        .get(center.key())
+        .map(|d| d.name.clone())
+        .unwrap_or_else(|| center.key().to_string())
+}
+
+fn gate_name(db: &HdDatabase, gate: u8) -> String {
+    db.gates
+        .get(&gate.to_string())
+        .map(|g| g.name.clone())
+        .unwrap_or_else(|| gate.to_string())
+}
+
+fn channel_data<'a>(
+    db: &'a HdDatabase,
+    gate_a: u8,
+    gate_b: u8,
+) -> Option<&'a database::ChannelData> {
+    let (min, max) = if gate_a < gate_b {
+        (gate_a, gate_b)
+    } else {
+        (gate_b, gate_a)
+    };
+    db.channels
+        .get(&format!("{}-{}", min, max))
+        .or_else(|| db.channels.get(&format!("{}-{}", max, min)))
+}
+
+fn channel_circuit_names(
+    db: &HdDatabase,
+    circuit: Option<&str>,
+    sub_circuit: Option<&str>,
+) -> (Option<String>, Option<String>) {
+    let Some(circuit_key) = circuit else {
+        return (None, None);
+    };
+    let meta = db.circuits.get(circuit_key);
+    let circuit_name = meta
+        .map(|m| m.name.clone())
+        .filter(|n| !n.is_empty())
+        .or_else(|| Some(circuit_key.to_string()));
+    let sub_circuit_name = sub_circuit.map(|key| {
+        meta.and_then(|m| m.sub_circuits.get(key))
+            .map(|s| s.name.clone())
+            .unwrap_or_else(|| key.to_string())
+    });
+    (circuit_name, sub_circuit_name)
 }
 
 fn find_defined_centers(channels: &[ChannelDef]) -> HashSet<Center> {
