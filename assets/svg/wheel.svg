@@ -944,65 +944,65 @@
         <g transform="translate(0 {{v analysis-offset/}})">
             <line class="properties-divider" x1="80" y1="1218" x2="880" y2="1218"/>
             <g data-explore="type"><rect class="explore-hit" x="40" y="1224" width="420" height="28"/>
-                <text class="property-name" x="230" y="1244">Type</text>
+                <text class="property-name" x="230" y="1244"><!--v label-type/--></text>
                 <text class="property-value" x="245" y="1244"><!--v analysis-type/--></text>
             </g>
             <g data-explore="type"><rect class="explore-hit" x="40" y="1252" width="420" height="28"/>
-                <text class="property-name" x="230" y="1272">Strategy</text>
+                <text class="property-name" x="230" y="1272"><!--v label-strategy/--></text>
                 <text class="property-value" x="245" y="1272"><!--v analysis-strategy/--></text>
             </g>
             <g data-explore="authority"><rect class="explore-hit" x="40" y="1280" width="420" height="28"/>
-                <text class="property-name" x="230" y="1300">Authority</text>
+                <text class="property-name" x="230" y="1300"><!--v label-authority/--></text>
                 <text class="property-value" x="245" y="1300"><!--v analysis-authority/--></text>
             </g>
             <g data-explore="profile"><rect class="explore-hit" x="40" y="1308" width="420" height="28"/>
-                <text class="property-name" x="230" y="1328">Profile</text>
+                <text class="property-name" x="230" y="1328"><!--v label-profile/--></text>
                 <text class="property-value" x="245" y="1328"><!--v analysis-profile-personality/-->/<tspan class="design"><!--v analysis-profile-design/--></tspan> <!--v analysis-profile-names/--></text>
             </g>
             <g data-explore="definition"><rect class="explore-hit" x="470" y="1224" width="450" height="28"/>
-                <text class="property-name" x="660" y="1244">Definition</text>
+                <text class="property-name" x="660" y="1244"><!--v label-definition/--></text>
                 <text class="property-value" x="675" y="1244"><!--v analysis-definition/--></text>
             </g>
             <g data-explore="type"><rect class="explore-hit" x="470" y="1252" width="450" height="28"/>
-                <text class="property-name" x="660" y="1272">Not-Self Theme</text>
+                <text class="property-name" x="660" y="1272"><!--v label-not-self/--></text>
                 <text class="property-value" x="675" y="1272"><!--v analysis-not-self/--></text>
             </g>
             <g data-explore="type"><rect class="explore-hit" x="470" y="1280" width="450" height="28"/>
-                <text class="property-name" x="660" y="1300">Signature</text>
+                <text class="property-name" x="660" y="1300"><!--v label-signature/--></text>
                 <text class="property-value" x="675" y="1300"><!--v analysis-signature/--></text>
             </g>
             <g data-explore="type"><rect class="explore-hit" x="470" y="1308" width="450" height="28"/>
-                <text class="property-name" x="660" y="1328">Aura</text>
+                <text class="property-name" x="660" y="1328"><!--v label-aura/--></text>
                 <text class="property-value" x="675" y="1328"><!--v analysis-aura/--></text>
             </g>
             <g data-explore="variable.DETERMINATION"><rect class="explore-hit" x="40" y="1336" width="420" height="28"/>
-                <text class="property-name" x="230" y="1356">Determination</text>
+                <text class="property-name" x="230" y="1356"><!--v label-determination/--></text>
                 <text class="property-value design" x="245" y="1356"><!--v analysis-determination/--></text>
             </g>
             <g data-explore="variable.ENVIRONMENT"><rect class="explore-hit" x="40" y="1364" width="420" height="28"/>
-                <text class="property-name" x="230" y="1384">Environment</text>
+                <text class="property-name" x="230" y="1384"><!--v label-environment/--></text>
                 <text class="property-value design" x="245" y="1384"><!--v analysis-environment/--></text>
             </g>
             <g data-explore="variable.MOTIVATION"><rect class="explore-hit" x="470" y="1336" width="450" height="28"/>
-                <text class="property-name" x="660" y="1356">Motivation</text>
+                <text class="property-name" x="660" y="1356"><!--v label-motivation/--></text>
                 <text class="property-value" x="675" y="1356"><!--v analysis-motivation/--></text>
             </g>
             <g data-explore="variable.PERSPECTIVE"><rect class="explore-hit" x="470" y="1364" width="450" height="28"/>
-                <text class="property-name" x="660" y="1384">Perspective</text>
+                <text class="property-name" x="660" y="1384"><!--v label-perspective/--></text>
                 <text class="property-value" x="675" y="1384"><!--v analysis-perspective/--></text>
             </g>
             <g data-explore="cross"><rect class="explore-hit" x="40" y="1400" width="880" height="28"/>
-                <text class="property-name" x="230" y="1420">Incarnation Cross</text>
+                <text class="property-name" x="230" y="1420"><!--v label-cross/--></text>
                 <text class="property-value" x="245" y="1420"><!--v analysis-cross-name/--> (<!--v analysis-cross-personality/--> | <tspan class="design"><!--v analysis-cross-design/--></tspan>)</text>
             </g>
             <g data-explore="channels">
-                <text class="property-name" x="230" y="1448">Channels</text>
+                <text class="property-name" x="230" y="1448"><!--v label-channels/--></text>
                 <!--v analysis-channels/-->
             </g>
             <!--v analysis-completed--><!--/v-->
             <!--b analysis-completed-lines-->
             <g data-explore="transits">
-                <text class="property-name" x="230" y="{{v completed-y/}}">Completed now</text>
+                <text class="property-name" x="230" y="{{v completed-y/}}"><!--v label-completed/--></text>
                 <!--v analysis-completed-rows/-->
             </g>
             <!--/b-->
@@ -1021,13 +1021,13 @@
         <text class="legend-first" x="416" y="{{v legend-y/}}"><!--v legend-first/--></text>
         <rect class="legend-{{v legend-first-side/}}" x="424" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
         <rect fill="url(#channel-{{v legend-both/}}-vert)" x="456" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
-        <text class="legend-both" x="478" y="{{v legend-y/}}">Both</text>
+        <text class="legend-both" x="478" y="{{v legend-y/}}"><!--v label-both/--></text>
         <rect class="legend-{{v legend-second-side/}}" x="528" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
         <text class="legend-second" x="552" y="{{v legend-y/}}"><!--v legend-second/--></text>
         <!--/b-->
         <!--b footer-legend-transits-->
         <rect class="legend-on" x="440" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
-        <text class="legend-second" x="464" y="{{v legend-y/}}">Transits</text>
+        <text class="legend-second" x="464" y="{{v legend-y/}}"><!--v label-transits/--></text>
         <!--/b-->
         <!--b footer-line--><text class="{{v line-class/}}" x="{{v line-x/}}" y="{{v line-y/}}"><!--v line-text/--></text><!--/b-->
         <!--b connection-row--><g data-explore="{{v row-part/}}"><rect class="explore-hit" x="40" y="{{v row-hit-y/}}" width="880" height="28"/><text class="property-name" x="230" y="{{v row-y/}}"><!--v row-label/--></text><text class="property-value" x="245" y="{{v row-y/}}"><!--v line-items/--></text></g><!--/b-->

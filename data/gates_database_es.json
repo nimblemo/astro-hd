@@ -3550,15 +3550,15 @@
       "description": "Todos los centros definidos forman una sola área continua. Las decisiones y la coherencia interna no dependen de otras personas; el aura es autónoma."
     },
     "split": {
-      "name": "Definición dividida (Split)",
+      "name": "Definición dividida",
       "description": "Los centros definidos forman dos áreas separadas con una brecha. La persona busca un puente a través de otros y se siente completa cuando alguien completa el canal faltante."
     },
     "triple_split": {
-      "name": "Definición triple (Triple Split)",
+      "name": "Definición triple",
       "description": "Tres áreas separadas. La persona necesita distintos tipos de personas y entornos para unir las brechas y es muy sensible al condicionamiento."
     },
     "quadruple_split": {
-      "name": "Definición cuádruple (Quadruple Split)",
+      "name": "Definición cuádruple",
       "description": "Cuatro áreas separadas, la configuración más rara. La coherencia depende en gran medida del entorno y de que otros completen los puentes."
     }
   },

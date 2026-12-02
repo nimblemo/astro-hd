@@ -336,23 +336,37 @@ const STRIPE_ANGLES: [(&str, i32); 15] = [
     ("bottom-right", -126),
 ];
 
-const DETERMINATION_COLORS: [&str; 6] = ["Appetite", "Taste", "Thirst", "Touch", "Sound", "Light"];
-const ENVIRONMENT_COLORS: [&str; 6] = [
-    "Caves",
-    "Markets",
-    "Kitchens",
-    "Mountains",
-    "Valleys",
-    "Shores",
-];
-const MOTIVATION_COLORS: [&str; 6] = ["Fear", "Hope", "Desire", "Need", "Guilt", "Innocence"];
-const PERSPECTIVE_COLORS: [&str; 6] = [
-    "Survival",
-    "Possibility",
-    "Power",
-    "Wanting",
-    "Probability",
-    "Personal",
+const VARIABLE_KINDS: [(&str, [&str; 6]); 4] = [
+    (
+        "determination",
+        ["appetite", "taste", "thirst", "touch", "sound", "light"],
+    ),
+    (
+        "environment",
+        [
+            "caves",
+            "markets",
+            "kitchens",
+            "mountains",
+            "valleys",
+            "shores",
+        ],
+    ),
+    (
+        "motivation",
+        ["fear", "hope", "desire", "need", "guilt", "innocence"],
+    ),
+    (
+        "perspective",
+        [
+            "survival",
+            "possibility",
+            "power",
+            "wanting",
+            "probability",
+            "personal",
+        ],
+    ),
 ];
 
 const GATE_COLOR: [&str; 65] = [
@@ -455,9 +469,10 @@ pub fn render_chart(chart: &HdChart) -> String {
     renderer.set_raw("channel-on-color", "black");
     renderer.set_raw("channel-design-color", "#ff3b1b");
     renderer.set_raw("channel-third-color", "#2e9e4f");
-    renderer.set_raw("svg-title", "Human Design Birth Chart");
+    renderer.set_raw("svg-title", rust_i18n::t!("svg.title").to_string());
     renderer.set_raw("site-url", "https://github.com/nimblemo/astro-hd");
     renderer.set_raw("site-name", "github.com/nimblemo/astro-hd");
+    set_labels(&mut renderer);
 
     draw_signs(&mut renderer);
     draw_planets(&mut renderer, chart);
@@ -468,6 +483,32 @@ pub fn render_chart(chart: &HdChart) -> String {
     layout_footer(&mut renderer, chart);
 
     renderer.render_wheel()
+}
+
+fn set_labels(renderer: &mut Renderer) {
+    const LABELS: [(&str, &str); 17] = [
+        ("label-type", "svg.label.type"),
+        ("label-strategy", "svg.label.strategy"),
+        ("label-authority", "svg.label.authority"),
+        ("label-profile", "svg.label.profile"),
+        ("label-definition", "svg.label.definition"),
+        ("label-not-self", "svg.label.not_self"),
+        ("label-signature", "svg.label.signature"),
+        ("label-aura", "svg.label.aura"),
+        ("label-determination", "svg.label.determination"),
+        ("label-environment", "svg.label.environment"),
+        ("label-motivation", "svg.label.motivation"),
+        ("label-perspective", "svg.label.perspective"),
+        ("label-cross", "svg.label.cross"),
+        ("label-channels", "svg.label.channels"),
+        ("label-completed", "svg.label.completed"),
+        ("label-transits", "svg.label.transits"),
+        ("label-both", "svg.both"),
+    ];
+    for (id, key) in LABELS {
+        renderer.set(id, &rust_i18n::t!(key));
+    }
+    renderer.set("gates-3-4-label", &rust_i18n::t!("svg.label.birth_gates"));
 }
 
 fn draw_signs(renderer: &mut Renderer) {
@@ -631,13 +672,19 @@ fn footer_line(renderer: &mut Renderer, x: i32, y: i32, class: &str, text: &str)
 
 fn layout_footer(renderer: &mut Renderer, chart: &HdChart) {
     let mut y = 1110;
-    footer_line(renderer, 480, y, "title-footer", "Human Design Birth Chart");
+    footer_line(
+        renderer,
+        480,
+        y,
+        "title-footer",
+        &rust_i18n::t!("svg.title"),
+    );
 
     y += 28;
     renderer.set_num("legend-y", y);
     renderer.set_num("legend-swatch-y", y - 10);
-    renderer.set_raw("legend-first", "Personality");
-    renderer.set_raw("legend-second", "Design");
+    renderer.set("legend-first", &rust_i18n::t!("svg.personality"));
+    renderer.set("legend-second", &rust_i18n::t!("svg.design"));
     renderer.set_raw("legend-first-side", "on");
     renderer.set_raw("legend-second-side", "design");
     renderer.set_raw("legend-both", "both");
@@ -703,31 +750,19 @@ fn layout_footer(renderer: &mut Renderer, chart: &HdChart) {
 
     renderer.set(
         "analysis-determination",
-        &variable_arrow(
-            chart.design.first().map(|p| (p.color, p.tone)),
-            &DETERMINATION_COLORS,
-        ),
+        &variable_arrow(0, chart.design.first().map(|p| (p.color, p.tone))),
     );
     renderer.set(
         "analysis-environment",
-        &variable_arrow(
-            chart.design.get(3).map(|p| (p.color, p.tone)),
-            &ENVIRONMENT_COLORS,
-        ),
+        &variable_arrow(1, chart.design.get(3).map(|p| (p.color, p.tone))),
     );
     renderer.set(
         "analysis-motivation",
-        &variable_arrow(
-            chart.personality.first().map(|p| (p.color, p.tone)),
-            &MOTIVATION_COLORS,
-        ),
+        &variable_arrow(2, chart.personality.first().map(|p| (p.color, p.tone))),
     );
     renderer.set(
         "analysis-perspective",
-        &variable_arrow(
-            chart.personality.get(3).map(|p| (p.color, p.tone)),
-            &PERSPECTIVE_COLORS,
-        ),
+        &variable_arrow(3, chart.personality.get(3).map(|p| (p.color, p.tone))),
     );
 
     let channels = channel_items(chart);
@@ -768,13 +803,18 @@ fn cross_title(cross: &str) -> &str {
     }
 }
 
-fn variable_arrow(value: Option<(u8, u8)>, names: &[&str; 6]) -> String {
+fn variable_arrow(kind: usize, value: Option<(u8, u8)>) -> String {
     let Some((color, tone)) = value else {
         return String::new();
     };
-    let Some(name) = names.get(color.saturating_sub(1) as usize) else {
+    let Some((kind_key, names)) = VARIABLE_KINDS.get(kind) else {
         return String::new();
     };
+    let Some(name_key) = names.get(color.saturating_sub(1) as usize) else {
+        return String::new();
+    };
+    let name_key = format!("svg.variable.{kind_key}.{name_key}");
+    let name = rust_i18n::t!(&name_key).to_string();
     if tone <= 3 {
         format!("\u{2190} {name}")
     } else {
@@ -866,7 +906,7 @@ fn group_lines(items: &[String]) -> Vec<Vec<String>> {
         lines.push(line);
     }
     if lines.is_empty() {
-        lines.push(vec!["None".to_string()]);
+        lines.push(vec![rust_i18n::t!("svg.none").to_string()]);
     }
     lines
 }
@@ -897,37 +937,53 @@ fn local_and_utc(chart: &HdChart) -> (String, String) {
 fn format_moment(date: chrono::NaiveDate, time: chrono::NaiveTime) -> String {
     use chrono::{Datelike, Timelike};
 
-    const MONTHS: [&str; 12] = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
+    const WEEKDAY_KEYS: [&str; 7] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const MONTH_KEYS: [&str; 12] = [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
     ];
-    const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    let weekday_key = format!(
+        "svg.weekday.{}",
+        WEEKDAY_KEYS[date.weekday().num_days_from_sunday() as usize]
+    );
+    let month_key = format!("svg.month.{}", MONTH_KEYS[date.month0() as usize]);
+    let weekday = rust_i18n::t!(&weekday_key).to_string();
+    let month = rust_i18n::t!(&month_key).to_string();
 
     let hour = time.hour();
     let hour12 = match hour % 12 {
         0 => 12,
         value => value,
     };
-    format!(
-        "{}, {} {}, {} @ {}:{:02} {}",
-        WEEKDAYS[date.weekday().num_days_from_sunday() as usize],
-        MONTHS[date.month0() as usize],
-        date.day(),
-        date.year(),
-        hour12,
-        time.minute(),
-        if hour < 12 { "AM" } else { "PM" }
+    let ampm = if hour < 12 {
+        rust_i18n::t!("svg.am").to_string()
+    } else {
+        rust_i18n::t!("svg.pm").to_string()
+    };
+
+    rust_i18n::t!(
+        "svg.date",
+        weekday = weekday,
+        month = month,
+        day = date.day().to_string(),
+        year = date.year().to_string(),
+        hour = format!("{hour:02}"),
+        h12 = hour12.to_string(),
+        minute = format!("{:02}", time.minute()),
+        ampm = ampm
     )
+    .to_string()
 }
 
 #[cfg(test)]
