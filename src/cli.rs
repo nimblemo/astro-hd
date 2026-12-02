@@ -18,6 +18,8 @@ pub enum OutputFormat {
     Json,
     /// YAML format
     Yaml,
+    /// SVG chart drawing
+    Svg,
 }
 
 #[derive(Subcommand, Debug, Clone)]
@@ -196,13 +198,13 @@ pub enum TopicAction {
 ///
 /// Calculates full Human Design chart by date, time of birth
 /// and time zone (UTC offset). Supports output in table,
-/// JSON or YAML format.
+/// JSON, YAML or SVG format.
 #[derive(Parser, Debug)]
 #[command(name = "astro-hd")]
 #[command(version)]
 #[command(about = "Human Design CLI — calculate a Human Design chart")]
 #[command(
-    long_about = "Calculates a full Human Design chart from the birth date, time and UTC offset.\n\nExample:\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format json\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6 --topic core"
+    long_about = "Calculates a full Human Design chart from the birth date, time and UTC offset.\n\nExample:\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format json\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format svg --save chart.svg\n  astro-hd --date 1986-05-19 --time 12:00 --utc +6 --topic core"
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -220,7 +222,7 @@ pub struct Cli {
     #[arg(short = 'u', long, global = true)]
     pub utc: Option<String>,
 
-    /// Output format: table (default), json, yaml
+    /// Output format: table (default), json, yaml, svg
     #[arg(short = 'f', long, default_value = "table")]
     pub format: OutputFormat,
 
@@ -368,7 +370,7 @@ pub fn parse_utc_offset(s: &str) -> Result<f64, String> {
 
 /// Generate chart output string.
 ///
-/// Scenarios affect only the table format; JSON/YAML always contain the full chart.
+/// Scenarios affect only the table format; JSON/YAML/SVG always contain the full chart.
 pub fn generate_output(
     chart: &HdChart,
     format: &OutputFormat,
@@ -378,6 +380,7 @@ pub fn generate_output(
     match format {
         OutputFormat::Json => serde_json::to_string_pretty(chart).unwrap(),
         OutputFormat::Yaml => serde_yaml::to_string(chart).unwrap(),
+        OutputFormat::Svg => crate::svg::render_chart(chart),
         OutputFormat::Table => build_table_string(chart, plain, options),
     }
 }

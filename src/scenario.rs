@@ -202,6 +202,31 @@ impl ContentNeeds {
         }
     }
 
+    /// The parts that the SVG drawing shows: the core properties, the
+    /// definition, the incarnation cross and the variable arrows.
+    pub fn for_svg() -> Self {
+        Self {
+            core_descriptions: true,
+            definition: true,
+            definition_descriptions: false,
+            incarnation: true,
+            incarnation_descriptions: false,
+            channel_descriptions: false,
+            gate_descriptions: false,
+            gene_keys: false,
+            gene_key_descriptions: false,
+            venus: false,
+            venus_descriptions: false,
+            center_behavior: false,
+            business: false,
+            fear: false,
+            sexuality: false,
+            love: false,
+            variables: false,
+            circuit_scores: false,
+        }
+    }
+
     pub fn for_output(scenarios: &ScenarioSet, detail: DetailLevel) -> Self {
         let detailed = detail == DetailLevel::Detailed;
         Self {

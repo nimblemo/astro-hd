@@ -7,7 +7,7 @@
 [![release](https://img.shields.io/github/v/release/nimblemo/astro-hd)](https://github.com/nimblemo/astro-hd/releases/latest)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**astro-hd** is a fast command-line tool that calculates a **Human Design** chart from a birth date, time and UTC offset. Planetary positions come from the `astro-rust` library; the report is rendered as a colorized terminal table, JSON or YAML. Chart calculation works fully offline — no models, no network, no data files.
+**astro-hd** is a fast command-line tool that calculates a **Human Design** chart from a birth date, time and UTC offset. Planetary positions come from the `astro-rust` library; the report is rendered as a colorized terminal table, JSON, YAML or an SVG chart. Chart calculation works fully offline — no models, no network, no data files.
 
 ## Installation
 
@@ -48,9 +48,9 @@ astro-hd --date 1986-05-19 --time 12:00 --utc +6
 | `--scenarios` | | Comma-separated display scenarios (see below). |
 | `--topic` | | Thematic output set: `full`, `core`, `career`, `psyche`, `genekeys`, `venus`, `variables`, or a user-defined topic. Conflicts with `--scenarios`. |
 | `--detail` | | Detail level: `detailed` (default) or `compact`. |
-| `--format` | `-f` | Output format: `table` (default), `json`, `yaml`. |
+| `--format` | `-f` | Output format: `table` (default), `json`, `yaml`, `svg`. |
 | `--lang` | `-l` | Language: `en` (default), `ru`, `es`. |
-| `--save` | | Save output to a file. Without a value, the name is generated as `hd_chart_<date>_<time>.txt`. |
+| `--save` | | Save output to a file. Without a value, the name is generated as `hd_chart_<date>_<time>.txt` (`.svg` for SVG output). |
 | `--no-pager` | | Disable interactive paging of long table output. |
 
 ### Commands
@@ -98,7 +98,7 @@ Built-in topics:
 | `venus` | The Gene Keys set plus the Venus Sequence | core, definition, channels, planets, genekeys, venus, circuits | detailed |
 | `variables` | Core plus variables (motivation, vision, environment, diet) | core, definition, variables | detailed |
 
-JSON and YAML output always contain the full chart; scenarios affect only the table.
+JSON, YAML and SVG output always contain the full chart; scenarios affect only the table.
 
 ### Examples
 
@@ -113,6 +113,14 @@ astro-hd --date 1986-05-19 --time 12:00 --utc +6 --topic core
 ```bash
 astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format json > chart.json
 ```
+
+**Export an SVG chart:**
+
+```bash
+astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format svg --save chart.svg
+```
+
+The drawing follows the visual language of [Gates of Humanity](https://github.com/nimblemo/GatesOfHumanity): a wheel with the signs, planets and gates, the body graph with its channels and centers, the planet rows and the chart properties. The SVG assets keep their Apache-2.0 license and notice in `assets/svg`.
 
 **Save to a file:**
 
@@ -284,6 +292,7 @@ immediately.
 - `src/calc.rs`: core Human Design logic and chart assembly.
 - `src/astro_calc.rs`: astronomical calculations wrapper.
 - `src/scenario.rs`: display scenarios, detail levels and topics.
+- `src/svg.rs`: SVG chart drawing from the templates in `assets/svg`.
 - `src/venus.rs`: Venus Sequence map (steps 11–23) assembled from existing positions.
 - `src/query.rs`: RAG query scenarios (`rag` feature).
 - `src/rag.rs`: retrieval, embedding cache and answer generation (`rag` feature).

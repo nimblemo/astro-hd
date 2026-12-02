@@ -21,6 +21,7 @@ pub mod rag;
 #[cfg(feature = "rag")]
 pub mod runtime;
 pub mod scenario;
+pub mod svg;
 pub mod venus;
 
 rust_i18n::i18n!("locales");

@@ -132,11 +132,13 @@ fn main() {
     // Priority: CLI flags > topic > config file > built-in defaults
     let render_options = resolve_render_options(&args, &config);
 
-    // JSON/YAML always contain the full chart; scenarios affect only the table.
-    let needs = if args.format == OutputFormat::Table {
-        ContentNeeds::for_output(&render_options.scenarios, render_options.detail)
-    } else {
-        ContentNeeds::full()
+    // JSON/YAML/SVG always contain the full chart; scenarios affect only the table.
+    let needs = match args.format {
+        OutputFormat::Table => {
+            ContentNeeds::for_output(&render_options.scenarios, render_options.detail)
+        }
+        OutputFormat::Svg => ContentNeeds::for_svg(),
+        _ => ContentNeeds::full(),
     };
 
     // 4. Validate required arguments for calculation
@@ -188,10 +190,16 @@ fn main() {
         let file_output = cli::generate_output(&chart, &args.format, true, &render_options);
 
         let filename = if save_val == "default" {
+            let extension = if args.format == OutputFormat::Svg {
+                "svg"
+            } else {
+                "txt"
+            };
             format!(
-                "hd_chart_{}_{}.txt",
+                "hd_chart_{}_{}.{}",
                 birth.date_text,
-                birth.time_text.replace(':', "-")
+                birth.time_text.replace(':', "-"),
+                extension
             )
         } else {
             save_val.clone()
