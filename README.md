@@ -39,7 +39,7 @@ The scripts detect your platform, download the matching release, verify its SHA-
 astro-hd --date 1986-05-19 --time 12:00 --utc +6
 ```
 
-`--date` is `YYYY-MM-DD`, `--time` is `HH:MM`, `--utc` is the UTC offset of the birthplace (e.g. `+3`, `-5`, `+5.5`).
+`--date` is `[-]YYYY-MM-DD`, `--time` is `HH:MM`, `--utc` is the UTC offset of the birthplace (e.g. `+3`, `-5`, `+5.5`). A leading `-` denotes a year before the common era (`-0500-03-15`); years use astronomical numbering, so `0000` is 1 BC.
 
 ## Usage
 
@@ -47,7 +47,7 @@ astro-hd --date 1986-05-19 --time 12:00 --utc +6
 
 | Flag | Short | Description |
 | :--- | :--- | :--- |
-| `--date` | `-d` | Birth date in `YYYY-MM-DD` format. |
+| `--date` | `-d` | Birth date in `[-]YYYY-MM-DD` format. Negative years (BC) use astronomical numbering (`-0500`). |
 | `--time` | `-t` | Birth time in `HH:MM` format. |
 | `--utc` | `-u` | Timezone offset (e.g., `+3`, `-5`, `+5.5`). |
 | `--scenarios` | | Comma-separated display scenarios (see below). |

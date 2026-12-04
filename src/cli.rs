@@ -210,8 +210,8 @@ pub struct Cli {
     #[command(subcommand)]
     pub command: Option<Commands>,
 
-    /// Date of birth in YYYY-MM-DD format (e.g. 1986-05-19)
-    #[arg(short = 'd', long, global = true)]
+    /// Date of birth in [-]YYYY-MM-DD format (e.g. 1986-05-19, -0500-03-15)
+    #[arg(short = 'd', long, global = true, allow_hyphen_values = true)]
     pub date: Option<String>,
 
     /// Time of birth in HH:MM format (e.g. 12:00)
@@ -257,34 +257,56 @@ pub struct Cli {
     pub no_pager: bool,
 }
 
-/// Parse date from YYYY-MM-DD string
+/// Parse date from [-]YYYY-MM-DD string
+///
+/// A leading `-` denotes a year before the common era in astronomical
+/// year numbering: `0000` is 1 BC, `-0001` is 2 BC.
 pub fn parse_date(s: &str) -> Result<(i32, u8, u8), String> {
-    let parts: Vec<&str> = s.split('-').collect();
-    if parts.len() != 3 {
+    let (negative, body) = match s.strip_prefix('-') {
+        Some(body) => (true, body),
+        None => (false, s),
+    };
+
+    let mut parts = body.split('-');
+    let year_part = parts.next().unwrap_or_default();
+    let month_part = parts.next();
+    let day_part = parts.next();
+    if year_part.is_empty() || month_part.is_none() || day_part.is_none() || parts.next().is_some()
+    {
         return Err(rust_i18n::t!(
             "error.parse_date",
-            error = format!("'{}'. Expected YYYY-MM-DD", s)
+            error = format!("'{}'. Expected [-]YYYY-MM-DD", s)
         )
         .to_string());
     }
-    let year: i32 = parts[0].parse().map_err(|_| {
+    let (month_part, day_part) = (month_part.unwrap(), day_part.unwrap());
+
+    let year_abs: i32 = year_part.parse().map_err(|_| {
         rust_i18n::t!(
             "error.parse_date",
-            error = format!("Invalid year: '{}'", parts[0])
+            error = format!("Invalid year: '{}'", year_part)
         )
         .to_string()
     })?;
-    let month: u8 = parts[1].parse().map_err(|_| {
+    let year = if negative { -year_abs } else { year_abs };
+    if year < i16::MIN as i32 || year > i16::MAX as i32 {
+        return Err(rust_i18n::t!(
+            "error.parse_date",
+            error = format!("Year out of supported range: {}", year)
+        )
+        .to_string());
+    }
+    let month: u8 = month_part.parse().map_err(|_| {
         rust_i18n::t!(
             "error.parse_date",
-            error = format!("Invalid month: '{}'", parts[1])
+            error = format!("Invalid month: '{}'", month_part)
         )
         .to_string()
     })?;
-    let day: u8 = parts[2].parse().map_err(|_| {
+    let day: u8 = day_part.parse().map_err(|_| {
         rust_i18n::t!(
             "error.parse_date",
-            error = format!("Invalid day: '{}'", parts[2])
+            error = format!("Invalid day: '{}'", day_part)
         )
         .to_string()
     })?;

@@ -673,7 +673,13 @@ pub fn build_chart(
     };
 
     HdChart {
-        birth_date: format!("{:04}-{:02}-{:02}", year, month, day),
+        birth_date: format!(
+            "{}{:04}-{:02}-{:02}",
+            if year < 0 { "-" } else { "" },
+            year.unsigned_abs(),
+            month,
+            day
+        ),
         birth_time: format!("{:02}:{:02}", hour, min),
         utc_offset,
         hd_type,
