@@ -21,7 +21,9 @@ pub fn build_chart(
 ) -> HdChart {
     let db = database::get_database(lang);
 
-    let personality_jd = astro_calc::calc_julian_day(year, month, day, hour, min, utc_offset);
+    // Positions are computed in Terrestrial Time; the entered date is UT.
+    let personality_ut_jd = astro_calc::calc_julian_day(year, month, day, hour, min, utc_offset);
+    let personality_jd = astro_calc::julian_day_tt(year, month, personality_ut_jd);
     let personality_positions = astro_calc::calc_planet_positions(personality_jd);
 
     let sun_pos = personality_positions

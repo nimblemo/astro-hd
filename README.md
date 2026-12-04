@@ -2,7 +2,7 @@
 
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nimblemo/astro-hd/main/chart.svg" width="540" alt="Human Design birth chart rendered by astro-hd">
+  <img src="https://raw.githubusercontent.com/nimblemo/astro-hd/main/chart.svg" width="540" alt="Human Design chart for the Jupiter–Saturn conjunction of 29 September 7 BCE rendered by astro-hd">
 </p>
 
 [![crates.io](https://img.shields.io/crates/v/astro-hd.svg)](https://crates.io/crates/astro-hd)
@@ -13,6 +13,8 @@
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **astro-hd** is a fast command-line tool that calculates a **Human Design** chart from a birth date, time and UTC offset. Planetary positions come from the `astro-rust` library; the report is rendered as a colorized terminal table, JSON, YAML or an SVG chart. Chart calculation works fully offline — no models, no network, no data files.
+
+Positions are apparent geocentric ecliptic longitudes of date: light-time and annual aberration for the Sun and planets, nutation for every body, and true (osculating) lunar nodes. Input times are UT and are converted to TT with the Espenak–Meeus ΔT model, which makes dates before the common era usable. The Moon relies on the abridged ELP-2000/82 theory (about 10″ in the modern era, degrading to several arcminutes around 3000 BCE). Pluto uses Meeus' 1885–2099 theory, and the CLI warns outside that range. The test suite checks the positions against JPL Horizons.
 
 ## Installation
 
@@ -36,7 +38,7 @@ The scripts detect your platform, download the matching release, verify its SHA-
 ## Quick Start
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0
 ```
 
 `--date` is `[-]YYYY-MM-DD`, `--time` is `HH:MM`, `--utc` is the UTC offset of the birthplace (e.g. `+3`, `-5`, `+5.5`). A leading `-` denotes a year before the common era (`-0500-03-15`); years use astronomical numbering, so `0000` is 1 BC.
@@ -110,19 +112,19 @@ JSON, YAML and SVG output always contain the full chart; scenarios affect only t
 **Concise table output:**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --topic core
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --topic core
 ```
 
 **Export to JSON:**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format json > chart.json
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --format json > chart.json
 ```
 
 **Export an SVG chart:**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format svg --save chart.svg
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --format svg --save chart.svg
 ```
 
 The drawing follows the visual language of [Gates of Humanity](https://github.com/nimblemo/GatesOfHumanity): a wheel with the signs, planets and gates, the body graph with its channels and centers, and the rows of planetary activations. The textual properties and date block are omitted; the canvas is transparent outside the mandala, which keeps its soft circular background. The wheel shows both activation sets: Personality planets are dark and Design planets are peach, and gates activated only by Design are tinted lighter. Peach filled channels mark Design activations and black channels mark Personality activations. All nine centers are slightly enlarged and have rounded edges, and the mandala is scaled so the body graph sits clear of its inner rings. The SVG assets keep their Apache-2.0 license and notice in `assets/svg`.
@@ -130,31 +132,31 @@ The drawing follows the visual language of [Gates of Humanity](https://github.co
 **Save to a file:**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --save my_chart.txt
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --save my_chart.txt
 ```
 
 **Another language (English is the default):**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --lang ru
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --lang ru
 ```
 
 **Selected scenarios:**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --scenarios core,channels,centers --detail compact
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --scenarios core,channels,centers --detail compact
 ```
 
 **Topic:**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --topic career
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --topic career
 ```
 
 **Venus Sequence:**
 
 ```bash
-astro-hd --date 1986-05-19 --time 12:00 --utc +6 --topic venus
+astro-hd --date=-0006-09-29 --time 06:31 --utc +0 --topic venus
 ```
 
 ### Configuration
@@ -232,7 +234,7 @@ runs on [llama.cpp](https://github.com/ggml-org/llama.cpp):
 astro-hd kb add ./books/venus.md
 astro-hd kb search "profile 1/3"
 
-astro-hd ask --date 1986-05-19 --time 12:00 --utc +6 \
+astro-hd ask --date=-0006-09-29 --time 06:31 --utc +0 \
   --query-scenario career \
   "How do my channels show up in work and money?"
 ```

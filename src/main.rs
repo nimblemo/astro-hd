@@ -159,6 +159,13 @@ fn main() {
         }
     };
 
+    if !astro_hd::astro_calc::pluto_reliable(birth.year) {
+        eprintln!(
+            "Warning: the built-in Pluto theory is only valid for 1885-2099; \
+             the Pluto position in this chart is extrapolated."
+        );
+    }
+
     // Calculate chart
     // We pass the resolved `lang` to calc::build_chart so it can pick the right DB
     // Note: rust_i18n::set_locale affects translations (t! macro),
