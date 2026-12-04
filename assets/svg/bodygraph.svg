@@ -109,15 +109,15 @@
 
     <!-- HD energy centers -->
 
-    <path d="M 480 130 L 434 220 L 526 220 Z" class="{{v hd-center-head/}} hd-center" data-explore="center.HEAD centers" />
-    <path d="M 480 335 L 434 245 L 526 245 Z" class="{{v hd-center-ajna/}} hd-center" data-explore="center.AJNA centers" />
-    <path d="M 443 360 L 517 360 L 517 434 L 443 434 Z" class="{{v hd-center-throat/}} hd-center" data-explore="center.THROAT centers" />
-    <path d="M 443 469 L 517 469 L 517 544 L 443 544 Z" class="{{v hd-center-g/}} hd-center" data-explore="center.G centers" transform="rotate(45 480 506.5)" />
-    <path d="M 567 540 L 522 596 L 612 596 Z"  class="{{v hd-center-heart/}} hd-center" data-explore="center.HEART centers" />
-    <path d="M 275 604 L 275 696 L 365 650 Z" class="{{v hd-center-spleen/}} hd-center" data-explore="center.SPLEEN centers" />
-    <path d="M 443 627 L 517 627 L 517 701 L 443 701 Z" class="{{v hd-center-sacral/}} hd-center" data-explore="center.SACRAL centers" />
-    <path d="M 685 604 L 685 696 L 595 650 Z" class="{{v hd-center-solar/}} hd-center" data-explore="center.SOLAR centers" />
-    <path d="M 443 726 L 517 726 L 517 800 L 443 800 Z" class="{{v hd-center-root/}} hd-center" data-explore="center.ROOT centers" />
+    <path d="M 485.54 136.64 Q 480 126 474.46 136.64 L 435.54 211.36 Q 430 222 442 222 L 518 222 Q 530 222 524.46 211.36 Z" class="{{v hd-center-head/}} hd-center" data-explore="center.HEAD centers" />
+    <path d="M 485.54 328.36 Q 480 339 474.46 328.36 L 435.54 253.64 Q 430 243 442 243 L 518 243 Q 530 243 524.46 253.64 Z" class="{{v hd-center-ajna/}} hd-center" data-explore="center.AJNA centers" />
+    <rect x="440" y="356" width="80" height="82" rx="10" class="{{v hd-center-throat/}} hd-center" data-explore="center.THROAT centers" />
+    <rect x="440" y="466" width="80" height="81" rx="10" class="{{v hd-center-g/}} hd-center" data-explore="center.G centers" transform="rotate(45 480 506.5)" />
+    <path d="M 573.2 543.85 Q 567 536 560.8 543.85 L 524.2 590.15 Q 518 598 528 598 L 606 598 Q 616 598 609.8 590.15 Z" class="{{v hd-center-heart/}} hd-center" data-explore="center.HEART centers" />
+    <path d="M 279.91 604.54 Q 271 600 271 610 L 271 690 Q 271 700 279.91 695.46 L 360.09 654.54 Q 369 650 360.09 645.46 Z" class="{{v hd-center-spleen/}} hd-center" data-explore="center.SPLEEN centers" />
+    <rect x="440" y="623" width="80" height="82" rx="10" class="{{v hd-center-sacral/}} hd-center" data-explore="center.SACRAL centers" />
+    <path d="M 680.09 604.54 Q 689 600 689 610 L 689 690 Q 689 700 680.09 695.46 L 599.91 654.54 Q 591 650 599.91 645.46 Z" class="{{v hd-center-solar/}} hd-center" data-explore="center.SOLAR centers" />
+    <rect x="440" y="722" width="80" height="82" rx="10" class="{{v hd-center-root/}} hd-center" data-explore="center.ROOT centers" />
 
     <!-- HD gates -->
 

@@ -198,10 +198,6 @@ impl<'a> Renderer<'a> {
         self.values.insert(id.into(), value.into());
     }
 
-    fn set(&mut self, id: impl Into<String>, value: &str) {
-        self.set_raw(id, escape_xml(value));
-    }
-
     fn set_num(&mut self, id: impl Into<String>, value: impl std::fmt::Display) {
         self.set_raw(id, value.to_string());
     }
@@ -260,21 +256,6 @@ impl<'a> Renderer<'a> {
         self.render(&wheel, &mut out);
         out
     }
-}
-
-fn escape_xml(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    for ch in value.chars() {
-        match ch {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&#39;"),
-            _ => out.push(ch),
-        }
-    }
-    out
 }
 
 // ---------------------------------------------------------------------------
@@ -336,39 +317,6 @@ const STRIPE_ANGLES: [(&str, i32); 15] = [
     ("bottom-right", -126),
 ];
 
-const VARIABLE_KINDS: [(&str, [&str; 6]); 4] = [
-    (
-        "determination",
-        ["appetite", "taste", "thirst", "touch", "sound", "light"],
-    ),
-    (
-        "environment",
-        [
-            "caves",
-            "markets",
-            "kitchens",
-            "mountains",
-            "valleys",
-            "shores",
-        ],
-    ),
-    (
-        "motivation",
-        ["fear", "hope", "desire", "need", "guilt", "innocence"],
-    ),
-    (
-        "perspective",
-        [
-            "survival",
-            "possibility",
-            "power",
-            "wanting",
-            "probability",
-            "personal",
-        ],
-    ),
-];
-
 const GATE_COLOR: [&str; 65] = [
     "", "yellow", "yellow", "red", "green", "red", "brown", "yellow", "brown", "red", "yellow",
     "green", "brown", "yellow", "red", "yellow", "brown", "green", "brown", "brown", "brown",
@@ -390,12 +338,6 @@ const GATE_ICHING: [u8; 65] = [
     0b001101, 0b101100, 0b110110, 0b011011, 0b110010, 0b010011, 0b110011, 0b001100, 0b010101,
     0b101010,
 ];
-
-const SEPARATOR: &str = " \u{b7} ";
-const CHANNELS_PER_LINE: usize = 3;
-const CHANNEL_LINE_LENGTH: usize = 76;
-const CHANNEL_LINE_HEIGHT: i32 = 28;
-const CHANNELS_Y: i32 = 1448;
 
 fn normalize_degrees(degrees: f64) -> f64 {
     let mut value = degrees % 360.0;
@@ -466,13 +408,10 @@ pub fn render_chart(chart: &HdChart) -> String {
         .collect();
     let design: HashSet<u8> = chart.design.iter().map(|position| position.gate).collect();
 
-    renderer.set_raw("channel-on-color", "black");
-    renderer.set_raw("channel-design-color", "#ff3b1b");
-    renderer.set_raw("channel-third-color", "#2e9e4f");
+    renderer.set_raw("channel-on-color", "#1f1e1a");
+    renderer.set_raw("channel-design-color", "#cda079");
+    renderer.set_raw("channel-third-color", "#8c887e");
     renderer.set_raw("svg-title", rust_i18n::t!("svg.title").to_string());
-    renderer.set_raw("site-url", "https://github.com/nimblemo/astro-hd");
-    renderer.set_raw("site-name", "github.com/nimblemo/astro-hd");
-    set_labels(&mut renderer);
 
     draw_signs(&mut renderer);
     draw_planets(&mut renderer, chart);
@@ -480,35 +419,9 @@ pub fn render_chart(chart: &HdChart) -> String {
     draw_stripes(&mut renderer);
     light_bodygraph(&mut renderer, chart, &personality, &design);
     show_planet_rows(&mut renderer, chart);
-    layout_footer(&mut renderer, chart);
+    renderer.set_num("height", 1300);
 
     renderer.render_wheel()
-}
-
-fn set_labels(renderer: &mut Renderer) {
-    const LABELS: [(&str, &str); 17] = [
-        ("label-type", "svg.label.type"),
-        ("label-strategy", "svg.label.strategy"),
-        ("label-authority", "svg.label.authority"),
-        ("label-profile", "svg.label.profile"),
-        ("label-definition", "svg.label.definition"),
-        ("label-not-self", "svg.label.not_self"),
-        ("label-signature", "svg.label.signature"),
-        ("label-aura", "svg.label.aura"),
-        ("label-determination", "svg.label.determination"),
-        ("label-environment", "svg.label.environment"),
-        ("label-motivation", "svg.label.motivation"),
-        ("label-perspective", "svg.label.perspective"),
-        ("label-cross", "svg.label.cross"),
-        ("label-channels", "svg.label.channels"),
-        ("label-completed", "svg.label.completed"),
-        ("label-transits", "svg.label.transits"),
-        ("label-both", "svg.both"),
-    ];
-    for (id, key) in LABELS {
-        renderer.set(id, &rust_i18n::t!(key));
-    }
-    renderer.set("gates-3-4-label", &rust_i18n::t!("svg.label.birth_gates"));
 }
 
 fn draw_signs(renderer: &mut Renderer) {
@@ -662,330 +575,6 @@ fn show_planet_rows(renderer: &mut Renderer, chart: &HdChart) {
     }
 }
 
-fn footer_line(renderer: &mut Renderer, x: i32, y: i32, class: &str, text: &str) {
-    renderer.set_num("line-x", x);
-    renderer.set_num("line-y", y);
-    renderer.set_raw("line-class", class);
-    renderer.set_raw("line-text", escape_xml(text));
-    renderer.append_block("footer-lines", "footer-line");
-}
-
-fn layout_footer(renderer: &mut Renderer, chart: &HdChart) {
-    let mut y = 1110;
-    footer_line(
-        renderer,
-        480,
-        y,
-        "title-footer",
-        &rust_i18n::t!("svg.title"),
-    );
-
-    y += 28;
-    renderer.set_num("legend-y", y);
-    renderer.set_num("legend-swatch-y", y - 10);
-    renderer.set("legend-first", &rust_i18n::t!("svg.personality"));
-    renderer.set("legend-second", &rust_i18n::t!("svg.design"));
-    renderer.set_raw("legend-first-side", "on");
-    renderer.set_raw("legend-second-side", "design");
-    renderer.set_raw("legend-both", "both");
-    renderer.append_block("footer-lines", "footer-legend");
-
-    let (local, utc) = local_and_utc(chart);
-    let mut line = y + 40;
-    footer_line(renderer, 480, line, "date", &local);
-    line += 28;
-    footer_line(renderer, 480, line, "date", &utc);
-    line += 28;
-    footer_line(
-        renderer,
-        480,
-        line,
-        "coordinates",
-        &format!("UTC {:+}", chart.utc_offset),
-    );
-
-    let offset = line - 1200;
-    renderer.set_num("analysis-offset", offset);
-
-    renderer.set("analysis-type", &chart.hd_type);
-    renderer.set("analysis-strategy", &chart.strategy);
-    renderer.set("analysis-authority", &chart.authority);
-
-    let (profile_personality, profile_design, profile_names) = profile_parts(chart);
-    renderer.set_num("analysis-profile-personality", profile_personality);
-    renderer.set_num("analysis-profile-design", profile_design);
-    renderer.set("analysis-profile-names", &profile_names);
-
-    renderer.set(
-        "analysis-definition",
-        chart
-            .definition
-            .as_ref()
-            .map(|definition| definition.name.as_str())
-            .unwrap_or(""),
-    );
-    renderer.set(
-        "analysis-not-self",
-        chart.type_not_self.as_deref().unwrap_or(""),
-    );
-    renderer.set(
-        "analysis-signature",
-        chart.type_signature.as_deref().unwrap_or(""),
-    );
-    renderer.set("analysis-aura", chart.type_aura.as_deref().unwrap_or(""));
-
-    let personality_sun = chart.personality.first().map(|p| p.gate).unwrap_or(0);
-    let personality_earth = chart.personality.get(1).map(|p| p.gate).unwrap_or(0);
-    let design_sun = chart.design.first().map(|p| p.gate).unwrap_or(0);
-    let design_earth = chart.design.get(1).map(|p| p.gate).unwrap_or(0);
-    renderer.set("analysis-cross-name", cross_title(&chart.incarnation_cross));
-    renderer.set(
-        "analysis-cross-personality",
-        &format!("{personality_sun}/{personality_earth}"),
-    );
-    renderer.set(
-        "analysis-cross-design",
-        &format!("{design_sun}/{design_earth}"),
-    );
-
-    renderer.set(
-        "analysis-determination",
-        &variable_arrow(0, chart.design.first().map(|p| (p.color, p.tone))),
-    );
-    renderer.set(
-        "analysis-environment",
-        &variable_arrow(1, chart.design.get(3).map(|p| (p.color, p.tone))),
-    );
-    renderer.set(
-        "analysis-motivation",
-        &variable_arrow(2, chart.personality.first().map(|p| (p.color, p.tone))),
-    );
-    renderer.set(
-        "analysis-perspective",
-        &variable_arrow(3, chart.personality.get(3).map(|p| (p.color, p.tone))),
-    );
-
-    let channels = channel_items(chart);
-    let lines = group_lines(&channels);
-    for (index, items) in lines.iter().enumerate() {
-        let channel_y = CHANNELS_Y + CHANNEL_LINE_HEIGHT * index as i32;
-        renderer.set_num("channel-line-y", channel_y);
-        renderer.set_num("channel-line-hit-y", channel_y - 20);
-        renderer.set_raw("line-items", "");
-        for (item_index, item) in items.iter().enumerate() {
-            renderer.set_raw("line-item-text", escape_xml(item));
-            renderer.set_raw(
-                "line-item-separator",
-                if item_index + 1 < items.len() {
-                    SEPARATOR
-                } else {
-                    ""
-                },
-            );
-            renderer.append_block("line-items", "line-item");
-        }
-        renderer.append_block("analysis-channels", "analysis-channel-line");
-    }
-
-    let last = CHANNELS_Y + CHANNEL_LINE_HEIGHT * (lines.len() as i32 - 1);
-    renderer.set_block("analysis", "analysis-lines");
-
-    let bottom = last + offset;
-    renderer.set_num("site-y", bottom + 46);
-    renderer.set_num("height", bottom + 46 + 14);
-}
-
-/// The name of the cross without the gates, which the template prints itself.
-fn cross_title(cross: &str) -> &str {
-    match cross.rfind(" (") {
-        Some(index) => &cross[..index],
-        None => cross,
-    }
-}
-
-fn variable_arrow(kind: usize, value: Option<(u8, u8)>) -> String {
-    let Some((color, tone)) = value else {
-        return String::new();
-    };
-    let Some((kind_key, names)) = VARIABLE_KINDS.get(kind) else {
-        return String::new();
-    };
-    let Some(name_key) = names.get(color.saturating_sub(1) as usize) else {
-        return String::new();
-    };
-    let name_key = format!("svg.variable.{kind_key}.{name_key}");
-    let name = rust_i18n::t!(&name_key).to_string();
-    if tone <= 3 {
-        format!("\u{2190} {name}")
-    } else {
-        format!("{name} \u{2192}")
-    }
-}
-
-fn profile_parts(chart: &HdChart) -> (u8, u8, String) {
-    let mut personality = None;
-    let mut design = None;
-    if let Some(lines) = &chart.profile_lines {
-        for line in lines {
-            if line.side == "personality" {
-                personality = Some(line.line);
-            } else if line.side == "design" {
-                design = Some(line.line);
-            }
-        }
-    }
-    if personality.is_none() || design.is_none() {
-        let mut parts = chart.profile.split('/');
-        let first = parts.next().and_then(|p| p.trim().parse::<u8>().ok());
-        let second = parts.next().and_then(|p| p.trim().parse::<u8>().ok());
-        personality = personality.or(first);
-        design = design.or(second);
-    }
-
-    let names = chart
-        .profile_lines
-        .as_ref()
-        .map(|lines| {
-            let mut personality_name = None;
-            let mut design_name = None;
-            for line in lines {
-                if line.side == "personality" {
-                    personality_name = Some(line.name.clone());
-                } else if line.side == "design" {
-                    design_name = Some(line.name.clone());
-                }
-            }
-            format!(
-                "{} / {}",
-                personality_name.unwrap_or_default(),
-                design_name.unwrap_or_default()
-            )
-        })
-        .unwrap_or_default();
-
-    (personality.unwrap_or(0), design.unwrap_or(0), names)
-}
-
-fn channel_items(chart: &HdChart) -> Vec<String> {
-    let mut channels: Vec<(u8, u8, String)> = chart
-        .channels
-        .iter()
-        .map(|channel| {
-            let (first, second) = channel
-                .key
-                .split_once('-')
-                .and_then(|(a, b)| Some((a.parse::<u8>().ok()?, b.parse::<u8>().ok()?)))
-                .unwrap_or((0, 0));
-            (
-                first.min(second),
-                first.max(second),
-                format!("{} {}", channel.key, channel.name),
-            )
-        })
-        .collect();
-    channels.sort_by_key(|(first, second, _)| (*first, *second));
-    channels.into_iter().map(|(_, _, text)| text).collect()
-}
-
-fn group_lines(items: &[String]) -> Vec<Vec<String>> {
-    let mut lines = Vec::new();
-    let mut line: Vec<String> = Vec::new();
-    let mut length = 0usize;
-    for item in items {
-        if !line.is_empty()
-            && (line.len() == CHANNELS_PER_LINE
-                || length + SEPARATOR.len() + item.len() > CHANNEL_LINE_LENGTH)
-        {
-            lines.push(std::mem::take(&mut line));
-            length = 0;
-        }
-        length += (if line.is_empty() { 0 } else { SEPARATOR.len() }) + item.len();
-        line.push(item.clone());
-    }
-    if !line.is_empty() {
-        lines.push(line);
-    }
-    if lines.is_empty() {
-        lines.push(vec![rust_i18n::t!("svg.none").to_string()]);
-    }
-    lines
-}
-
-fn local_and_utc(chart: &HdChart) -> (String, String) {
-    use chrono::{Duration, NaiveDate, NaiveTime};
-
-    let date = NaiveDate::parse_from_str(&chart.birth_date, "%Y-%m-%d");
-    let time = NaiveTime::parse_from_str(&chart.birth_time, "%H:%M")
-        .or_else(|_| NaiveTime::parse_from_str(&chart.birth_time, "%H:%M:%S"));
-
-    match (date, time) {
-        (Ok(date), Ok(time)) => {
-            let seconds = (chart.utc_offset * 3600.0).round() as i64;
-            let utc = date.and_time(time) - Duration::seconds(seconds);
-            (
-                format_moment(date, time),
-                format!("{} UTC", format_moment(utc.date(), utc.time())),
-            )
-        }
-        _ => (
-            format!("{} {}", chart.birth_date, chart.birth_time),
-            String::new(),
-        ),
-    }
-}
-
-fn format_moment(date: chrono::NaiveDate, time: chrono::NaiveTime) -> String {
-    use chrono::{Datelike, Timelike};
-
-    const WEEKDAY_KEYS: [&str; 7] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-    const MONTH_KEYS: [&str; 12] = [
-        "january",
-        "february",
-        "march",
-        "april",
-        "may",
-        "june",
-        "july",
-        "august",
-        "september",
-        "october",
-        "november",
-        "december",
-    ];
-
-    let weekday_key = format!(
-        "svg.weekday.{}",
-        WEEKDAY_KEYS[date.weekday().num_days_from_sunday() as usize]
-    );
-    let month_key = format!("svg.month.{}", MONTH_KEYS[date.month0() as usize]);
-    let weekday = rust_i18n::t!(&weekday_key).to_string();
-    let month = rust_i18n::t!(&month_key).to_string();
-
-    let hour = time.hour();
-    let hour12 = match hour % 12 {
-        0 => 12,
-        value => value,
-    };
-    let ampm = if hour < 12 {
-        rust_i18n::t!("svg.am").to_string()
-    } else {
-        rust_i18n::t!("svg.pm").to_string()
-    };
-
-    rust_i18n::t!(
-        "svg.date",
-        weekday = weekday,
-        month = month,
-        day = date.day().to_string(),
-        year = date.year().to_string(),
-        hour = format!("{hour:02}"),
-        h12 = hour12.to_string(),
-        minute = format!("{:02}", time.minute()),
-        ampm = ampm
-    )
-    .to_string()
-}
-
 #[cfg(test)]
 mod tests {
     use super::render_chart;
@@ -1000,8 +589,9 @@ mod tests {
         assert!(svg.starts_with("<svg"));
         assert!(svg.trim_end().ends_with("</svg>"));
         assert_eq!(svg.matches("<svg").count(), 1);
-        assert!(svg.contains("Human Design Birth Chart"));
-        assert!(svg.contains("12-22 Openness"));
+        assert!(svg.contains("activation.1.SUN"));
+        assert!(!svg.contains("Incarnation Cross"));
+        assert!(!svg.contains("12-22 Openness"));
         assert!(!svg.contains("{{v "));
         assert!(!svg.contains("<!--v "));
         assert!(!svg.contains("<!--b "));

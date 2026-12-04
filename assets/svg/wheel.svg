@@ -1,7 +1,7 @@
 <svg version="1.1"
-     width="960" height="{{v height/}}"
+     width="1080" height="{{v height/}}"
      preserveAspectRatio="xMinYMin meet"
-     viewBox="0 0 960 {{v height/}}"
+     viewBox="-60 -60 1080 {{v height/}}"
      xmlns="http://www.w3.org/2000/svg">
     <title><!--v svg-title-->HD Chart<!--/v--></title>
     <style>
@@ -16,44 +16,44 @@
             font-size: 18px;
         }
         text.gate-off {
-            fill: rgb(190,190,190);
+            fill: #b7b1a5;
             font-size: 18px;
         }
         text.date,
         text.coordinates{
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
             font-size: 18px;
         }
         text.name-footer {
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
             font-size: 18px;
             font-weight: bold;
         }
         line.properties-divider {
-            stroke: rgb(32,32,82);
-            stroke-opacity: 0.25;
+            stroke: #2b2a26;
+            stroke-opacity: 0.2;
             stroke-width: 1;
         }
         text.property-name {
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
             font-size: 18px;
             font-weight: bold;
             text-anchor: end;
         }
         text.property-value {
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
             font-size: 18px;
             text-anchor: start;
         }
         text.url-footer {
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
             font-size: 15px;
             opacity: 0.7;
         }
         text.legend-first,
         text.legend-both,
         text.legend-second {
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
             font-size: 16px;
         }
         text.legend-first {
@@ -73,28 +73,28 @@
             fill: <!--v channel-third-color/-->;
         }
         text.title-footer {
-            fill: rgb(32,32,82);
+            fill: #1f1e1a;
             font-size: 22px;
             font-weight: bold;
         }
         text.design {
-            fill: #b02020;
+            fill: #a9744a;
         }
         .personality {
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
         }
         .design {
-            fill: #b02020;
+            fill: #a9744a;
         }
         .personality-now, .design-now {
             fill: none;
             stroke-width: 1.5;
         }
         .personality-now {
-            stroke: rgb(32,32,82);
+            stroke: #2b2a26;
         }
         .design-now {
-            stroke: #b02020;
+            stroke: #a9744a;
         }
         a:link,
         a:visited {
@@ -105,75 +105,75 @@
             text-decoration: underline;
         }
         .planet-gate {
-            fill: rgb(32,32,82);
+            fill: #2b2a26;
             font-size: 18px;
             text-anchor: middle;
         }
         rect.small-off {
-            fill: white;
+            fill: #fffdf7;
         }
         text.small-off {
-            fill: rgb(64,64,64);
+            fill: #8c887e;
             font-size: 15px;
         }
         rect.small-on {
-            fill: black;
+            fill: #1f1e1a;
         }
         text.small-on {
-            fill: white;
+            fill: #fffdf7;
             font-size: 15px;
         }
         line {
-            stroke: black;
+            stroke: #2b2a26;
             stroke-width: 1px;
         }
         line.main {
             stroke-width: 2px;
         }
         line.planet {
-            stroke: white;
+            stroke: #6b665b;
             stroke-width: 3px;
         }
         line.hd-long {
-            stroke: #eeeeee;
+            stroke: #e2dccc;
         }
         line.hd-short {
-            stroke: #eeeeee;
+            stroke: #e2dccc;
         }
         line.iching0 {
-            stroke: rgb(30,30,80);
+            stroke: #2b2a26;
             stroke-width: 5px;
         }
         line.iching1 {
-            stroke: rgb(138,138,188);
+            stroke: #9d978a;
             stroke-width: 5px;
         }
         line.gate-off {
-            stroke: rgb(220,220,220);
+            stroke: #e0dacc;
         }
         .center-off {
-            fill: white;
+            fill: #fffdf7;
         }
         .gate-on-yellow {
-            fill: #ffe000;
+            fill: #e4b585;
         }
         .gate-on-green {
-            fill: #75ce28;
+            fill: #e4b585;
         }
         .gate-on-brown {
-            fill: #d6992d;
+            fill: #e4b585;
         }
         .gate-on-red {
-            fill: #ff5b3b;
+            fill: #e4b585;
         }
         .hd-center {
-            stroke: #cccccc;
-            stroke-width: 1;
+            stroke: #3a3832;
+            stroke-width: 1.2;
         }
         .hd-channel-contour {
             fill: none;
-            stroke: #eeeeee;
-            stroke-width: 1;
+            stroke: #4c493f;
+            stroke-width: 0.9;
         }
         <!--v stripe-styles/-->
         .hd-channel-on {
@@ -195,7 +195,7 @@
             fill: <!--v channel-third-color/-->;
         }
         .hd-channel-off {
-            fill: white;
+            fill: #fffdf7;
         }
         .hd-channel-on-stroke {
             fill: <!--v channel-on-color/-->;
@@ -213,15 +213,26 @@
             stroke-width: 0.75px;
         }
         .hd-channel-off-stroke {
-            fill: white;
-            stroke: white;
+            fill: #fffdf7;
+            stroke: #fffdf7;
             stroke-width: 0.75px;
         }
         .hd-channel-hidden {
             display: none;
         }
         use.design {
-            fill: #b02020;
+            fill: #a9744a;
+        }
+        /* the template paints zodiac glyphs and planet glyphs inline; recolor
+           them as a group to match the warm paper palette */
+        path[style*="fill:white"] {
+            fill: #8c887e !important;
+        }
+        use[style*="fill:white"] {
+            fill: #3a3832 !important;
+        }
+        use[style*="fill:rgb(0,0,50)"] {
+            fill: #f7f5ec !important;
         }
         /* a tap on a gate inside a center explores the center */
         .small-on, .small-off {
@@ -244,13 +255,13 @@
     <!--i planet_paths/-->
     <defs>
         <radialGradient id="grad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-            <stop offset="0%" style="stop-color:rgb(237,237,250);stop-opacity:1"/>
-            <stop offset="50%" style="stop-color:rgb(227,227,240);stop-opacity:1"/>
-            <stop offset="100%" style="stop-color:rgb(204,204,229);stop-opacity:1"/>
+            <stop offset="0%" style="stop-color:#fbf9f2;stop-opacity:1"/>
+            <stop offset="50%" style="stop-color:#faf7ef;stop-opacity:1"/>
+            <stop offset="100%" style="stop-color:#f6f2e6;stop-opacity:1"/>
         </radialGradient>
         <filter id="f1" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur result="offsetBlur" in="SourceAlpha" stdDeviation="10"/>
-            <feFlood flood-color="#000000" flood-opacity="0.5" result="offsetColor"/>
+            <feFlood flood-color="#5b4a35" flood-opacity="0.18" result="offsetColor"/>
             <feComposite in="offsetColor" in2="offsetBlur" operator="in" result="offsetBlur"/>
             <feBlend in="SourceGraphic" in2="offsetBlur"/>
         </filter>
@@ -281,9 +292,11 @@
         <!--v stripe-patterns/-->
     </defs>
 
-    <circle cx="480" cy="480" r="480" fill="rgb(148,148,196)" />
-    <circle cx="480" cy="480" r="448" fill="rgb(0,0,50)" />
-    <circle cx="480" cy="480" r="408" fill="white" />
+    <!-- the mandala is scaled up so the body graph clears its inner rings -->
+    <g id="mandala" transform="translate(480 480) scale(1.10) translate(-480 -480)">
+    <circle cx="480" cy="480" r="490" fill="#f1eee3" />
+    <circle cx="480" cy="480" r="448" fill="#fbf9f2" />
+    <circle cx="480" cy="480" r="408" fill="#fffdf7" />
 
     <!--b stripe-style-->
         .hd-channel-<!--v angle-id/-->.hd-channel-<!--v combo/--> {
@@ -477,7 +490,7 @@
 
     <!--v gate-backgrounds--><!--/v-->
     <!--b gate-background-->
-    <path d="M 480 480 L 480 96 A 380 380 0 0 1 517.6 98 Z" class="{{v background-class/}}" opacity="0.5" stroke="none" transform="rotate({{v degree-main/}} 480 480)" />
+    <path d="M 480 480 L 480 96 A 380 380 0 0 1 517.6 98 Z" class="{{v background-class/}}" opacity="0.3" stroke="none" transform="rotate({{v degree-main/}} 480 480)" />
     <!--/b-->
 
     <!--v person-marks--><!--/v-->
@@ -540,13 +553,13 @@
     <!--b gate-hit-->
     <path class="explore-hit" d="M 480 72 A 408 408 0 0 1 519.99 73.96 L 514.7 127.7 A 354 354 0 0 0 480 126 Z" data-explore="{{v gate-explore/}}" transform="rotate({{v degree-main/}} 480 480)"/>
     <!--/b-->
+    </g>
 
     <!-- HD background triangle-->
-
-    <path d="M 480 130 L 205 675 A 340 340 0 0 0 755 675 Z" fill="url(#grad1)" stroke="#888888" stroke-width="1" filter="url(#f1)" />
-
 <!--i bodygraph/-->
     
+    <g class="below-mandala" transform="translate(0 90)">
+    <rect x="20" y="968" width="920" height="108" rx="18" fill="#f1eee3" />
     <g data-explore="wheel.rows">
     <rect class="explore-hit" x="20" y="975" width="920" height="95"/>
     <!--v planet-gates-1-2/-->
@@ -937,101 +950,5 @@
 
     <!-- Footer -->
 
-    <g class="below-wheel" transform="translate(0 {{v footer-translate}}0{{/v}})">
-        <!--v footer-lines/-->
-        <!--v analysis--><!--/v-->
-        <!--b analysis-lines-->
-        <g transform="translate(0 {{v analysis-offset/}})">
-            <line class="properties-divider" x1="80" y1="1218" x2="880" y2="1218"/>
-            <g data-explore="type"><rect class="explore-hit" x="40" y="1224" width="420" height="28"/>
-                <text class="property-name" x="230" y="1244"><!--v label-type/--></text>
-                <text class="property-value" x="245" y="1244"><!--v analysis-type/--></text>
-            </g>
-            <g data-explore="type"><rect class="explore-hit" x="40" y="1252" width="420" height="28"/>
-                <text class="property-name" x="230" y="1272"><!--v label-strategy/--></text>
-                <text class="property-value" x="245" y="1272"><!--v analysis-strategy/--></text>
-            </g>
-            <g data-explore="authority"><rect class="explore-hit" x="40" y="1280" width="420" height="28"/>
-                <text class="property-name" x="230" y="1300"><!--v label-authority/--></text>
-                <text class="property-value" x="245" y="1300"><!--v analysis-authority/--></text>
-            </g>
-            <g data-explore="profile"><rect class="explore-hit" x="40" y="1308" width="420" height="28"/>
-                <text class="property-name" x="230" y="1328"><!--v label-profile/--></text>
-                <text class="property-value" x="245" y="1328"><!--v analysis-profile-personality/-->/<tspan class="design"><!--v analysis-profile-design/--></tspan> <!--v analysis-profile-names/--></text>
-            </g>
-            <g data-explore="definition"><rect class="explore-hit" x="470" y="1224" width="450" height="28"/>
-                <text class="property-name" x="660" y="1244"><!--v label-definition/--></text>
-                <text class="property-value" x="675" y="1244"><!--v analysis-definition/--></text>
-            </g>
-            <g data-explore="type"><rect class="explore-hit" x="470" y="1252" width="450" height="28"/>
-                <text class="property-name" x="660" y="1272"><!--v label-not-self/--></text>
-                <text class="property-value" x="675" y="1272"><!--v analysis-not-self/--></text>
-            </g>
-            <g data-explore="type"><rect class="explore-hit" x="470" y="1280" width="450" height="28"/>
-                <text class="property-name" x="660" y="1300"><!--v label-signature/--></text>
-                <text class="property-value" x="675" y="1300"><!--v analysis-signature/--></text>
-            </g>
-            <g data-explore="type"><rect class="explore-hit" x="470" y="1308" width="450" height="28"/>
-                <text class="property-name" x="660" y="1328"><!--v label-aura/--></text>
-                <text class="property-value" x="675" y="1328"><!--v analysis-aura/--></text>
-            </g>
-            <g data-explore="variable.DETERMINATION"><rect class="explore-hit" x="40" y="1336" width="420" height="28"/>
-                <text class="property-name" x="230" y="1356"><!--v label-determination/--></text>
-                <text class="property-value design" x="245" y="1356"><!--v analysis-determination/--></text>
-            </g>
-            <g data-explore="variable.ENVIRONMENT"><rect class="explore-hit" x="40" y="1364" width="420" height="28"/>
-                <text class="property-name" x="230" y="1384"><!--v label-environment/--></text>
-                <text class="property-value design" x="245" y="1384"><!--v analysis-environment/--></text>
-            </g>
-            <g data-explore="variable.MOTIVATION"><rect class="explore-hit" x="470" y="1336" width="450" height="28"/>
-                <text class="property-name" x="660" y="1356"><!--v label-motivation/--></text>
-                <text class="property-value" x="675" y="1356"><!--v analysis-motivation/--></text>
-            </g>
-            <g data-explore="variable.PERSPECTIVE"><rect class="explore-hit" x="470" y="1364" width="450" height="28"/>
-                <text class="property-name" x="660" y="1384"><!--v label-perspective/--></text>
-                <text class="property-value" x="675" y="1384"><!--v analysis-perspective/--></text>
-            </g>
-            <g data-explore="cross"><rect class="explore-hit" x="40" y="1400" width="880" height="28"/>
-                <text class="property-name" x="230" y="1420"><!--v label-cross/--></text>
-                <text class="property-value" x="245" y="1420"><!--v analysis-cross-name/--> (<!--v analysis-cross-personality/--> | <tspan class="design"><!--v analysis-cross-design/--></tspan>)</text>
-            </g>
-            <g data-explore="channels">
-                <text class="property-name" x="230" y="1448"><!--v label-channels/--></text>
-                <!--v analysis-channels/-->
-            </g>
-            <!--v analysis-completed--><!--/v-->
-            <!--b analysis-completed-lines-->
-            <g data-explore="transits">
-                <text class="property-name" x="230" y="{{v completed-y/}}"><!--v label-completed/--></text>
-                <!--v analysis-completed-rows/-->
-            </g>
-            <!--/b-->
-            <!--b analysis-channel-line--><rect class="explore-hit" x="40" y="{{v channel-line-hit-y/}}" width="880" height="28"/><text class="property-value" x="245" y="{{v channel-line-y/}}"><!--v line-items/--></text><!--/b-->
         </g>
-        <!--/b-->
-        <!--v connection--><!--/v-->
-        <!--b connection-lines-->
-        <g transform="translate(0 {{v connection-offset/}})">
-            <line class="properties-divider" x1="80" y1="1218" x2="880" y2="1218"/>
-            <!--v connection-rows/-->
-        </g>
-        <!--/b-->
-        <a href="{{v site-url/}}" target="_top"><text class="url-footer" x="480" y="{{v site-y/}}"><!--v site-name/--></text></a>
-        <!--b footer-legend-->
-        <text class="legend-first" x="416" y="{{v legend-y/}}"><!--v legend-first/--></text>
-        <rect class="legend-{{v legend-first-side/}}" x="424" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
-        <rect fill="url(#channel-{{v legend-both/}}-vert)" x="456" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
-        <text class="legend-both" x="478" y="{{v legend-y/}}"><!--v label-both/--></text>
-        <rect class="legend-{{v legend-second-side/}}" x="528" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
-        <text class="legend-second" x="552" y="{{v legend-y/}}"><!--v legend-second/--></text>
-        <!--/b-->
-        <!--b footer-legend-transits-->
-        <rect class="legend-on" x="440" y="{{v legend-swatch-y/}}" width="16" height="10" rx="2"/>
-        <text class="legend-second" x="464" y="{{v legend-y/}}"><!--v label-transits/--></text>
-        <!--/b-->
-        <!--b footer-line--><text class="{{v line-class/}}" x="{{v line-x/}}" y="{{v line-y/}}"><!--v line-text/--></text><!--/b-->
-        <!--b connection-row--><g data-explore="{{v row-part/}}"><rect class="explore-hit" x="40" y="{{v row-hit-y/}}" width="880" height="28"/><text class="property-name" x="230" y="{{v row-y/}}"><!--v row-label/--></text><text class="property-value" x="245" y="{{v row-y/}}"><!--v line-items/--></text></g><!--/b-->
-        <!--b line-item--><!--v line-item-text/--><!--v line-item-separator/--><!--/b-->
-        <!--b footer-detail--><!--v detail-lines/--><!--/b-->
-    </g>
 </svg>

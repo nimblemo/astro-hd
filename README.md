@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nimblemo/astro-hd/main/chart.svg" width="540" alt="Human Design birth chart rendered by astro-hd">
+</p>
+
 # astro-hd
 
 [![crates.io](https://img.shields.io/crates/v/astro-hd.svg)](https://crates.io/crates/astro-hd)
@@ -120,7 +124,7 @@ astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format json > chart.json
 astro-hd --date 1986-05-19 --time 12:00 --utc +6 --format svg --save chart.svg
 ```
 
-The drawing follows the visual language of [Gates of Humanity](https://github.com/nimblemo/GatesOfHumanity): a wheel with the signs, planets and gates, the body graph with its channels and centers, the planet rows and the chart properties. The SVG assets keep their Apache-2.0 license and notice in `assets/svg`.
+The drawing follows the visual language of [Gates of Humanity](https://github.com/nimblemo/GatesOfHumanity): a wheel with the signs, planets and gates, the body graph with its channels and centers, and the rows of planetary activations. The textual properties and date block are omitted; the canvas is transparent outside the mandala, which keeps its soft circular background. Peach filled channels mark Design activations and black channels mark Personality activations. All nine centers are slightly enlarged and have rounded edges, and the mandala is scaled so the body graph sits clear of its inner rings. The SVG assets keep their Apache-2.0 license and notice in `assets/svg`.
 
 **Save to a file:**
 
