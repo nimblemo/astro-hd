@@ -1,8 +1,9 @@
+# astro-hd
+
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/nimblemo/astro-hd/main/chart.svg" width="540" alt="Human Design birth chart rendered by astro-hd">
 </p>
-
-# astro-hd
 
 [![crates.io](https://img.shields.io/crates/v/astro-hd.svg)](https://crates.io/crates/astro-hd)
 [![downloads](https://img.shields.io/crates/d/astro-hd.svg)](https://crates.io/crates/astro-hd)
