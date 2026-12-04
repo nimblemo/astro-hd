@@ -14,8 +14,6 @@
 
 **astro-hd** is a fast command-line tool that calculates a **Human Design** chart from a birth date, time and UTC offset. Planetary positions come from the `astro-rust` library; the report is rendered as a colorized terminal table, JSON, YAML or an SVG chart. Chart calculation works fully offline — no models, no network, no data files.
 
-Positions are apparent geocentric ecliptic longitudes of date: light-time and annual aberration for the Sun and planets, nutation for every body, and true (osculating) lunar nodes. Input times are UT and are converted to TT with the Espenak–Meeus ΔT model, which makes dates before the common era usable. The Moon relies on the abridged ELP-2000/82 theory (about 10″ in the modern era, degrading to several arcminutes around 3000 BCE). Pluto uses Meeus' 1885–2099 theory, and the CLI warns outside that range. The test suite checks the positions against JPL Horizons.
-
 ## Installation
 
 Prebuilt binaries are the easiest way to install `astro-hd` — no Rust toolchain required.
