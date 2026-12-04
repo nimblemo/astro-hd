@@ -151,6 +151,16 @@
         line.gate-off {
             stroke: #e0dacc;
         }
+        text.gate-design {
+            fill: #a9744a;
+            font-size: 18px;
+        }
+        line.gate-design {
+            stroke: #cda079;
+        }
+        .gate-design {
+            fill: #cda079;
+        }
         .center-off {
             fill: #fffdf7;
         }
@@ -158,13 +168,13 @@
             fill: #e4b585;
         }
         .gate-on-green {
-            fill: #e4b585;
+            fill: #b3b78c;
         }
         .gate-on-brown {
-            fill: #e4b585;
+            fill: #a07454;
         }
         .gate-on-red {
-            fill: #e4b585;
+            fill: #cd8163;
         }
         .hd-center {
             stroke: #3a3832;
@@ -230,6 +240,9 @@
         }
         use[style*="fill:white"] {
             fill: #3a3832 !important;
+        }
+        .design use[style*="fill:white"] {
+            fill: #a9744a !important;
         }
         use[style*="fill:rgb(0,0,50)"] {
             fill: #f7f5ec !important;
@@ -385,112 +398,19 @@
     <!--/b-->
 
     <!--v planets--><!--/v-->
-    <!--b planet-->
-    <line class="planet" x1="480" y1="32" x2="480" y2="37" transform="rotate({{v longitude/}} 480 480)" />
-    <line class="planet" x1="480" y1="67" x2="480" y2="72" transform="rotate({{v longitude/}} 480 480)" />
-    <!--/b-->
-    <!--b planet-sun-->
+    <!--b planet-marker-->
     <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 59)">
-        <use href="#planet-sun-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-sun" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-earth-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 60)">
-        <use href="#planet-earth-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-earth" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-moon-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 62)">
-        <use href="#planet-moon-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-moon" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-north_node-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 62)">
-        <use href="#planet-north_node-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-north_node" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-south_node-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 62)">
-        <use href="#planet-south_node-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-south_node" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-mercury-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 58)">
-        <use href="#planet-mercury-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-mercury" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-venus-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 60)">
-        <use href="#planet-venus-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-venus" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-mars-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 60)">
-        <use href="#planet-mars-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-mars" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-jupiter-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 60)">
-        <use href="#planet-jupiter-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-jupiter" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-saturn-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 62)">
-        <use href="#planet-saturn-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-saturn" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-uranus-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 60)">
-        <use href="#planet-uranus-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-uranus" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-neptune-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 62)">
-        <use href="#planet-neptune-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-neptune" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-pluto-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 61)">
-        <use href="#planet-pluto-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-pluto" style="fill:white"/>
-        <circle class="explore-hit" r="10"/>
-    </g>
-    <!--/b-->
-    <!--b planet-chiron-->
-    <g data-explore="{{v planet-explore/}}" transform="rotate({{v longitude/}} 480 480) translate(480 61)">
-        <use href="#planet-chiron-outline" style="fill:rgb(0,0,50)"/>
-        <use href="#planet-chiron" style="fill:white"/>
+        <g class="{{v planet-side/}}">
+            <use href="#planet-{{v planet-glyph/}}-outline" style="fill:rgb(0,0,50)"/>
+            <use href="#planet-{{v planet-glyph/}}" style="fill:white"/>
+        </g>
         <circle class="explore-hit" r="10"/>
     </g>
     <!--/b-->
 
     <!--v gate-backgrounds--><!--/v-->
     <!--b gate-background-->
-    <path d="M 480 480 L 480 96 A 380 380 0 0 1 517.6 98 Z" class="{{v background-class/}}" opacity="0.3" stroke="none" transform="rotate({{v degree-main/}} 480 480)" />
+    <path d="M 480 480 L 480 96 A 380 380 0 0 1 517.6 98 Z" class="{{v background-class/}}" opacity="{{v gate-opacity/}}" stroke="none" transform="rotate({{v degree-main/}} 480 480)" />
     <!--/b-->
 
     <!--v person-marks--><!--/v-->

@@ -415,7 +415,7 @@ pub fn render_chart(chart: &HdChart) -> String {
 
     draw_signs(&mut renderer);
     draw_planets(&mut renderer, chart);
-    draw_gates(&mut renderer, &personality);
+    draw_gates(&mut renderer, &personality, &design);
     draw_stripes(&mut renderer);
     light_bodygraph(&mut renderer, chart, &personality, &design);
     show_planet_rows(&mut renderer, chart);
@@ -438,21 +438,29 @@ fn draw_signs(renderer: &mut Renderer) {
 }
 
 fn draw_planets(renderer: &mut Renderer, chart: &HdChart) {
-    for position in &chart.personality {
-        let Some(planet) = PLANET_IDS.get(position.index) else {
-            continue;
-        };
-        renderer.set_raw(
-            "planet-explore",
-            format!("activation.1.{} wheel.planets", planet.to_uppercase()),
-        );
-        renderer.set_num("longitude", wheel_angle(position.longitude));
-        renderer.append_block("planets", "planet");
-        renderer.append_block("planets", &format!("planet-{planet}"));
+    for (row, positions) in [&chart.personality, &chart.design].iter().enumerate() {
+        let side = if row == 0 { "personality" } else { "design" };
+        for position in positions.iter() {
+            let Some(planet) = PLANET_IDS.get(position.index) else {
+                continue;
+            };
+            renderer.set_raw(
+                "planet-explore",
+                format!(
+                    "activation.{}.{} wheel.planets",
+                    row + 1,
+                    planet.to_uppercase()
+                ),
+            );
+            renderer.set_num("longitude", wheel_angle(position.longitude));
+            renderer.set_raw("planet-side", side);
+            renderer.set_raw("planet-glyph", *planet);
+            renderer.append_block("planets", "planet-marker");
+        }
     }
 }
 
-fn draw_gates(renderer: &mut Renderer, personality: &HashSet<u8>) {
+fn draw_gates(renderer: &mut Renderer, personality: &HashSet<u8>, design: &HashSet<u8>) {
     let line_angle = 360.0 / (64.0 * 6.0);
     for (index, gate) in GATES_ORDER.iter().enumerate() {
         let degree = 360.0 * index as f64 / 64.0;
@@ -460,18 +468,24 @@ fn draw_gates(renderer: &mut Renderer, personality: &HashSet<u8>) {
         renderer.set_num("degree-gate", degree + 360.0 / 128.0);
 
         let gate = *gate;
-        let on_wheel = personality.contains(&gate);
-        renderer.set_raw(
-            "gate-class-iching",
-            if on_wheel { "gate-on" } else { "gate-off" },
-        );
+        let in_personality = personality.contains(&gate);
+        let in_design = design.contains(&gate);
+        let gate_class = if in_personality {
+            "gate-on"
+        } else if in_design {
+            "gate-design"
+        } else {
+            "gate-off"
+        };
+        renderer.set_raw("gate-class-iching", gate_class);
         renderer.set_num("gate", gate);
         renderer.set_raw("gate-explore", "wheel.gates");
-        if on_wheel {
+        if in_personality || in_design {
             renderer.set_raw(
                 "background-class",
                 format!("gate-on-{}", GATE_COLOR[gate as usize]),
             );
+            renderer.set_num("gate-opacity", if in_personality { 0.3 } else { 0.16 });
             renderer.append_block("gate-backgrounds", "gate-background");
         }
 
@@ -590,6 +604,7 @@ mod tests {
         assert!(svg.trim_end().ends_with("</svg>"));
         assert_eq!(svg.matches("<svg").count(), 1);
         assert!(svg.contains("activation.1.SUN"));
+        assert!(svg.contains("activation.2.SUN"));
         assert!(!svg.contains("Incarnation Cross"));
         assert!(!svg.contains("12-22 Openness"));
         assert!(!svg.contains("{{v "));
