@@ -1,6 +1,6 @@
 [package]
 name = "astro-hd"
-version = "0.9.1"
+version = "0.10.0"
 edition = "2021"
 description = "Human Design CLI — calculate a Human Design chart from birth date, time and UTC offset"
 license = "MIT"
